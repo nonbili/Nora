@@ -145,9 +145,9 @@ export const getCoreCss = (host: string, settings: any) => {
   return styles.base(settings) + ((key && styles[key]?.(settings)) || '') + getAnonymousCss(host, settings.anonymousMode === true)
 }
 
-export const getInjectedCss = (host: string, settings: any, userStyles: any) => {
+export const getInjectedCss = (host: string, settings: any, userStyles: any, pageUrl = '') => {
   const coreCss = getCoreCss(host, settings)
-  const userStyleCss = getEnabledUserStyleCss(host, userStyles)
+  const userStyleCss = getEnabledUserStyleCss(host, userStyles, pageUrl)
   return [coreCss, userStyleCss].filter(Boolean).join('\n\n')
 }
 
@@ -165,7 +165,11 @@ export function injectCSS(includeUserStyles = true) {
   const update = () => {
     const settings = window.Nora?.getSettings?.() || {}
     const userStyles = window.Nora?.getUserStyles?.()
-    const content = includeUserStyles ? getInjectedCss(host, settings, userStyles) : getCoreCss(host, settings)
+    // Read the URL each time: the app resends user styles on every navigation, single-page
+    // ones included, so exclusions follow the route.
+    const content = includeUserStyles
+      ? getInjectedCss(host, settings, userStyles, document.location.href)
+      : getCoreCss(host, settings)
     style.textContent = content
     append()
   }

@@ -27,6 +27,8 @@ export interface CustomUserStyle {
   name: string
   enabled: boolean
   hostGlobs: string[]
+  /** Path and query globs (e.g. `/groups/*`) where the style is not applied. */
+  excludeGlobs?: string[]
   css: string
 }
 
@@ -35,6 +37,8 @@ export interface CustomUserScript {
   name: string
   enabled: boolean
   hostGlobs: string[]
+  /** Path and query globs (e.g. `/groups/*`) where the script does not run. */
+  excludeGlobs?: string[]
   pinToHeader: boolean
   js: string
 }
@@ -356,6 +360,67 @@ export const sanitizeHostGlobs = (values?: string[]) => {
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/**
+ * A path pattern (`/groups/*`, `*search_results*`) matches the page's path plus query, so one
+ * rule can cover a host while skipping some of its routes. A full URL pattern, as a userscript's
+ * `@exclude` gives, matches the whole URL and so keeps its host.
+ */
+export const normalizeExcludeGlob = (value: string) => {
+  const normalized = value.trim()
+  if (!normalized || /\s/.test(normalized)) {
+    return ''
+  }
+  return normalized
+}
+
+export const sanitizeExcludeGlobs = (values?: string[]) => {
+  const seen = new Set<string>()
+  const result: string[] = []
+
+  for (const value of Array.isArray(values) ? values : []) {
+    if (typeof value !== 'string') {
+      continue
+    }
+    const normalized = normalizeExcludeGlob(value)
+    if (!normalized || seen.has(normalized)) {
+      continue
+    }
+    seen.add(normalized)
+    result.push(normalized)
+  }
+
+  return result
+}
+
+const isUrlExcludeGlob = (glob: string) => /^[a-z*]+:\/\//i.test(glob)
+
+const excludeGlobPatternSource = (glob: string) => `^${escapeRegExp(glob).replace(/\\\*/g, '.*')}$`
+
+const compileExcludeGlobs = (excludeGlobs?: string[]) =>
+  sanitizeExcludeGlobs(excludeGlobs).map((glob) => ({ url: isUrlExcludeGlob(glob), source: excludeGlobPatternSource(glob) }))
+
+/** `pageUrl` is the page's full URL; its hash never counts. */
+export const matchesAnyExcludeGlob = (pageUrl: string, excludeGlobs?: string[]) => {
+  let url: URL
+  try {
+    url = new URL(pageUrl)
+  } catch {
+    return false
+  }
+  const path = url.pathname + url.search
+  const full = url.origin + path
+  return compileExcludeGlobs(excludeGlobs).some((glob) => new RegExp(glob.source, 'i').test(glob.url ? full : path))
+}
+
+/** A JS expression for a function telling whether the page's current URL is excluded. */
+const buildExcludedCheckSource = (excludeGlobs?: string[]) => {
+  const globs = compileExcludeGlobs(excludeGlobs)
+  if (!globs.length) {
+    return '() => false'
+  }
+  return `(() => { const globs = ${JSON.stringify(globs)}.map((glob) => ({ url: glob.url, pattern: new RegExp(glob.source, 'i') })); return () => { const path = location.pathname + location.search; const full = location.origin + path; return globs.some((glob) => glob.pattern.test(glob.url ? full : path)) } })()`
+}
+
 export const matchesHostGlob = (host: string, glob: string) => {
   const normalizedHost = host.trim().toLowerCase()
   const normalizedGlob = normalizeHostGlob(glob)
@@ -370,7 +435,7 @@ export const matchesAnyHostGlob = (host: string, hostGlobs: string[]) => {
   return hostGlobs.some((glob) => matchesHostGlob(host, glob))
 }
 
-export const getEnabledUserStyleCss = (host: string, snapshot?: UserStylesSnapshot) => {
+export const getEnabledUserStyleCss = (host: string, snapshot?: UserStylesSnapshot, pageUrl = '') => {
   const normalizedHost = host.trim().toLowerCase()
   const userStyles = snapshot || createDefaultUserStylesSnapshot()
   const builtinCss = builtinUserStyleDefinitions
@@ -386,13 +451,15 @@ export const getEnabledUserStyleCss = (host: string, snapshot?: UserStylesSnapsh
     .filter((style) => style.enabled)
     .filter((style) => style.css.trim())
     .filter((style) => matchesAnyHostGlob(normalizedHost, style.hostGlobs))
+    .filter((style) => !pageUrl || !matchesAnyExcludeGlob(pageUrl, style.excludeGlobs))
     .map((style) => style.css.trim())
     .filter(Boolean)
 
   return [...builtinCss, ...customCss].join('\n\n')
 }
 
-export const getEnabledUserScripts = (host: string, snapshot?: UserStylesSnapshot) => {
+/** Without `pageUrl` exclusions are left for the page to check when the script runs. */
+export const getEnabledUserScripts = (host: string, snapshot?: UserStylesSnapshot, pageUrl = '') => {
   const normalizedHost = host.trim().toLowerCase()
   const userStyles = snapshot || createDefaultUserStylesSnapshot()
 
@@ -404,6 +471,7 @@ export const getEnabledUserScripts = (host: string, snapshot?: UserStylesSnapsho
       id: definition.id,
       name: definition.labelKey,
       hostGlobs: definition.hostGlobs,
+      excludeGlobs: [] as string[],
       pinToHeader: false,
       js: definition.js.trim(),
     }))
@@ -412,17 +480,44 @@ export const getEnabledUserScripts = (host: string, snapshot?: UserStylesSnapsho
     .filter((script) => script.enabled)
     .filter((script) => script.js.trim())
     .filter((script) => matchesAnyHostGlob(normalizedHost, script.hostGlobs))
+    .filter((script) => !pageUrl || !matchesAnyExcludeGlob(pageUrl, script.excludeGlobs))
     .map((script) => ({
       ...script,
+      excludeGlobs: sanitizeExcludeGlobs(script.excludeGlobs),
       js: script.js.trim(),
     }))
 
   return [...builtinScripts, ...customScripts]
 }
 
-export const buildUserScriptExecutionSource = (script: Pick<CustomUserScript, 'name' | 'js'>) => {
-  return `(() => { try {\n${script.js}\n} catch (error) { console.error(${JSON.stringify('[Nora user script run] ' + script.name)}, error); throw error } })();`
+/**
+ * Wraps a script body so it can call `noraUserScript.isExcluded()`: a script that keeps
+ * working after it ran (an observer, say) checks it to stand down when a single-page app
+ * moves to an excluded route.
+ */
+export const buildUserScriptFunctionSource = (body: string) => {
+  // The inner block lets a script's own `const noraUserScript` shadow the parameter instead of
+  // failing to parse, which would stop every script bundled with it. A leading 'use strict'
+  // stays outside it, where it still counts as a directive.
+  const strict = /^\s*(['"])use strict\1;?/.test(body)
+  return `function(noraUserScript) {\n${strict ? "'use strict';\n" : ''}{\n${body}\n}\n}`
 }
+
+export const buildUserScriptContextSource = (script: Pick<CustomUserScript, 'excludeGlobs'>) => {
+  return `{ isExcluded: ${buildExcludedCheckSource(script.excludeGlobs)} }`
+}
+
+/** What a manual run evaluates to when the live page turned out to be excluded. */
+export const userScriptExcludedResult = 'nora:user-script-excluded'
+
+/** Rechecks exclusions in the page, whose URL can be ahead of the tab's recorded one. */
+export const buildUserScriptExecutionSource = (script: Pick<CustomUserScript, 'name' | 'js' | 'excludeGlobs'>) => {
+  const body = `try {\n${script.js}\n} catch (error) { console.error(${JSON.stringify('[Nora user script run] ' + script.name)}, error); throw error }`
+  return `(() => { const context = ${buildUserScriptContextSource(script)}; if (context.isExcluded()) return ${JSON.stringify(userScriptExcludedResult)}; return (${buildUserScriptFunctionSource(body)}).call(window, context) })();`
+}
+
+/** Platforms hand the result back raw or JSON-encoded, so look for the marker in either. */
+export const isUserScriptExcludedResult = (result: unknown) => String(result ?? '').includes(userScriptExcludedResult)
 
 const genId = (size = 6) => nanoid(size)
 
@@ -435,6 +530,7 @@ const normalizeCustomUserStyle = (
   }
 
   const hostGlobs = sanitizeHostGlobs(style.hostGlobs)
+  const excludeGlobs = sanitizeExcludeGlobs(style.excludeGlobs)
   const css = typeof style.css === 'string' ? style.css.replace(/\s+$/, '') : ''
   if (!hostGlobs.length || !css.trim()) {
     return null
@@ -447,6 +543,7 @@ const normalizeCustomUserStyle = (
     name,
     enabled: typeof style.enabled === 'boolean' ? style.enabled : true,
     hostGlobs,
+    ...(excludeGlobs.length ? { excludeGlobs } : {}),
     css,
   }
 }
@@ -460,6 +557,7 @@ const normalizeCustomUserScript = (
   }
 
   const hostGlobs = sanitizeHostGlobs(script.hostGlobs)
+  const excludeGlobs = sanitizeExcludeGlobs(script.excludeGlobs)
   const js = typeof script.js === 'string' ? script.js.replace(/\s+$/, '') : ''
   if (!hostGlobs.length || !js.trim()) {
     return null
@@ -472,6 +570,7 @@ const normalizeCustomUserScript = (
     name,
     enabled: typeof script.enabled === 'boolean' ? script.enabled : true,
     hostGlobs,
+    ...(excludeGlobs.length ? { excludeGlobs } : {}),
     pinToHeader: typeof script.pinToHeader === 'boolean' ? script.pinToHeader : false,
     js,
   }
@@ -515,10 +614,12 @@ export const parseUserscriptMetadata = (source: string) => {
     return {
       name: '',
       hostGlobs: [] as string[],
+      excludeGlobs: [] as string[],
     }
   }
 
   const hostPatterns: string[] = []
+  const excludePatterns: string[] = []
   let name = ''
 
   for (const line of block.split('\n')) {
@@ -532,11 +633,23 @@ export const parseUserscriptMetadata = (source: string) => {
     if (parsed.key === 'match' || parsed.key === 'include') {
       hostPatterns.push(parsed.value)
     }
+    if (parsed.key === 'exclude') {
+      // Old-style patterns such as `*example.com/private*` describe a whole URL, not a path.
+      const value = parsed.value.trim()
+      excludePatterns.push(value.startsWith('/') || /^[a-z*]+:\/\//i.test(value) ? value : `*://${value}`)
+    }
+    if (parsed.key === 'exclude-match') {
+      // In a match pattern `*.example.com` also covers example.com itself.
+      excludePatterns.push(parsed.value.replace(/^([a-z*]+:\/\/)\*\./i, '$1*'))
+    }
   }
 
   return {
     name,
     hostGlobs: sanitizeHostGlobs(hostPatterns.map(hostGlobFromUrlPattern)),
+    // Exclusions are stored comma separated, so a literal comma becomes a wildcard: the
+    // pattern still covers the URL the script meant to exclude.
+    excludeGlobs: sanitizeExcludeGlobs(excludePatterns.map((pattern) => pattern.replace(/,/g, '*'))),
   }
 }
 

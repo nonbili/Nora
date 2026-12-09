@@ -3,10 +3,13 @@ import { load } from 'cheerio'
 import { getInjectedCss } from '../content/css'
 import {
   buildUserScriptExecutionSource,
+  buildUserScriptFunctionSource,
   builtinUserStyleDefinitionById,
   type BuiltinUserStyleId,
   getEnabledUserScripts,
   getEnabledUserStyleCss,
+  isUserScriptExcludedResult,
+  matchesAnyExcludeGlob,
   matchesAnyHostGlob,
   matchesHostGlob,
   normalizeUserStyles,
@@ -349,6 +352,7 @@ console.log('run')`
     expect(parseUserscriptMetadata(source)).toEqual({
       name: 'Reddit helper',
       hostGlobs: ['*.reddit.com', 'x.com'],
+      excludeGlobs: [],
     })
     expect(stripUserscriptMetadata(source)).toBe("console.log('run')")
   })
@@ -397,5 +401,130 @@ console.log('run')`
     expect(source).toContain('document.body.dataset.pinned = "1"')
     expect(source).toContain('[Nora user script run] Pinned helper')
     expect(source).toContain('throw error')
+  })
+})
+
+describe('user style path exclusions', () => {
+  const snapshot = normalizeUserStyles({
+    customStyles: [
+      {
+        id: 'fb',
+        name: 'Facebook',
+        enabled: true,
+        hostGlobs: ['www.facebook.com'],
+        excludeGlobs: ['/groups/*', '*search_results*', '  '],
+        css: '.nora-fb-feed { display: none; }',
+      },
+    ],
+    customScripts: [
+      {
+        id: 'fb-script',
+        name: 'Facebook script',
+        enabled: true,
+        hostGlobs: ['www.facebook.com'],
+        excludeGlobs: ['https://www.facebook.com/groups/*'],
+        pinToHeader: false,
+        js: 'noraUserScript.isExcluded()',
+      },
+    ],
+  })
+
+  it('matches the path and query, case-insensitively', () => {
+    const fb = 'https://www.facebook.com'
+    expect(matchesAnyExcludeGlob(`${fb}/groups/123/`, ['/groups/*'])).toBe(true)
+    expect(matchesAnyExcludeGlob(`${fb}/Groups/123/`, ['/groups/*'])).toBe(true)
+    expect(matchesAnyExcludeGlob(`${fb}/search/top/?q=a&search_results=1`, ['*search_results*'])).toBe(true)
+    expect(matchesAnyExcludeGlob(`${fb}/`, ['/groups/*'])).toBe(false)
+    expect(matchesAnyExcludeGlob(`${fb}/mygroups/1`, ['/groups/*'])).toBe(false)
+    expect(matchesAnyExcludeGlob(`${fb}/#/groups/1`, ['/groups/*'])).toBe(false)
+    expect(matchesAnyExcludeGlob(`${fb}/`, undefined)).toBe(false)
+  })
+
+  it('keeps the host of full URL patterns', () => {
+    expect(matchesAnyExcludeGlob('https://a.example/account/1', ['https://a.example/account/*'])).toBe(true)
+    expect(matchesAnyExcludeGlob('https://b.example/account/1', ['https://a.example/account/*'])).toBe(false)
+    expect(matchesAnyExcludeGlob('https://b.example/account/1', ['*://*/account/*'])).toBe(true)
+    expect(matchesAnyExcludeGlob('https://example.net/private/1', ['*://*example.net/private*'])).toBe(true)
+    expect(matchesAnyExcludeGlob('https://a.example/go?next=https://b.example/x', ['/go?next=https://*'])).toBe(true)
+  })
+
+  it('ignores malformed exclusion lists from backups', () => {
+    const style = { id: 's', name: 's', enabled: true, hostGlobs: ['x.com'], css: 'a{}' }
+    expect(normalizeUserStyles({ customStyles: [{ ...style, excludeGlobs: 3 as any }] }).customStyles).toHaveLength(1)
+    expect(
+      normalizeUserStyles({ customStyles: [{ ...style, excludeGlobs: [null, '/a'] as any }] }).customStyles[0].excludeGlobs,
+    ).toEqual(['/a'])
+  })
+
+  it('lets a script declare its own noraUserScript', () => {
+    const source = buildUserScriptExecutionSource({ name: 'x', js: 'const noraUserScript = 1; return noraUserScript' })
+    let result: unknown
+    new Function('location', 'window', 'capture', `capture(${source.replace(/;$/, '')})`)(
+      { origin: '', pathname: '/', search: '' },
+      {},
+      (value: unknown) => {
+        result = value
+      },
+    )
+    expect(result).toBe(1)
+    expect(buildUserScriptFunctionSource("'use strict'\nfoo()")).toStartWith("function(noraUserScript) {\n'use strict';\n{")
+  })
+
+  it('keeps exclusions through normalization', () => {
+    expect(snapshot.customStyles[0].excludeGlobs).toEqual(['/groups/*', '*search_results*'])
+    expect(snapshot.customScripts[0].excludeGlobs).toEqual(['https://www.facebook.com/groups/*'])
+    expect(normalizeUserStyles({ customStyles: [{ ...snapshot.customStyles[0], excludeGlobs: [] }] }).customStyles[0]).not.toHaveProperty(
+      'excludeGlobs',
+    )
+  })
+
+  it('leaves a style out on excluded paths', () => {
+    const fb = 'https://www.facebook.com'
+    expect(getEnabledUserStyleCss('www.facebook.com', snapshot, `${fb}/`)).toContain('.nora-fb-feed')
+    expect(getEnabledUserStyleCss('www.facebook.com', snapshot, `${fb}/groups/42/`)).not.toContain('.nora-fb-feed')
+    expect(getInjectedCss('www.facebook.com', {}, snapshot, `${fb}/search_results/?q=x`)).not.toContain('.nora-fb-feed')
+  })
+
+  it('filters scripts by path only when a path is given', () => {
+    expect(getEnabledUserScripts('www.facebook.com', snapshot).map((script) => script.id)).toEqual(['fb-script'])
+    expect(getEnabledUserScripts('www.facebook.com', snapshot, 'https://www.facebook.com/groups/1')).toHaveLength(0)
+  })
+
+  it('gives a script a live exclusion check', () => {
+    const run = (path: string) => {
+      const source = buildUserScriptExecutionSource({
+        name: 'x',
+        js: 'return noraUserScript.isExcluded()',
+        excludeGlobs: ['/groups/*', 'https://a.example/b'],
+      })
+      const location = { origin: 'https://www.facebook.com', pathname: path, search: '' }
+      let result: unknown
+      new Function('location', 'window', 'capture', `capture(${source.replace(/;$/, '')})`)(location, {}, (value: unknown) => {
+        result = value
+      })
+      return result
+    }
+    expect(isUserScriptExcludedResult(run('/groups/1'))).toBe(true)
+    expect(run('/')).toBe(false)
+    expect(isUserScriptExcludedResult(JSON.stringify(run('/groups/1')))).toBe(true)
+  })
+
+  it('reads @exclude from userscript metadata', () => {
+    const metadata = parseUserscriptMetadata(`// ==UserScript==
+// @name Feed filter
+// @match https://www.facebook.com/*
+// @exclude https://www.facebook.com/groups/*
+// @exclude *://*/search_results*
+// @exclude https://example.com/search?ids=1,2
+// @exclude-match *://*.example.org/account/*
+// @exclude *example.net/private*
+// ==/UserScript==`)
+    expect(metadata.excludeGlobs).toEqual([
+      'https://www.facebook.com/groups/*',
+      '*://*/search_results*',
+      'https://example.com/search?ids=1*2',
+      '*://*example.org/account/*',
+      '*://*example.net/private*',
+    ])
   })
 })

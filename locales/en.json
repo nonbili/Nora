@@ -361,6 +361,12 @@
         "label": "Host globs",
         "placeholder": "*.reddit.com, x.com (comma separated)"
       },
+      "excludeGlobs": {
+        "label": "Exclude paths",
+        "placeholder": "/groups/*, *search_results* (comma separated)",
+        "hint": "Optional. Not applied where the page's path and query match one of these, including after in-page navigation. * matches anything.",
+        "scriptHint": "Optional. The script does not start where the page's path and query match one of these. A script that keeps running can call noraUserScript.isExcluded() to pause on excluded pages after in-page navigation."
+      },
       "validation": {
         "hostGlobs": "Add at least one valid host glob",
         "css": "Add CSS before saving"
@@ -411,6 +417,7 @@
         "pinnedScripts": "Pinned scripts",
         "run": "Run",
         "runComplete": "Script ran",
+        "runExcluded": "This page is excluded, so the script did not run",
         "runFailed": "Script failed",
         "validation": {
           "js": "Add JavaScript before saving"

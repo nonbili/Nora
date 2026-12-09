@@ -34,7 +34,12 @@ import { blocklist$ } from '@/states/blocklist'
 import { isAnonymousProfile, wantsAnonymousDesktopSite } from '@/lib/anonymous'
 import { getAnonymousRules } from '@/content/anonymous-rules'
 import { applyBlocklistExclusions, isBlocklistExcludedHost, supportsRuntimeBlocklist, toBlocklistSiteKey } from '@/lib/blocklist'
-import { buildUserScriptExecutionSource, matchesAnyHostGlob, type CustomUserScript } from '@/lib/user-styles'
+import {
+  buildUserScriptExecutionSource,
+  matchesAnyExcludeGlob,
+  matchesAnyHostGlob,
+  type CustomUserScript,
+} from '@/lib/user-styles'
 import { useHeaderAnimation } from './header-animation'
 import { useDesktopLayout } from '@/lib/hooks/useDesktopLayout'
 import { useWindowControlsInsets } from '@/lib/hooks/useWindowControlsInsets'
@@ -255,6 +260,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
   const pinnedScripts = customScripts
     .filter((script) => script.enabled && script.pinToHeader && script.js.trim())
     .filter((script) => hostname && matchesAnyHostGlob(hostname, script.hostGlobs))
+    .filter((script) => !matchesAnyExcludeGlob(currentTab?.url || '', script.excludeGlobs))
     .map((script) => ({ ...script, js: script.js.trim() }))
 
   const runPinnedScript = (script: (typeof pinnedScripts)[number]) => {

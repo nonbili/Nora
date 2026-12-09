@@ -11,6 +11,7 @@ import { NouButton } from '../button/NouButton'
 import { NouText } from '../NouText'
 import { nIf } from '@/lib/utils'
 import {
+  sanitizeExcludeGlobs,
   sanitizeHostGlobs,
   type CustomUserStyle,
   builtinUserStyleDefinitionById,
@@ -34,6 +35,7 @@ type DraftState = {
   name: string
   enabled: boolean
   hostGlobsText: string
+  excludeGlobsText: string
   css: string
 }
 
@@ -60,6 +62,7 @@ const createDraft = (style?: CustomUserStyle | null): DraftState => {
       name: '',
       enabled: true,
       hostGlobsText: '',
+      excludeGlobsText: '',
       css: '',
     }
   }
@@ -69,6 +72,7 @@ const createDraft = (style?: CustomUserStyle | null): DraftState => {
     name: style.name,
     enabled: style.enabled,
     hostGlobsText: style.hostGlobs.join(', '),
+    excludeGlobsText: (style.excludeGlobs || []).join(', '),
     css: style.css,
   }
 }
@@ -249,6 +253,7 @@ export const UserStyleEditModal = ({ inline = false }: { inline?: boolean }) => 
       name: draft.name.trim(),
       enabled: draft.enabled,
       hostGlobs,
+      excludeGlobs: sanitizeExcludeGlobs(draft.excludeGlobsText.split(',')),
       css: draft.css,
     }
 
@@ -354,6 +359,24 @@ export const UserStyleEditModal = ({ inline = false }: { inline?: boolean }) => 
           placeholderTextColor={tw('#71717a')}
           value={draft.hostGlobsText}
         />
+      </View>
+
+      <View className="mt-6">
+        <NouText className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+          {t('settings.userStyles.excludeGlobs.label')}
+        </NouText>
+        <TextInput
+          className={textInputCls}
+          autoCapitalize="none"
+          autoCorrect={false}
+          onChangeText={(excludeGlobsText) => setDraft((value) => (value ? { ...value, excludeGlobsText } : value))}
+          placeholder={t('settings.userStyles.excludeGlobs.placeholder')}
+          placeholderTextColor={tw('#71717a')}
+          value={draft.excludeGlobsText}
+        />
+        <NouText className="mt-2 px-1 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+          {t('settings.userStyles.excludeGlobs.hint')}
+        </NouText>
       </View>
 
       <View className="mt-6">
