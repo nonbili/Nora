@@ -26,6 +26,7 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.ContextMenu
 import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
@@ -539,6 +540,14 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
   private var customView: View? = null
   private var contextMenuLinkUrl: String? = null
   private var contextMenuImageUrl: String? = null
+  // Each touch gets a generation, so a page lookup answered late (the page's main thread
+  // can be busy for hundreds of ms on sites like Facebook) is never applied to a later
+  // touch, and the menu only uses targets resolved for the touch that opened it.
+  private var touchGeneration = 0
+  private var contextMenuRequestedGeneration = -1
+  private var contextMenuResolvedGeneration = -1
+  private var contextMenuPendingGeneration = -1
+  private var contextMenuPendingUrl: String? = null
   @Volatile
   private var contextMenuSuppressed = false
 
@@ -654,17 +663,32 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       return
     }
 
-    val result = webView.getHitTestResult()
+    if (contextMenuPendingGeneration == touchGeneration) {
+      // Still waiting for the page: an empty menu is not shown, and the answer opens it.
+      return
+    }
     val activity = currentActivity
-    val fallbackUrl = result.getExtra()
-    val linkUrl =
-      contextMenuLinkUrl ?: if (
-        result.getType() in arrayOf(WebView.HitTestResult.SRC_ANCHOR_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE)
-      ) fallbackUrl else null
-    val imageUrl =
-      contextMenuImageUrl ?: if (
-        result.getType() in arrayOf(WebView.HitTestResult.IMAGE_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE)
-      ) fallbackUrl else null
+    val linkUrl: String?
+    val imageUrl: String?
+    if (
+      contextMenuResolvedGeneration == touchGeneration &&
+      (contextMenuLinkUrl != null || contextMenuImageUrl != null)
+    ) {
+      linkUrl = contextMenuLinkUrl
+      imageUrl = contextMenuImageUrl
+    } else {
+      // WebView's hit test is cached and updated asynchronously by the renderer, so it can
+      // still describe an earlier touch: it is only a fallback for when the page found
+      // nothing it can see into (an iframe, a closed shadow root) or could not be asked.
+      val result = webView.getHitTestResult()
+      val fallbackUrl = result.getExtra()
+      linkUrl =
+        if (result.getType() == WebView.HitTestResult.SRC_ANCHOR_TYPE) fallbackUrl else null
+      imageUrl =
+        if (
+          result.getType() in arrayOf(WebView.HitTestResult.IMAGE_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE)
+        ) fallbackUrl else null
+    }
 
     if ((linkUrl == null && imageUrl == null) || activity == null) {
       return
@@ -700,10 +724,8 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         }
       }
 
-    if (
-      result.getType() in arrayOf(WebView.HitTestResult.IMAGE_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE)
-    ) {
-      val imageTargetUrl = imageUrl ?: return
+    if (imageUrl != null) {
+      val imageTargetUrl = imageUrl
       val onDownload = object : MenuItem.OnMenuItemClickListener {
         override fun onMenuItemClick(item: MenuItem): Boolean {
           download(imageTargetUrl, null, "image/jpeg")
@@ -719,50 +741,65 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         menu.add(nouController.t("menu_openInProfile")).setOnMenuItemClickListener(openInProfile(linkUrl))
         menu.add(nouController.t("menu_copyLink")).setOnMenuItemClickListener(copyUrl("link", linkUrl))
       }
-    } else if (result.getType() == WebView.HitTestResult.SRC_ANCHOR_TYPE && linkUrl != null) {
+    } else if (linkUrl != null) {
       menu.add(nouController.t("menu_openInNewTab")).setOnMenuItemClickListener(openInNewTab(linkUrl))
       menu.add(nouController.t("menu_openInProfile")).setOnMenuItemClickListener(openInProfile(linkUrl))
       menu.add(nouController.t("menu_copyLink")).setOnMenuItemClickListener(copyUrl("link", linkUrl))
     }
   }
 
-  private fun prepareContextMenuTargets() {
-    val result = webView.getHitTestResult()
-    when (result.getType()) {
-      WebView.HitTestResult.SRC_ANCHOR_TYPE -> contextMenuLinkUrl = result.getExtra()
-      WebView.HitTestResult.IMAGE_TYPE -> contextMenuImageUrl = result.getExtra()
-      WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> contextMenuImageUrl = result.getExtra()
+  // Returns true to hold the menu back until the page has said what is under this touch;
+  // the answer then opens it.
+  private fun prepareContextMenuTargets(): Boolean {
+    if (contextMenuResolvedGeneration == touchGeneration) {
+      return false
     }
+    contextMenuPendingGeneration = touchGeneration
+    contextMenuPendingUrl = webView.url
+    if (contextMenuRequestedGeneration != touchGeneration) {
+      resolveContextMenuTargetsFromPoint()
+    }
+    return true
+  }
 
-    val handler =
-      Handler(Looper.getMainLooper()) { msg ->
-        val data = msg.data
-        val linkUrl = data?.getString("url")?.takeIf { it.isNotEmpty() }
-        val imageUrl = data?.getString("src")?.takeIf { it.isNotEmpty() }
-        if (linkUrl != null) {
-          contextMenuLinkUrl = linkUrl
-        }
-        if (imageUrl != null) {
-          contextMenuImageUrl = imageUrl
-        }
-        false
-      }
-    webView.requestFocusNodeHref(handler.obtainMessage())
-    resolveContextMenuTargetsFromPoint()
+  private fun cancelPendingContextMenu() {
+    contextMenuPendingGeneration = -1
   }
 
   private fun resolveContextMenuTargetsFromPoint() {
+    val generation = touchGeneration
+    contextMenuRequestedGeneration = generation
     val x = lastTouchX
     val y = lastTouchY
     val script =
       """
         (() => {
           const dpr = window.devicePixelRatio || 1;
-          const element =
-            document.elementFromPoint($x / dpr, $y / dpr) ||
-            document.elementFromPoint($x, $y);
-          const image = element?.closest?.('img');
-          const link = element?.closest?.('a[href]');
+          const viewport = window.visualViewport;
+          const scale = viewport?.scale || 1;
+          let x = (viewport?.offsetLeft || 0) + $x / dpr / scale;
+          let y = (viewport?.offsetTop || 0) + $y / dpr / scale;
+          let element = document.elementFromPoint(x, y);
+          if (!element) {
+            x = $x;
+            y = $y;
+            element = document.elementFromPoint(x, y);
+          }
+          while (element?.shadowRoot) {
+            const inner = element.shadowRoot.elementFromPoint(x, y);
+            if (!inner || inner === element) break;
+            element = inner;
+          }
+          const closest = (node, selector) => {
+            while (node) {
+              const match = node.closest?.(selector);
+              if (match) return match;
+              node = node.getRootNode?.()?.host;
+            }
+            return null;
+          };
+          const image = closest(element, 'img');
+          const link = closest(element, 'a[href]');
           return JSON.stringify([
             link ? link.href : '',
             image ? (image.currentSrc || image.src || '') : ''
@@ -771,18 +808,44 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       """.trimIndent()
 
     webView.evaluateJavascript(script) { result ->
+      if (generation != touchGeneration) {
+        return@evaluateJavascript
+      }
+      contextMenuLinkUrl = null
+      contextMenuImageUrl = null
       try {
-        val payload = JSONTokener(result).nextValue() as? String ?: return@evaluateJavascript
-        val targets = JSONArray(payload)
-        val linkUrl = targets.optString(0).takeIf { it.isNotEmpty() }
-        val imageUrl = targets.optString(1).takeIf { it.isNotEmpty() }
-        if (linkUrl != null) {
-          contextMenuLinkUrl = linkUrl
-        }
-        if (imageUrl != null) {
-          contextMenuImageUrl = imageUrl
+        val payload = JSONTokener(result).nextValue() as? String
+        if (payload != null) {
+          val targets = JSONArray(payload)
+          contextMenuLinkUrl = targets.optString(0).takeIf { it.isNotEmpty() }
+          contextMenuImageUrl = targets.optString(1).takeIf { it.isNotEmpty() }
         }
       } catch (_: Throwable) {
+      }
+      // Answered even when the page gave nothing, so a long-press after this does not wait
+      // for an answer that already came; the menu then falls back to the hit test.
+      contextMenuResolvedGeneration = generation
+      if (contextMenuPendingGeneration == generation) {
+        contextMenuPendingGeneration = -1
+        // The finger may have lifted by now: only open it on the same page, still in front.
+        val activity = currentActivity
+        if (
+          !contextMenuSuppressed &&
+          active &&
+          webView.isAttachedToWindow &&
+          webView.hasWindowFocus() &&
+          webView.url == contextMenuPendingUrl &&
+          activity != null &&
+          !activity.isFinishing &&
+          webView.showContextMenu()
+        ) {
+          // The long-press itself was kept silent (see setOnLongClickListener), and the
+          // re-enabling may still be queued behind this callback.
+          webView.performHapticFeedback(
+            HapticFeedbackConstants.LONG_PRESS,
+            HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING
+          )
+        }
       }
     }
   }
@@ -878,6 +941,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     if (value) {
       webView.onResume()
     } else {
+      cancelPendingContextMenu()
       webView.onPause()
     }
   }
@@ -1223,6 +1287,8 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         gestureDetector.onTouchEvent(event)
         when (event.actionMasked) {
           MotionEvent.ACTION_DOWN -> {
+            touchGeneration++
+            cancelPendingContextMenu()
             lastTouchX = event.x
             lastTouchY = event.y
             contextMenuLinkUrl = null
@@ -1238,19 +1304,41 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
             )
             if (moved > touchSlop) {
               cancelContextMenuPrewarm()
+              cancelPendingContextMenu()
             }
           }
-          MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+          MotionEvent.ACTION_UP -> {
             cancelContextMenuPrewarm()
+          }
+          MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+            cancelContextMenuPrewarm()
+            cancelPendingContextMenu()
           }
         }
         false
       }
-      setOnLongClickListener {
-        if (!contextMenuSuppressed) {
-          prepareContextMenuTargets()
+      setOnLongClickListener { view ->
+        val holding = !contextMenuSuppressed && prepareContextMenuTargets()
+        // While the menu is held, a long-press left unhandled on an image makes WebView
+        // start dragging it, which cancels the touch and so the menu, and on a link it
+        // starts selecting the link text under the menu. Anywhere else it is left
+        // unhandled, so text selection still works. Consuming it makes Android vibrate;
+        // that waits until the menu actually opens.
+        if (
+          holding &&
+          getHitTestResult().getType() in
+          arrayOf(
+            WebView.HitTestResult.IMAGE_TYPE,
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE,
+            WebView.HitTestResult.SRC_ANCHOR_TYPE
+          )
+        ) {
+          view.isHapticFeedbackEnabled = false
+          view.post { view.isHapticFeedbackEnabled = true }
+          true
+        } else {
+          false
         }
-        false
       }
     }
 
