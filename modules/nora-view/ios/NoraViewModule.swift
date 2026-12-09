@@ -85,9 +85,21 @@ public class NoraViewModule: Module {
   public func definition() -> ModuleDefinition {
     Name("NoraView")
 
-    Events("log")
+    Events("log", "windowControls")
 
-    OnStartObserving {
+    OnCreate {
+      // The probe reads this on the main thread, so it is only touched there.
+      // JS subscribes before asking for the current value, so a change that
+      // lands in between is never lost.
+      DispatchQueue.main.async {
+        NouWindowControls.shared.onChange = { [weak self] insets in
+          self?.sendEvent("windowControls", insets)
+        }
+      }
+    }
+
+    // Scoped to "log" so a windowControls listener doesn't start reading the pasteboard.
+    OnStartObserving("log") {
       NotificationCenter.default.addObserver(
         self,
         selector: #selector(self.onPasteboardChanged),
@@ -96,7 +108,7 @@ public class NoraViewModule: Module {
       )
     }
 
-    OnStopObserving {
+    OnStopObserving("log") {
       NotificationCenter.default.removeObserver(
         self,
         name: UIPasteboard.changedNotification,
@@ -212,6 +224,12 @@ public class NoraViewModule: Module {
       }
       return await LanguageAvailability().supportedLanguages.map(\.minimalIdentifier)
     }
+
+    // Extra insets that keep content clear of the iPadOS window controls.
+    AsyncFunction("getWindowControlsInsets") { () -> [String: Double] in
+      NouWindowControls.shared.install()
+      return NouWindowControls.shared.insets
+    }.runOnQueue(.main)
 
     View(NoraView.self) {
       Prop("scriptOnStart") { (view: NoraView, script: String) in

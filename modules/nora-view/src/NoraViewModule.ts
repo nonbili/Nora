@@ -67,6 +67,8 @@ declare class NoraViewModule extends NativeModule {
   setLocaleStrings(strings: object): void
   translateText(text: string, targetLanguage: string): Promise<{ text: string; sourceLanguage?: string }>
   getTranslationSupportedLanguages(): Promise<string[]>
+  // iOS only: extra insets that clear the iPadOS window controls.
+  getWindowControlsInsets?(): Promise<{ top: number; left: number; right: number }>
 }
 
 export default requireNativeModule<NoraViewModule>('NoraView')
