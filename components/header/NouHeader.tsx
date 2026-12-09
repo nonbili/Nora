@@ -1,4 +1,4 @@
-import { ActivityIndicator, Dimensions, View, Text, TouchableOpacity, LayoutChangeEvent, useColorScheme } from 'react-native'
+import { ActivityIndicator, Dimensions, I18nManager, View, Text, TouchableOpacity, LayoutChangeEvent, useColorScheme } from 'react-native'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons'
 import React, { useCallback, useEffect, useRef } from 'react'
@@ -37,6 +37,8 @@ import { applyBlocklistExclusions, isBlocklistExcludedHost, supportsRuntimeBlock
 import { buildUserScriptExecutionSource, matchesAnyHostGlob, type CustomUserScript } from '@/lib/user-styles'
 import { useHeaderAnimation } from './header-animation'
 import { useDesktopLayout } from '@/lib/hooks/useDesktopLayout'
+import { useWindowControlsInsets } from '@/lib/hooks/useWindowControlsInsets'
+import { useToolbarBesideWindowControls } from '@/lib/hooks/useToolbarBesideWindowControls'
 import { useTwColor } from '@/lib/theme'
 import { watch$ } from '@/states/watch'
 import { getWatchTarget, watchKey, watchSourceLabel } from '@/lib/watch'
@@ -86,6 +88,8 @@ export const NouHeader: React.FC<{}> = ({}) => {
   const doubleTapToToggleHeader = useValue(settings$.doubleTapToToggleHeader)
   const hideToolbarWhenScrolled = useValue(settings$.hideToolbarWhenScrolled)
   const headerPosition = useValue(settings$.headerPosition)
+  const windowControls = useWindowControlsInsets()
+  const toolbarBesideControls = useToolbarBesideWindowControls()
   const showNewTabButtonInHeader = useValue(settings$.showNewTabButtonInHeader)
   const showBackButtonInHeader = useValue(settings$.showBackButtonInHeader)
   const showForwardButtonInHeader = useValue(settings$.showForwardButtonInHeader)
@@ -305,6 +309,18 @@ export const NouHeader: React.FC<{}> = ({}) => {
       ]
     : []
 
+  // Beside the iPadOS window controls the toolbar row slides clear of them; in
+  // other layouts the root layout starts the content below them instead. UIKit
+  // reports physical edges, and React Native swaps left and right in RTL.
+  const swapEdges = I18nManager.isRTL && I18nManager.getConstants().doLeftAndRightSwapInRTL
+  const windowControlsPadding =
+    toolbarBesideControls && (windowControls.left > 0 || windowControls.right > 0)
+      ? {
+          paddingLeft: 12 + (swapEdges ? windowControls.right : windowControls.left),
+          paddingRight: 12 + (swapEdges ? windowControls.left : windowControls.right),
+        }
+      : undefined
+
   const ret = (
     <HeaderRoot
       pointerEvents={desktopLayout ? 'auto' : (headerShown ? 'auto' : 'none')}
@@ -325,7 +341,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
               'w-[280px] flex-col items-stretch justify-start gap-0 bg-zinc-100 px-0 py-0 border-r border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800',
             )),
       )}
-      style={isWeb ? animatedHeaderStyle : undefined}
+      style={isWeb ? animatedHeaderStyle : windowControlsPadding}
       onLayout={onLayout}
     >
       {nIf(
