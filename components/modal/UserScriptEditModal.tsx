@@ -11,7 +11,10 @@ import { NouText } from '../NouText'
 import { nIf } from '@/lib/utils'
 import {
   buildUserScriptExecutionSource,
+  isUserScriptExcludedResult,
+  matchesAnyExcludeGlob,
   parseUserscriptMetadata,
+  sanitizeExcludeGlobs,
   sanitizeHostGlobs,
   stripUserscriptMetadata,
   type CustomUserScript,
@@ -19,6 +22,7 @@ import {
 import { userStyles$ } from '@/states/user-styles'
 import { showToast } from '@/lib/toast'
 import { ui$ } from '@/states/ui'
+import { tabs$ } from '@/states/tabs'
 import { executeWebviewJavaScript } from '@/lib/webview'
 import { useTwColor } from '@/lib/theme'
 
@@ -34,6 +38,7 @@ type DraftState = {
   name: string
   enabled: boolean
   hostGlobsText: string
+  excludeGlobsText: string
   pinToHeader: boolean
   js: string
 }
@@ -45,6 +50,7 @@ const createDraft = (script?: CustomUserScript | null): DraftState => {
       name: '',
       enabled: true,
       hostGlobsText: '',
+      excludeGlobsText: '',
       pinToHeader: false,
       js: '',
     }
@@ -55,6 +61,7 @@ const createDraft = (script?: CustomUserScript | null): DraftState => {
     name: script.name,
     enabled: script.enabled,
     hostGlobsText: script.hostGlobs.join(', '),
+    excludeGlobsText: (script.excludeGlobs || []).join(', '),
     pinToHeader: script.pinToHeader,
     js: script.js,
   }
@@ -141,6 +148,11 @@ export const UserScriptEditModal = ({ inline = false }: { inline?: boolean }) =>
             ...value,
             name: value.name || metadata.name,
             hostGlobsText: value.hostGlobsText || metadata.hostGlobs.join(', '),
+            // Keep both lists: dropping either could run the script where it was meant to stay out.
+            excludeGlobsText: sanitizeExcludeGlobs([
+              ...value.excludeGlobsText.split(','),
+              ...metadata.excludeGlobs,
+            ]).join(', '),
             js,
           }
         : value,
@@ -177,12 +189,23 @@ export const UserScriptEditModal = ({ inline = false }: { inline?: boolean }) =>
       return
     }
 
+    const excludeGlobs = sanitizeExcludeGlobs(draft.excludeGlobsText.split(','))
+    if (matchesAnyExcludeGlob(tabs$.currentTab()?.url || '', excludeGlobs)) {
+      showToast(t('settings.userStyles.scripts.runExcluded'))
+      return
+    }
+
     const script = buildUserScriptExecutionSource({
       name: draft.name || t('settings.userStyles.scripts.namePlaceholder'),
       js: draft.js,
+      excludeGlobs,
     })
     void executeWebviewJavaScript(webview, script)
-      .then(() => showToast(t('settings.userStyles.scripts.runComplete')))
+      .then((result) =>
+        showToast(
+          t(isUserScriptExcludedResult(result) ? 'settings.userStyles.scripts.runExcluded' : 'settings.userStyles.scripts.runComplete'),
+        ),
+      )
       .catch(() => showToast(t('settings.userStyles.scripts.runFailed')))
   }
 
@@ -233,6 +256,7 @@ export const UserScriptEditModal = ({ inline = false }: { inline?: boolean }) =>
       name: draft.name.trim(),
       enabled: draft.enabled,
       hostGlobs,
+      excludeGlobs: sanitizeExcludeGlobs(draft.excludeGlobsText.split(',')),
       pinToHeader: draft.pinToHeader,
       js: draft.js,
     }
@@ -289,6 +313,24 @@ export const UserScriptEditModal = ({ inline = false }: { inline?: boolean }) =>
           placeholderTextColor={tw('#71717a')}
           value={draft.hostGlobsText}
         />
+      </View>
+
+      <View className="mt-6">
+        <NouText className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+          {t('settings.userStyles.excludeGlobs.label')}
+        </NouText>
+        <TextInput
+          className={textInputCls}
+          autoCapitalize="none"
+          autoCorrect={false}
+          onChangeText={(excludeGlobsText) => setDraft((value) => (value ? { ...value, excludeGlobsText } : value))}
+          placeholder={t('settings.userStyles.excludeGlobs.placeholder')}
+          placeholderTextColor={tw('#71717a')}
+          value={draft.excludeGlobsText}
+        />
+        <NouText className="mt-2 px-1 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+          {t('settings.userStyles.excludeGlobs.scriptHint')}
+        </NouText>
       </View>
 
       <View className="mt-6 flex-row items-center justify-between gap-4 rounded-2xl border border-zinc-300 bg-white px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">

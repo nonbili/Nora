@@ -191,6 +191,7 @@ export const getUserStylesSnapshot = (value: Partial<Store> | undefined = userSt
       name: style.name,
       enabled: style.enabled,
       hostGlobs: [...style.hostGlobs],
+      ...(style.excludeGlobs?.length ? { excludeGlobs: [...style.excludeGlobs] } : {}),
       css: style.css,
     })),
   customScripts: (value?.customScripts || [])
@@ -200,6 +201,7 @@ export const getUserStylesSnapshot = (value: Partial<Store> | undefined = userSt
       name: script.name,
       enabled: script.enabled,
       hostGlobs: [...script.hostGlobs],
+      ...(script.excludeGlobs?.length ? { excludeGlobs: [...script.excludeGlobs] } : {}),
       pinToHeader: Boolean(script.pinToHeader),
       js: script.js,
     })),

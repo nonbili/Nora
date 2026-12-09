@@ -50,7 +50,7 @@ import {
   reloadWebview,
 } from '@/lib/webview'
 import { getUserStylesSnapshot, userStyles$ } from '@/states/user-styles'
-import { getEnabledUserScripts } from '@/lib/user-styles'
+import { buildUserScriptContextSource, buildUserScriptFunctionSource, getEnabledUserScripts } from '@/lib/user-styles'
 import { DECK_VIEW_ID, savedViews$ } from '@/states/saved-views'
 import { tabGroups$ } from '@/states/tab-groups'
 import {
@@ -197,9 +197,7 @@ const buildUserScriptRunner = (host: string) => {
   const calls = scripts
     .map(
       (script) => `
-        run(${JSON.stringify(script.id)}, ${JSON.stringify(script.name)}, function() {
-          ${script.js}
-        });
+        run(${JSON.stringify(script.id)}, ${JSON.stringify(script.name)}, ${buildUserScriptContextSource(script)}, ${buildUserScriptFunctionSource(script.js)});
       `,
     )
     .join('\n')
@@ -207,11 +205,13 @@ const buildUserScriptRunner = (host: string) => {
   return `
     (() => {
       window.__noraRanUserScriptIds = window.__noraRanUserScriptIds || new Set();
-      const run = (id, name, fn) => {
+      const run = (id, name, context, fn) => {
         if (window.__noraRanUserScriptIds.has(id)) return;
+        // An excluded page skips the script for now; a later navigation runs it.
+        if (context.isExcluded()) return;
         window.__noraRanUserScriptIds.add(id);
         try {
-          fn.call(window);
+          fn.call(window, context);
         } catch (error) {
           console.error('[Nora user script] ' + name, error);
         }
