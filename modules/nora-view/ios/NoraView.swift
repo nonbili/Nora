@@ -629,6 +629,7 @@ class NoraView: ExpoView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHan
         isDynamicInternalHost ||
         isFacebook ||
         isPinterestHost(host.lowercased()) ||
+        isXueqiuHost(host.lowercased()) ||
         isGoogle ||
         !NouController.shared.settings.openExternalLinkInSystemBrowser
 

@@ -134,6 +134,12 @@ test('pinterest starts off and is turned on through the enabled list', () => {
   expect(isServiceEnabled({ disabledServicesArr: [], enabledServicesArr: ['pinterest'] }, 'pinterest')).toBe(true)
 })
 
+test('xueqiu starts off and is turned on through the enabled list', () => {
+  expect(isServiceEnabled({ disabledServicesArr: [], enabledServicesArr: [] }, 'xueqiu')).toBe(false)
+  expect(isServiceEnabled({ disabledServicesArr: ['xueqiu'], enabledServicesArr: [] }, 'xueqiu')).toBe(false)
+  expect(isServiceEnabled({ disabledServicesArr: [], enabledServicesArr: ['xueqiu'] }, 'xueqiu')).toBe(true)
+})
+
 test('other services start on and are turned off through the disabled list', () => {
   expect(isServiceEnabled({ disabledServicesArr: [], enabledServicesArr: [] }, 'x')).toBe(true)
   expect(isServiceEnabled({ disabledServicesArr: ['x'], enabledServicesArr: ['x'] }, 'x')).toBe(false)
@@ -141,4 +147,5 @@ test('other services start on and are turned off through the disabled list', () 
 
 test('settings stored before the enabled list existed read as off', () => {
   expect(isServiceEnabled({ disabledServicesArr: [] } as any, 'pinterest')).toBe(false)
+  expect(isServiceEnabled({ disabledServicesArr: [] } as any, 'xueqiu')).toBe(false)
 })

@@ -24,6 +24,7 @@ export type BuiltinSearchProviderId =
   | 'tumblr'
   | 'vk'
   | 'x'
+  | 'xueqiu'
 
 export type SearchProviderKind = 'url' | 'builtin' | 'custom'
 
@@ -149,6 +150,13 @@ export const builtinSearchProviders: Record<BuiltinSearchProviderId, BuiltinSear
     kind: 'builtin',
     templateUrl: 'https://x.com/search?q=%s',
     serviceId: 'x',
+  },
+  xueqiu: {
+    id: 'xueqiu',
+    name: 'Xueqiu',
+    kind: 'builtin',
+    templateUrl: 'https://www.xueqiu.com/k?q=%s',
+    serviceId: 'xueqiu',
   },
 }
 

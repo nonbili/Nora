@@ -354,7 +354,7 @@ export const normalizeSettings = <T extends Partial<Settings> | undefined>(data:
  * Services added after people had settled their new tab page start off, so an update does not
  * put a new icon there; they are turned on in Settings → Services.
  */
-export const defaultOffServices = ['pinterest']
+export const defaultOffServices = ['pinterest', 'xueqiu']
 
 export const isServiceEnabled = (
   settings: Pick<Settings, 'disabledServicesArr' | 'enabledServicesArr'>,

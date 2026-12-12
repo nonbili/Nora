@@ -20,12 +20,19 @@ let VIEW_HOSTS = [
     "login.vk.ru",
     "m.vk.com",
     "vk.com",
-    "x.com"
+    "x.com",
+    "xueqiu.com",
+    "www.xueqiu.com"
 ]
 
 // Pinterest moves signed-in users to a country subdomain (jp.pinterest.com, ...).
 func isPinterestHost(_ host: String) -> Bool {
   host.range(of: "^(?:[a-z]{2,3}\\.)?pinterest\\.(?:com|co\\.[a-z]{2}|com\\.[a-z]{2}|[a-z]{2})$", options: .regularExpression) != nil
+}
+
+// Xueqiu spreads its pages over subdomains (broker.xueqiu.com, ...).
+func isXueqiuHost(_ host: String) -> Bool {
+  host == "xueqiu.com" || host.hasSuffix(".xueqiu.com")
 }
 
 let TRACKING_PARAMS: Set<String> = [

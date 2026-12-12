@@ -94,13 +94,18 @@ val VIEW_HOSTS = arrayOf(
   "login.vk.ru",
   "m.vk.com",
   "vk.com",
-  "x.com"
+  "x.com",
+  "xueqiu.com",
+  "www.xueqiu.com"
 )
 
 // Pinterest moves signed-in users to a country subdomain (jp.pinterest.com, ...).
 private val PINTEREST_HOST = Regex("^(?:[a-z]{2,3}\\.)?pinterest\\.(?:com|co\\.[a-z]{2}|com\\.[a-z]{2}|[a-z]{2})$")
 
 fun isPinterestHost(host: String?): Boolean = host != null && PINTEREST_HOST.matches(host)
+
+// Xueqiu spreads its pages over subdomains (broker.xueqiu.com, ...).
+fun isXueqiuHost(host: String?): Boolean = host != null && (host == "xueqiu.com" || host.endsWith(".xueqiu.com"))
 
 // https://www.whatismybrowser.com/guides/the-latest-user-agent/chrome
 val uaAndroid = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.7444.172 Mobile Safari/537.36"
@@ -349,7 +354,7 @@ fun shouldOpenInSystemBrowser(uri: Uri): Boolean {
   val normalizedHost = host?.lowercase()
   val dynamicInternalHosts = nouController.settings.internalHosts.map { it.lowercase() }.toSet()
   val isFacebookHost = normalizedHost?.endsWith(".facebook.com") == true && normalizedHost != "l.facebook.com"
-  return !(host in VIEW_HOSTS || (normalizedHost != null && normalizedHost in dynamicInternalHosts) || isFacebookHost || isPinterestHost(normalizedHost))
+  return !(host in VIEW_HOSTS || (normalizedHost != null && normalizedHost in dynamicInternalHosts) || isFacebookHost || isPinterestHost(normalizedHost) || isXueqiuHost(normalizedHost))
 }
 
 fun openInSystemBrowser(context: Context, uri: Uri): Boolean {

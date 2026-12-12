@@ -48,6 +48,7 @@ Install from App Store, Google Play, F-Droid, or download APK from GitHub.
 - Tumblr
 - VK
 - X (Twitter)
+- Xueqiu
 
 ## How it works
 

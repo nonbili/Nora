@@ -14,6 +14,12 @@ describe('resolvePublicSearchUrl', () => {
     expect(url.searchParams.get('q')).toBe('site:reddit.com rust async')
   })
 
+  it('scopes Xueqiu public searches to xueqiu.com', () => {
+    const url = new URL(resolvePublicSearchUrl('xueqiu', '茅台')!)
+    expect(url.searchParams.get('q')).toBe('site:xueqiu.com 茅台')
+    expect(normalizePublicSearchServiceId('xueqiu')).toBe('xueqiu')
+  })
+
   it('encodes characters that would otherwise change the query', () => {
     const url = new URL(resolvePublicSearchUrl('x', 'a&b=c #tag')!)
     expect(url.searchParams.get('q')).toBe('site:x.com a&b=c #tag')
@@ -47,9 +53,20 @@ describe('normalizePublicSearchServiceId', () => {
 
 describe('publicSearchSites', () => {
   it('covers the built-in services except messenger', () => {
-    expect([...publicSearchServiceIds].sort()).toEqual(
-      ['bluesky', 'facebook', 'instagram', 'linkedin', 'pinterest', 'reddit', 'threads', 'tiktok', 'tumblr', 'vk', 'x'],
-    )
+    expect([...publicSearchServiceIds].sort()).toEqual([
+      'bluesky',
+      'facebook',
+      'instagram',
+      'linkedin',
+      'pinterest',
+      'reddit',
+      'threads',
+      'tiktok',
+      'tumblr',
+      'vk',
+      'x',
+      'xueqiu',
+    ])
   })
 
   it('uses bare registrable domains', () => {

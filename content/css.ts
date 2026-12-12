@@ -18,9 +18,13 @@ export const hostHomes: Record<string, string> = {
   'x.com': 'x',
 }
 
-// Pinterest moves signed-in users to a country subdomain (jp.pinterest.com, ...).
-export const getHostHome = (host: string): string | undefined =>
-  hostHomes[host] ?? (isPinterestHost(host) ? 'pinterest' : undefined)
+export const getHostHome = (host: string): string | undefined => {
+  if (hostHomes[host]) return hostHomes[host]
+  // Pinterest moves signed-in users to a country subdomain (jp.pinterest.com, ...).
+  if (isPinterestHost(host)) return 'pinterest'
+  // Xueqiu spreads its pages over subdomains (broker.xueqiu.com, ...).
+  if (host === 'xueqiu.com' || host.endsWith('.xueqiu.com')) return 'xueqiu'
+}
 
 const injectedStyleId = '_nora_injected_css'
 
