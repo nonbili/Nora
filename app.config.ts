@@ -27,6 +27,8 @@ const intentFilters = [
       'www.tumblr.com',
       'm.vk.com',
       'x.com',
+      'xueqiu.com',
+      'www.xueqiu.com',
     ].map((host) => ({ scheme: 'https', host })),
     category: ['BROWSABLE', 'DEFAULT'],
   },

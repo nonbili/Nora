@@ -6,6 +6,7 @@ import iconInstagram from '@/assets/images/instagram.svg'
 import iconTikTok from '@/assets/images/tiktok.png'
 import iconTumblr from '@/assets/images/tumblr.png'
 import iconX from '@/assets/images/x.jpg'
+import iconXueqiu from '@/assets/images/xueqiu.png'
 
 export const IconBluesky = (props: any) => (
   <Svg width="24" height="24" viewBox="0 0 600 530">
@@ -98,3 +99,6 @@ export const IconVK = (props: any) => (
     />
   </Svg>
 )
+
+// Xueqiu logo: https://xqdoc.imedao.com/17aebcfb84a145d33fc18679.ico
+export const IconXueqiu = (props: any) => <Image source={iconXueqiu} style={{ height: 24, width: 24 }} />

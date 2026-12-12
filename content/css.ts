@@ -16,6 +16,8 @@ export const hostHomes: Record<string, string> = {
   'www.tumblr.com': 'tumblr',
   'm.vk.com': 'vk',
   'x.com': 'x',
+  'xueqiu.com': 'xueqiu',
+  'www.xueqiu.com': 'xueqiu',
 }
 
 // Pinterest moves signed-in users to a country subdomain (jp.pinterest.com, ...).

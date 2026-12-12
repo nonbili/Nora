@@ -21,6 +21,7 @@ export const publicSearchSites: Record<string, string> = {
   tumblr: 'tumblr.com',
   vk: 'vk.com',
   x: 'x.com',
+  xueqiu: 'xueqiu.com',
 }
 
 export const publicSearchServiceIds = Object.keys(publicSearchSites)

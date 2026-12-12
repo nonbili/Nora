@@ -94,7 +94,9 @@ val VIEW_HOSTS = arrayOf(
   "login.vk.ru",
   "m.vk.com",
   "vk.com",
-  "x.com"
+  "x.com",
+  "xueqiu.com",
+  "www.xueqiu.com"
 )
 
 // Pinterest moves signed-in users to a country subdomain (jp.pinterest.com, ...).
