@@ -155,7 +155,7 @@ export const builtinSearchProviders: Record<BuiltinSearchProviderId, BuiltinSear
     id: 'xueqiu',
     name: 'Xueqiu',
     kind: 'builtin',
-    templateUrl: 'https://xueqiu.com/k?q=%s',
+    templateUrl: 'https://www.xueqiu.com/k?q=%s',
     serviceId: 'xueqiu',
   },
 }

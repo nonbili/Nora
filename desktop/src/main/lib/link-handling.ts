@@ -85,6 +85,8 @@ export function shouldOpenInSystemBrowser(rawUrl: string, sourceUrl?: string): b
   const isFacebook = host.endsWith('.facebook.com') && host !== 'l.facebook.com'
   // Pinterest moves signed-in users to a country subdomain (jp.pinterest.com, ...).
   const isPinterest = /^(?:[a-z]{2,3}\.)?pinterest\.(?:com|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2})$/.test(host)
+  // Xueqiu spreads its pages over subdomains (broker.xueqiu.com, ...).
+  const isXueqiu = host.endsWith('.xueqiu.com')
   const isGoogle = host.includes('google.com') || host.includes('gstatic.com') || host.includes('recaptcha.net')
   return (
     host !== sourceHost &&
@@ -92,6 +94,7 @@ export function shouldOpenInSystemBrowser(rawUrl: string, sourceUrl?: string): b
     !settings.internalHosts.includes(host) &&
     !isFacebook &&
     !isPinterest &&
+    !isXueqiu &&
     !isGoogle
   )
 }

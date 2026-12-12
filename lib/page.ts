@@ -24,7 +24,7 @@ export const homeUrls: Record<string, string> = {
   tumblr: 'https://www.tumblr.com',
   vk: 'https://m.vk.com',
   x: 'https://x.com',
-  xueqiu: 'https://xueqiu.com',
+  xueqiu: 'https://www.xueqiu.com',
 }
 
 export function getHomeUrl(home: string) {
