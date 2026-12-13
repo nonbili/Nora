@@ -6,6 +6,8 @@ import { useTwColor } from '@/lib/theme'
 import { WindowOriginContext } from '@/lib/window-origin'
 import type { AndroidSheetProps } from './AndroidSheet'
 
+// A fraction of the window height.
+const MAX_HEIGHT = 0.9
 // A short window, as in split screen, still has room for a few rows.
 const MIN_MAX_HEIGHT = 360
 
@@ -15,7 +17,6 @@ const MIN_MAX_HEIGHT = 360
 // or adds a half-height stop.
 export const AndroidSheet: React.FC<AndroidSheetProps> = ({
   children,
-  maxHeight = 0.9,
   gesturesEnabled = true,
   ref,
   onClose,
@@ -55,7 +56,7 @@ export const AndroidSheet: React.FC<AndroidSheetProps> = ({
         <RNHostView matchContents={{ vertical: true }}>
           {/* The sheet itself pads for the navigation bar, below this view. */}
           <View
-            style={{ maxHeight: Math.min(Math.max(height * maxHeight, MIN_MAX_HEIGHT), height - insets.top - 8) - insets.bottom }}
+            style={{ maxHeight: Math.min(Math.max(height * MAX_HEIGHT, MIN_MAX_HEIGHT), height - insets.top - 8) - insets.bottom }}
             onLayout={(event) => setSize(event.nativeEvent.layout)}
           >
             <View className="items-center py-4">

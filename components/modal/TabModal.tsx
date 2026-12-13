@@ -8,7 +8,6 @@ import { androidHitSlop, clsx, isAndroid, isIos, isWeb, iosTouchTarget, nIf } fr
 import { settings$ } from '@/states/settings'
 import { Tab, sortTabsByOrder, tabs$ } from '@/states/tabs'
 import { NouMenu } from '../menu/NouMenu'
-import { MenuToggleBadge } from '../menu/MenuToggleBadge'
 import { NouButton } from '../button/NouButton'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import { t } from 'i18next'
@@ -88,19 +87,6 @@ export const TabModal = () => {
   }
 
   const menuItems = [
-    ...(!isWeb
-      ? [{
-          label: t('settings.oneHandMode'),
-          icon: <MaterialIcons name={oneHandMode ? 'pan-tool' : 'pan-tool-alt'} size={18} color={oneHandMode ? tw('#818cf8') : tw(colors.iconSubtle)} />,
-          metaLabel: oneHandMode ? t('common.on') : t('common.off'),
-          meta: isIos ? undefined : <MenuToggleBadge on={oneHandMode} />,
-          handler: () => settings$.oneHandMode.toggle(),
-        }, {
-          label: '',
-          handler: () => {},
-          kind: 'separator' as const,
-        }]
-      : []),
     {
       label: t('tabs.recentlyClosed'),
       handler: () => {},
@@ -202,8 +188,6 @@ export const TabModal = () => {
       sheetOnPhone
       androidSheet={{
         ref: sheetRef,
-        // In one-hand mode the sheet stays within reach of the thumb.
-        maxHeight: oneHandMode ? 0.6 : 0.9,
         gesturesEnabled: !dragging,
       }}
       onShow={() => {
@@ -325,25 +309,6 @@ export const TabModal = () => {
               }}
             >
               <ScrollView showsVerticalScrollIndicator={false}>
-                {nIf(
-                  !isWeb,
-                  <Pressable
-                    className="flex-row items-center gap-3 px-4 py-3 active:bg-zinc-200 dark:active:bg-zinc-800"
-                    onPress={() => {
-                      settings$.oneHandMode.toggle()
-                      setIosMenuOpen(false)
-                    }}
-                  >
-                    <MaterialIcons
-                      name={oneHandMode ? 'pan-tool' : 'pan-tool-alt'}
-                      size={18}
-                      color={oneHandMode ? tw('#818cf8') : tw('#a1a1aa')}
-                    />
-                    <Text className="flex-1 text-sm text-zinc-900 dark:text-white">{t('settings.oneHandMode')}</Text>
-                    <Text className="text-xs text-zinc-600 dark:text-zinc-400">{oneHandMode ? t('common.on') : t('common.off')}</Text>
-                  </Pressable>,
-                )}
-                {nIf(!isWeb, <View className="mx-3 my-1 h-px bg-zinc-300 dark:bg-zinc-800" />)}
                 <View className="flex-row items-center justify-between px-4 pt-2 pb-1">
                   <Text className="text-[11px] uppercase tracking-[1px] text-zinc-600 dark:text-zinc-500">{t('tabs.recentlyClosed')}</Text>
                   {recentlyClosedTabs.length ? (

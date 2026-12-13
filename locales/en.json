@@ -441,6 +441,7 @@
       "reset": "Restore menu defaults"
     },
     "oneHandMode": "One hand mode",
+    "oneHandModeHint": "Move new tab page content to the bottom, within reach of your thumb.",
     "oneTabPerSite": "One tab per site when opening shared link",
     "theme": {
       "label": "Theme",

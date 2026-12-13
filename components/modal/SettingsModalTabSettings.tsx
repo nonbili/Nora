@@ -639,6 +639,18 @@ export const SettingsAppearanceContent = () => {
             </View>
             <View className={clsx(rowCls, rowBorderCls)}>
               <NouSwitch
+                label={
+                  <View>
+                    <NouText>{t('settings.oneHandMode')}</NouText>
+                    <NouText className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t('settings.oneHandModeHint')}</NouText>
+                  </View>
+                }
+                value={settings.oneHandMode}
+                onPress={() => settings$.oneHandMode.toggle()}
+              />
+            </View>
+            <View className={clsx(rowCls, rowBorderCls)}>
+              <NouSwitch
                 label={<NouText>{t('settings.doubleTapToToggleHeader')}</NouText>}
                 value={settings.doubleTapToToggleHeader}
                 onPress={() => settings$.doubleTapToToggleHeader.toggle()}
