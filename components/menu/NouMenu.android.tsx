@@ -1,7 +1,7 @@
 import type { ViewInstance } from 'react-native'
 import { colors } from '@/lib/colors'
 import type { Item, NouMenuHandle } from './NouMenu'
-import { forwardRef, ReactNode, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, ReactNode, useContext, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Modal, Pressable, ScrollView, useColorScheme, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { NouText } from '../NouText'
@@ -9,6 +9,7 @@ import { MaterialButton } from '../button/IconButtons'
 import { useTwColor } from '@/lib/theme'
 import { t } from 'i18next'
 import { androidHitSlop } from '@/lib/utils'
+import { WindowOriginContext } from '@/lib/window-origin'
 
 type Anchor = {
   x: number
@@ -30,6 +31,7 @@ export const NouMenu = forwardRef<
   const isDark = colorScheme !== 'light'
   const { width: screenWidth, height: screenHeight } = useWindowDimensions()
   const insets = useSafeAreaInsets()
+  const origin = useContext(WindowOriginContext)
   const triggerRef = useRef<ViewInstance>(null)
   const clearItemsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const visibleItems = imperativeItems ?? items
@@ -56,7 +58,7 @@ export const NouMenu = forwardRef<
     if (clearItemsTimerRef.current) clearTimeout(clearItemsTimerRef.current)
     triggerRef.current?.measureInWindow((x, y, width, height) => {
       setImperativeItems(null)
-      setAnchor({ x, y, width, height, placement: 'trigger' })
+      setAnchor({ x: origin.x + x, y: origin.y + y, width, height, placement: 'trigger' })
       setOpen(true)
     })
   }

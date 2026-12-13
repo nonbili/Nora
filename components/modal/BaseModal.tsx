@@ -1,7 +1,10 @@
-import { clsx, isIos, isWeb } from '@/lib/utils'
+import { clsx, isAndroid, isIos, isWeb } from '@/lib/utils'
 import { ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Pressable, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context'
+import { AndroidSheet, type AndroidSheetOptions } from './AndroidSheet'
+
+export const SHEET_MAX_WIDTH = 768
 
 export const BaseModal: React.FC<{
   className?: string
@@ -11,6 +14,7 @@ export const BaseModal: React.FC<{
   useNativeModal?: boolean
   safeAreaEdges?: Edge[]
   sheetOnPhone?: boolean
+  androidSheet?: AndroidSheetOptions
   onShow?: () => void
 }> = ({
   className,
@@ -20,13 +24,22 @@ export const BaseModal: React.FC<{
   useNativeModal = !isWeb,
   safeAreaEdges,
   sheetOnPhone = false,
+  androidSheet,
   onShow,
 }) => {
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const inner = isWeb ? children : <SafeAreaView className="flex-1 max-h-full" edges={safeAreaEdges}>{children}</SafeAreaView>
 
-  if (isIos && sheetOnPhone && width < 768) {
+  if (isAndroid && sheetOnPhone && width < SHEET_MAX_WIDTH) {
+    return (
+      <AndroidSheet {...androidSheet} onShow={onShow} onClose={onRequestClose || onClose}>
+        {children}
+      </AndroidSheet>
+    )
+  }
+
+  if (isIos && sheetOnPhone && width < SHEET_MAX_WIDTH) {
     return (
       <Modal visible animationType="slide" presentationStyle="pageSheet" allowSwipeDismissal onShow={onShow} onRequestClose={onRequestClose || onClose}>
         <SafeAreaView className="flex-1 bg-zinc-100 dark:bg-gray-950" edges={['bottom', 'left', 'right']}>

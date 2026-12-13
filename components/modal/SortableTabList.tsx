@@ -45,6 +45,7 @@ export function SortableTabList<T extends { id: string }>({
 
   const listRef = useAnimatedRef<Animated.View>()
   const scrollOffset = useScrollOffset(scrollViewRef)
+  // In the coordinates of `measure`, for the auto-scroll.
   const pointerY = useSharedValue(0)
   const activeDragId = useSharedValue<string | null>(null)
   const autoScroll = useFrameCallback((frame) => {
@@ -82,6 +83,7 @@ export function SortableTabList<T extends { id: string }>({
         <SortableRow
           key={item.id}
           id={item.id}
+          listRef={listRef}
           initialIndex={index}
           rowHeight={rowHeight}
           positions={positions}
@@ -99,9 +101,10 @@ export function SortableTabList<T extends { id: string }>({
 }
 
 function SortableRow({
-  id, initialIndex, rowHeight, positions, scrollOffset, pointerY, activeDragId, onDragging, onReorder, children,
+  id, listRef, initialIndex, rowHeight, positions, scrollOffset, pointerY, activeDragId, onDragging, onReorder, children,
 }: {
   id: string
+  listRef: AnimatedRef<Animated.View>
   initialIndex: number
   rowHeight: number
   positions: SharedValue<Positions>
@@ -116,6 +119,7 @@ function SortableRow({
   const startY = useSharedValue(0)
   const translation = useSharedValue(0)
   const startScroll = useSharedValue(0)
+  const pointerOffset = useSharedValue(0)
   const originalPositions = useSharedValue<Positions>({})
   const stride = rowHeight + GAP
 
@@ -148,14 +152,18 @@ function SortableRow({
       startY.value = (positions.value[id] ?? initialIndex) * stride
       startScroll.value = scrollOffset.value
       translation.value = 0
-      pointerY.set(event.absoluteY)
+      // In the Android sheet, `measure` starts from the sheet and `absoluteY` from the window:
+      // locate the pointer through the row it holds instead.
+      const list = measure(listRef)
+      pointerOffset.value = list ? list.pageY + startY.value + event.y - event.absoluteY : 0
+      pointerY.set(event.absoluteY + pointerOffset.value)
       dragging.value = true
       runOnJS(onDragging)(true)
     })
     .onUpdate((event) => {
       if (!dragging.value) return
       translation.value = event.translationY
-      pointerY.set(event.absoluteY)
+      pointerY.set(event.absoluteY + pointerOffset.value)
       move()
     })
     .onEnd((_, success) => {

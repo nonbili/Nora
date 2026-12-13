@@ -1,10 +1,10 @@
 import type { ViewInstance } from 'react-native'
 import { ui$ } from '@/states/ui'
 import { useValue } from '@legendapp/state/react'
-import { BaseModal } from './BaseModal'
+import { BaseModal, SHEET_MAX_WIDTH } from './BaseModal'
 import { FeedTabIndicator, ServiceIcon } from '../service/Services'
 import { View, Text, ScrollView, TouchableOpacity, Pressable, Modal, useColorScheme, useWindowDimensions } from 'react-native'
-import { androidHitSlop, clsx, isIos, isWeb, iosTouchTarget, nIf } from '@/lib/utils'
+import { androidHitSlop, clsx, isAndroid, isIos, isWeb, iosTouchTarget, nIf } from '@/lib/utils'
 import { settings$ } from '@/states/settings'
 import { Tab, sortTabsByOrder, tabs$ } from '@/states/tabs'
 import { NouMenu } from '../menu/NouMenu'
@@ -15,7 +15,7 @@ import { t } from 'i18next'
 import { colors } from '@/lib/colors'
 import { getTabColor } from '@/lib/profile'
 import { isFeedTabUrl } from '@/lib/feed-tab'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTwColor } from '@/lib/theme'
 import { SortableTabList } from './SortableTabList'
@@ -24,6 +24,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { createTabModalScroll } from '@/lib/tab-modal-scroll'
 
 const getTabLabel = (tab?: Pick<Tab, 'title' | 'url'> | null) => tab?.title || tab?.url || t('tabs.new')
+// In dp per ms.
+const SHEET_FLICK_VELOCITY = 0.5
 type Anchor = { x: number; y: number; width: number; height: number }
 
 export const TabModal = () => {
@@ -45,15 +47,19 @@ export const TabModal = () => {
   const [iosMenuAnchor, setIosMenuAnchor] = useState<Anchor | null>(null)
   const iosMenuTriggerRef = useRef<ViewInstance>(null)
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions()
+  const androidSheet = isAndroid && screenWidth < SHEET_MAX_WIDTH
+  const sheetRef = useRef<{ close: () => void }>(null)
+  const dragFromTop = useRef(false)
+  const controlsPinned = isIos || androidSheet
   const rowHeight = Math.max(44, Math.ceil(20 * fontScale + 18))
   const insets = useSafeAreaInsets()
   const initialScroll = useRef(createTabModalScroll(isWeb))
 
-  useEffect(() => {
-    if (!tabModalOpen) {
-      initialScroll.current = createTabModalScroll(isWeb)
-    }
-  }, [tabModalOpen])
+  // Rotating between the Android sheet and the drawer remounts the list, like reopening it.
+  // A layout effect, so that it runs before the new list reports its layout.
+  useLayoutEffect(() => {
+    initialScroll.current = createTabModalScroll(isWeb)
+  }, [tabModalOpen, androidSheet])
 
   const scrollToActiveTab = () => {
     if (!scrollViewRef.current) return
@@ -140,7 +146,7 @@ export const TabModal = () => {
   ]
 
   const controls = (
-    <View className={clsx('flex-row items-center justify-between', isIos ? 'px-4 pt-4 pb-3' : 'mb-4 pr-4')}>
+    <View className={clsx('flex-row items-center justify-between', isIos ? 'px-4 pt-4 pb-3' : androidSheet ? 'px-4 pb-3' : 'mb-4 pr-4')}>
       <NouButton
         accessibilityLabel={t('tabs.new')}
         className="bg-indigo-500 dark:bg-indigo-600"
@@ -191,17 +197,38 @@ export const TabModal = () => {
   )
 
   return (
-    <BaseModal onClose={closeModal} sheetOnPhone onShow={() => {
-      initialScroll.current.shown = true
-      scrollToActiveTab()
-    }}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        {isIos ? controls : null}
+    <BaseModal
+      onClose={closeModal}
+      sheetOnPhone
+      androidSheet={{
+        ref: sheetRef,
+        // In one-hand mode the sheet stays within reach of the thumb.
+        maxHeight: oneHandMode ? 0.6 : 0.9,
+        gesturesEnabled: !dragging,
+      }}
+      onShow={() => {
+        initialScroll.current.shown = true
+        scrollToActiveTab()
+      }}
+    >
+      <GestureHandlerRootView style={androidSheet ? { flexShrink: 1 } : { flex: 1 }}>
+        {controlsPinned ? controls : null}
         <Animated.ScrollView
           ref={scrollViewRef}
-          className={clsx('pl-4', isIos ? 'flex-1' : 'my-4 min-h-full')}
+          className={clsx('pl-4', isIos ? 'flex-1' : androidSheet ? 'shrink grow-0' : 'my-4 min-h-full')}
           scrollEnabled={!dragging}
-          onScrollBeginDrag={() => { initialScroll.current.done = true }}
+          onScrollBeginDrag={(event) => {
+            initialScroll.current.done = true
+            dragFromTop.current = event.nativeEvent.contentOffset.y <= 0
+          }}
+          onScrollEndDrag={(event) => {
+            // Pulled from inside a list that scrolls, the sheet only closes past its half, however
+            // fast the flick.
+            const { contentOffset, velocity } = event.nativeEvent
+            if (androidSheet && dragFromTop.current && contentOffset.y <= 0 && (velocity?.y ?? 0) > SHEET_FLICK_VELOCITY) {
+              sheetRef.current?.close()
+            }
+          }}
           onLayout={(event) => {
             initialScroll.current.viewportHeight = event.nativeEvent.layout.height
             scrollToActiveTab()
@@ -210,9 +237,9 @@ export const TabModal = () => {
             initialScroll.current.contentHeight = height
             scrollToActiveTab()
           }}
-          contentContainerClassName={clsx('min-h-full pb-20', oneHandMode && 'justify-end pt-[35vh]')}
+          contentContainerClassName={androidSheet ? 'pb-4' : clsx('min-h-full pb-20', oneHandMode && 'justify-end pt-[35vh]')}
         >
-          {!isIos ? controls : null}
+          {controlsPinned ? null : controls}
           <SortableTabList
             items={orderedTabs}
             rowHeight={rowHeight}
