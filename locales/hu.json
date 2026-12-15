@@ -391,7 +391,14 @@
         "runFailed": "A parancsfájl meghiúsult",
         "validation": {
           "js": "JavaScript hozzáadása mentés előtt"
-        }
+        },
+        "runExcluded": "Ez az oldal ki van zárva, ezért a parancsfájl nem indult el"
+      },
+      "excludeGlobs": {
+        "label": "Kizárt elérési útvonalak",
+        "placeholder": "/groups/*, *search_results* (vesszővel elválasztva)",
+        "hint": "Nem kötelező. Az alkalmazás figyelmen kívül hagyja azokat az oldalakat, amelyek elérési útvonala és lekérdezési paraméterei megfelelnek valamelyik megadott mintának, az oldalon belüli navigáció után is. A * bármilyen karakterláncot jelöl.",
+        "scriptHint": "Nem kötelező. A parancsfájl nem indul el azokon az oldalakon, amelyek elérési útvonala és lekérdezési paraméterei megfelelnek valamelyik megadott mintának. A folyamatosan futó parancsfájlok a noraUserScript.isExcluded() függvény segítségével szüneteltethetők a kizárt oldalakon, az oldalon belüli navigációt követően is."
       }
     },
     "headerPosition": {
@@ -706,15 +713,15 @@
     "deleteTimeline": "Idővonal törlése",
     "deleteTimelineConfirm": "Törli a(z) {{name}} idővonalat? A forrásai továbbra is követve maradnak az Összes forrás között.",
     "timelineNamePlaceholder": "pl. Barátok",
-    "emoji": "Emodzsi",
-    "emojiPicker": "Válasszon egy emodzsit",
+    "emoji": "Hangulatjel",
+    "emojiPicker": "Válasszon egy hangulatjelet",
     "showOnNewTab": "Hírfolyam megjelenítése az új lap oldalán",
     "timelineEmpty": "Még nincsenek források ezen az idővonalon.",
     "chooseSources": "Források kiválasztása",
     "timelineSourcesHint": "Jelölje ki a(z) {{name}} idővonalon megjelenítendő forrásokat. Egy forrás egyszerre csak egy idővonalhoz tartozhat, ezért a másik idővonalról kijelölt forrás átkerül ide.",
     "timelineThis": "ezen az idővonalon",
-    "emojiSearch": "Emodzsi keresése",
-    "emojiNoMatch": "Nem található emodzsi",
+    "emojiSearch": "Hangulatjel keresése",
+    "emojiNoMatch": "Nem található hangulatjel",
     "emojiCategories": {
       "suggested": "Javasolt",
       "smileys_emotion": "Hangulatjelek és érzelmek",
