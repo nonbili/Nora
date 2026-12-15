@@ -240,7 +240,14 @@
         "runFailed": "Échec du script",
         "validation": {
           "js": "Ajouter JavaScript avant de sauvegarder"
-        }
+        },
+        "runExcluded": "Cette page est exclue, donc le script ne s'est pas exécuté"
+      },
+      "excludeGlobs": {
+        "label": "Exclure les chemins",
+        "placeholder": "/groups/*, *search_results* (séparés par des virgules)",
+        "hint": "Optionnel. Non appliqué lorsque le chemin et la requête de la page correspondent à l'un de ceux-ci, y compris après une navigation dans la page. * correspond à tout.",
+        "scriptHint": "Optionnel. Le script ne démarre pas lorsque le chemin et la requête de la page correspondent à l'un de ceux-ci. Un script qui continue de s'exécuter peut appeler noraUserScript.isExcluded() pour se mettre en pause sur les pages exclues après une navigation intra-page."
       }
     },
     "showNewTabButton": "Afficher le bouton de nouvel onglet",
