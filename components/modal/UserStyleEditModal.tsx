@@ -9,8 +9,10 @@ import { t } from 'i18next'
 import { BaseCenterModal } from './BaseCenterModal'
 import { NouButton } from '../button/NouButton'
 import { NouText } from '../NouText'
-import { nIf } from '@/lib/utils'
+import { getHostFromUrl, nIf } from '@/lib/utils'
 import {
+  matchesAnyExcludeGlob,
+  matchesAnyStyleHostGlob,
   sanitizeExcludeGlobs,
   sanitizeHostGlobs,
   type CustomUserStyle,
@@ -19,6 +21,7 @@ import {
 } from '@/lib/user-styles'
 import { userStyles$ } from '@/states/user-styles'
 import { showToast } from '@/lib/toast'
+import { tabs$ } from '@/states/tabs'
 import { ui$ } from '@/states/ui'
 import { executeWebviewJavaScriptQuietly } from '@/lib/webview'
 import { useTwColor } from '@/lib/theme'
@@ -203,6 +206,22 @@ export const UserStyleEditModal = ({ inline = false }: { inline?: boolean }) => 
       })();
     `
     void executeWebviewJavaScriptQuietly(webview, script)
+
+    // The preview goes in regardless of the switch and the globs, so say when the saved style would not.
+    if (!draft.enabled) {
+      showToast(t('settings.userStyles.previewDisabled'))
+      return
+    }
+    const pageUrl = tabs$.currentTab()?.url || ''
+    const host = getHostFromUrl(pageUrl)
+    if (!matchesAnyStyleHostGlob(host, sanitizeHostGlobs(draft.hostGlobsText.split(',')))) {
+      showToast(t('settings.userStyles.previewNotMatched', { host }))
+      return
+    }
+    if (matchesAnyExcludeGlob(pageUrl, sanitizeExcludeGlobs(draft.excludeGlobsText.split(',')))) {
+      showToast(t('settings.userStyles.previewExcluded'))
+      return
+    }
     showToast(t('settings.userStyles.previewApplied'))
   }
 

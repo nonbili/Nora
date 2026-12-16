@@ -11,6 +11,7 @@ import {
   isUserScriptExcludedResult,
   matchesAnyExcludeGlob,
   matchesAnyHostGlob,
+  matchesAnyStyleHostGlob,
   matchesHostGlob,
   normalizeUserStyles,
   parseUserscriptMetadata,
@@ -31,6 +32,15 @@ describe('user style host matching', () => {
     expect(matchesHostGlob('www.reddit.com', '*.reddit.com')).toBe(true)
     expect(matchesHostGlob('chat.reddit.com', '*.reddit.com')).toBe(true)
     expect(matchesHostGlob('reddit.com', '*.reddit.com')).toBe(false)
+  })
+
+  it('covers the www host of a plain domain for styles only, and no other subdomain', () => {
+    expect(matchesAnyStyleHostGlob('www.facebook.com', ['facebook.com'])).toBe(true)
+    expect(matchesAnyStyleHostGlob('facebook.com', ['facebook.com'])).toBe(true)
+    expect(matchesAnyStyleHostGlob('m.facebook.com', ['facebook.com'])).toBe(false)
+    expect(matchesAnyStyleHostGlob('facebook.com', ['www.facebook.com'])).toBe(false)
+    expect(matchesAnyStyleHostGlob('www.facebook.com', ['m.facebook.com'])).toBe(false)
+    expect(matchesHostGlob('www.facebook.com', 'facebook.com')).toBe(false)
   })
 
   it('matches any glob in a style entry', () => {

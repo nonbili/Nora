@@ -435,6 +435,15 @@ export const matchesAnyHostGlob = (host: string, hostGlobs: string[]) => {
   return hostGlobs.some((glob) => matchesHostGlob(host, glob))
 }
 
+/**
+ * For styles a plain domain also covers its `www.` host, which is where most sites end up; other
+ * subdomains need `*.`. Scripts stay exact, so one never runs outside the hosts its `@match` gives.
+ */
+export const matchesAnyStyleHostGlob = (host: string, hostGlobs: string[]) => {
+  const apexHost = host.trim().toLowerCase().replace(/^www\./, '')
+  return matchesAnyHostGlob(host, hostGlobs) || hostGlobs.some((glob) => normalizeHostGlob(glob) === apexHost)
+}
+
 export const getEnabledUserStyleCss = (host: string, snapshot?: UserStylesSnapshot, pageUrl = '') => {
   const normalizedHost = host.trim().toLowerCase()
   const userStyles = snapshot || createDefaultUserStylesSnapshot()
@@ -450,7 +459,7 @@ export const getEnabledUserStyleCss = (host: string, snapshot?: UserStylesSnapsh
   const customCss = (userStyles.customStyles || [])
     .filter((style) => style.enabled)
     .filter((style) => style.css.trim())
-    .filter((style) => matchesAnyHostGlob(normalizedHost, style.hostGlobs))
+    .filter((style) => matchesAnyStyleHostGlob(normalizedHost, style.hostGlobs))
     .filter((style) => !pageUrl || !matchesAnyExcludeGlob(pageUrl, style.excludeGlobs))
     .map((style) => style.css.trim())
     .filter(Boolean)
