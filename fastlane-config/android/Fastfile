@@ -57,9 +57,9 @@ platform :android do
   # F-Droid locale directories in metadata/ and their Google Play language codes
   PLAY_LOCALES = {
     "ar" => "ar", "de" => "de-DE", "el" => "el-GR", "en-US" => "en-US", "es" => "es-ES",
-    "et" => "et", "fr" => "fr-FR", "hu" => "hu-HU", "id" => "id", "it" => "it-IT",
-    "ja" => "ja-JP", "ko" => "ko-KR", "lv" => "lv", "pl" => "pl-PL", "pt-BR" => "pt-BR",
-    "pt-PT" => "pt-PT", "ru" => "ru-RU", "sv" => "sv-SE", "tr" => "tr-TR", "uk" => "uk",
+    "et" => "et", "fa" => "fa", "fr" => "fr-FR", "hu" => "hu-HU", "id" => "id", "it" => "it-IT",
+    "ja" => "ja-JP", "ko" => "ko-KR", "lv" => "lv", "nl" => "nl-NL", "pl" => "pl-PL", "pt-BR" => "pt-BR",
+    "pt-PT" => "pt-PT", "ru" => "ru-RU", "sv" => "sv-SE", "th" => "th", "tr" => "tr-TR", "uk" => "uk",
     "vi" => "vi", "zh-Hans" => "zh-CN", "zh-Hant" => "zh-TW"
   }
 

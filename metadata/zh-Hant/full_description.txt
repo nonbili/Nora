@@ -3,5 +3,5 @@
 <h2>私密無廣告</h2><ul><li>使用 EasyList 和 EasyPrivacy 封鎖廣告和追蹤器</li><li>移除連結中的追蹤參數</li><li>匿名模式隱藏登入和「在應用程式中開啟」提示</li><li>無須登入即可搜尋公開貼文</li></ul>
 <h2>多帳號</h2><ul><li>Cookie 互相隔離的設定檔，可在同一網站使用多個帳號</li><li>用分頁同時開啟多個頁面</li></ul>
 <h2>下載及更多</h2><ul><li>儲存 Instagram、Facebook、TikTok 和 X 的圖片與影片</li><li>使用時間限制，減少滑手機的時間</li><li>文字選取、縮放和自訂 CSS</li></ul>
-<h2>支援的網站</h2><p>Bluesky、Facebook、Instagram、LinkedIn、Mastodon、Reddit、Threads、TikTok、Tumblr、VK 和 X（Twitter）。</p>
+<h2>支援的網站</h2><p>Bluesky、Facebook、Instagram、LinkedIn、Mastodon、Pinterest、Reddit、Threads、TikTok、Tumblr、VK、雪球和 X（Twitter）。</p>
 <p>Nora 直接顯示各網站的網頁，並封鎖廣告和追蹤器。它是開放原始碼軟體，也提供 Linux、macOS 和 Windows 版本。</p>

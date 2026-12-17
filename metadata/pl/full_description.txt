@@ -3,5 +3,5 @@
 <h2>Prywatnie i bez reklam</h2><ul><li>Blokowanie reklam i trackerów za pomocą EasyList i EasyPrivacy</li><li>Usuwanie parametrów śledzących z linków</li><li>Tryb anonimowy ukrywa monity o logowanie i otwarcie w aplikacji</li><li>Wyszukiwanie publicznych postów bez logowania</li></ul>
 <h2>Wiele kont</h2><ul><li>Profile z osobnymi plikami cookie, dla kilku kont w tym samym serwisie</li><li>Karty, aby mieć otwartych wiele stron</li></ul>
 <h2>Pobieranie i więcej</h2><ul><li>Zapisywanie zdjęć i filmów z Instagrama, Facebooka, TikToka i X</li><li>Limity użycia, aby mniej czasu spędzać na przewijaniu</li><li>Zaznaczanie tekstu, powiększanie i własny CSS</li></ul>
-<h2>Obsługiwane serwisy</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Reddit, Threads, TikTok, Tumblr, VK i X (Twitter).</p>
+<h2>Obsługiwane serwisy</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Reddit, Threads, TikTok, Tumblr, VK, Xueqiu i X (Twitter).</p>
 <p>Nora wyświetla oryginalne strony każdego serwisu, z zablokowanymi reklamami i trackerami. Jest otwartoźródłowa i dostępna także na Linuksa, macOS i Windows.</p>

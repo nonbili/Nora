@@ -3,5 +3,5 @@
 <h2>Privato e senza pubblicità</h2><ul><li>Blocca pubblicità e tracker con EasyList ed EasyPrivacy</li><li>Rimuove i parametri di tracciamento dai link</li><li>La modalità anonima nasconde gli inviti ad accedere e ad aprire l'app</li><li>Cerca post pubblici senza accedere</li></ul>
 <h2>Più account</h2><ul><li>Profili con cookie separati, per più account sullo stesso sito</li><li>Schede per tenere aperte molte pagine</li></ul>
 <h2>Download e altro</h2><ul><li>Salva immagini e video da Instagram, Facebook, TikTok e X</li><li>Limiti di utilizzo per passare meno tempo a scorrere</li><li>Selezione del testo, zoom e CSS personalizzato</li></ul>
-<h2>Siti supportati</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Reddit, Threads, TikTok, Tumblr, VK e X (Twitter).</p>
+<h2>Siti supportati</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Reddit, Threads, TikTok, Tumblr, VK, Xueqiu e X (Twitter).</p>
 <p>Nora mostra le pagine web di ogni sito, con pubblicità e tracker bloccati. È open source ed è disponibile anche per Linux, macOS e Windows.</p>

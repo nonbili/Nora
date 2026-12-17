@@ -1,7 +1,7 @@
 <p>Noraは、Instagram、X、Facebook、Reddit、TikTok、Threads、Blueskyなどを、プライベートで広告のない一つのアプリにまとめます。複数のアカウントに同時にログインしたまま、自分だけのタイムラインで好きなアカウントをフォローできます。多くの場合ログインは不要です。</p>
 <h2>自分だけのフィード</h2><ul><li>X、Instagram、Threads、Bluesky、Mastodon、TikTokのアカウント、サブレディット、Facebookのページやグループをウォッチ</li><li>新しい投稿をアルゴリズムなしの時系列で表示</li><li>多くのソースはログインせずに取得</li><li>写真と動画のギャラリー表示</li><li>新しい投稿の通知</li><li>ソースのインポートとOPMLでのエクスポート</li></ul>
 <h2>プライバシーと広告ブロック</h2><ul><li>EasyListとEasyPrivacyで広告とトラッカーをブロック</li><li>リンクからトラッキングパラメータを削除</li><li>匿名モードでログインやアプリで開くよう促す表示を非表示</li><li>ログインせずに公開投稿を検索</li></ul>
-<h2>複数アカウント</h2><ul><li>Cookieを分けたプロフィールで、同じサイトの複数アカウントを利用</li><li>タブでたくさんのページを開いたまま</li></ul>
+<h2>複数アカウント</h2><ul><li>Cookieを分けたプロファイルで、同じサイトの複数アカウントを利用</li><li>タブでたくさんのページを開いたまま</li></ul>
 <h2>ダウンロードなど</h2><ul><li>Instagram、Facebook、TikTok、Xの画像と動画を保存</li><li>使用時間の制限でスクロールしすぎを防止</li><li>テキスト選択、ズーム、カスタムCSS</li></ul>
-<h2>対応サイト</h2><p>Bluesky、Facebook、Instagram、LinkedIn、Mastodon、Reddit、Threads、TikTok、Tumblr、VK、X（Twitter）</p>
+<h2>対応サイト</h2><p>Bluesky、Facebook、Instagram、LinkedIn、Mastodon、Pinterest、Reddit、Threads、TikTok、Tumblr、VK、Xueqiu、X（Twitter）</p>
 <p>Noraは各サイトのWebページをそのまま表示し、広告とトラッカーをブロックします。オープンソースで、Linux、macOS、Windows版もあります。</p>

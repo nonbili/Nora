@@ -3,5 +3,5 @@
 <h2>Privat und werbefrei</h2><ul><li>Werbung und Tracker blockieren mit EasyList und EasyPrivacy</li><li>Tracking-Parameter aus Links entfernen</li><li>Anonymer Modus blendet Anmelde- und App-Hinweise aus</li><li>Öffentliche Beiträge ohne Anmeldung durchsuchen</li></ul>
 <h2>Mehrere Konten</h2><ul><li>Profile mit getrennten Cookies, für mehrere Konten auf derselben Seite</li><li>Tabs, um viele Seiten offen zu halten</li></ul>
 <h2>Downloads und mehr</h2><ul><li>Bilder und Videos von Instagram, Facebook, TikTok und X speichern</li><li>Nutzungslimits, um weniger Zeit mit Scrollen zu verbringen</li><li>Text auswählen, Zoom und eigenes CSS</li></ul>
-<h2>Unterstützte Seiten</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Reddit, Threads, TikTok, Tumblr, VK und X (Twitter).</p>
+<h2>Unterstützte Seiten</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Reddit, Threads, TikTok, Tumblr, VK, Xueqiu und X (Twitter).</p>
 <p>Nora zeigt die Webseiten der Dienste selbst an, ohne Werbung und Tracker. Nora ist Open Source und auch für Linux, macOS und Windows verfügbar.</p>

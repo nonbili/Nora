@@ -3,5 +3,5 @@
 <h2>Gizli ve reklamsız</h2><ul><li>EasyList ve EasyPrivacy ile reklam ve izleyicileri engelleyin</li><li>Bağlantılardaki izleme parametrelerini kaldırın</li><li>Anonim mod, giriş yapma ve uygulamada açma uyarılarını gizler</li><li>Giriş yapmadan herkese açık gönderilerde arama yapın</li></ul>
 <h2>Birden fazla hesap</h2><ul><li>Ayrı çerez depolamalı profiller ile aynı sitede birden fazla hesap</li><li>Birçok sayfayı açık tutmak için sekmeler</li></ul>
 <h2>İndirme ve fazlası</h2><ul><li>Instagram, Facebook, TikTok ve X'ten resim ve video kaydedin</li><li>Daha az kaydırmak için kullanım sınırları</li><li>Metin seçme, yakınlaştırma ve özel CSS</li></ul>
-<h2>Desteklenen siteler</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Reddit, Threads, TikTok, Tumblr, VK ve X (Twitter).</p>
+<h2>Desteklenen siteler</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Reddit, Threads, TikTok, Tumblr, VK, Xueqiu ve X (Twitter).</p>
 <p>Nora, her sitenin kendi web sayfalarını reklam ve izleyiciler engellenmiş olarak gösterir. Açık kaynaklıdır; Linux, macOS ve Windows için de mevcuttur.</p>

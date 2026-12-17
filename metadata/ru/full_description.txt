@@ -3,5 +3,5 @@
 <h2>Приватно и без рекламы</h2><ul><li>Блокировка рекламы и трекеров с EasyList и EasyPrivacy</li><li>Удаление параметров отслеживания из ссылок</li><li>Анонимный режим скрывает предложения войти и открыть приложение</li><li>Поиск публичных постов без входа</li></ul>
 <h2>Несколько аккаунтов</h2><ul><li>Профили с отдельными cookie для нескольких аккаунтов на одном сайте</li><li>Вкладки, чтобы держать открытыми много страниц</li></ul>
 <h2>Загрузки и другое</h2><ul><li>Сохранение фото и видео из Instagram, Facebook, TikTok и X</li><li>Лимиты использования, чтобы меньше времени листать ленту</li><li>Выделение текста, масштаб и свой CSS</li></ul>
-<h2>Поддерживаемые сайты</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Reddit, Threads, TikTok, Tumblr, VK и X (Twitter).</p>
+<h2>Поддерживаемые сайты</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Reddit, Threads, TikTok, Tumblr, VK, Xueqiu и X (Twitter).</p>
 <p>Nora показывает оригинальные веб-страницы сайтов, блокируя рекламу и трекеры. Приложение с открытым исходным кодом, есть версии для Linux, macOS и Windows.</p>

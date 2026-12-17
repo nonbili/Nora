@@ -3,5 +3,5 @@
 <h2>비공개, 광고 없음</h2><ul><li>EasyList와 EasyPrivacy로 광고와 추적기 차단</li><li>링크에서 추적 매개변수 제거</li><li>익명 모드로 로그인 및 앱에서 열기 안내 숨기기</li><li>로그인 없이 공개 게시물 검색</li></ul>
 <h2>여러 계정</h2><ul><li>쿠키가 분리된 프로필로 같은 사이트의 여러 계정 사용</li><li>많은 페이지를 열어 두는 탭</li></ul>
 <h2>다운로드 등</h2><ul><li>인스타그램, 페이스북, 틱톡, X의 이미지와 동영상 저장</li><li>스크롤 시간을 줄이는 사용 제한</li><li>텍스트 선택, 확대/축소, 사용자 CSS</li></ul>
-<h2>지원 사이트</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Reddit, Threads, TikTok, Tumblr, VK, X (Twitter).</p>
+<h2>지원 사이트</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Reddit, Threads, TikTok, Tumblr, VK, Xueqiu, X (Twitter).</p>
 <p>Nora는 각 사이트의 웹페이지를 그대로 보여 주면서 광고와 추적기를 차단합니다. 오픈 소스이며 Linux, macOS, Windows에서도 사용할 수 있습니다.</p>

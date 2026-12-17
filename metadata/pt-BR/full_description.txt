@@ -3,5 +3,5 @@
 <h2>Privado e sem anúncios</h2><ul><li>Bloqueie anúncios e rastreadores com EasyList e EasyPrivacy</li><li>Remova parâmetros de rastreamento dos links</li><li>O modo anônimo esconde avisos de login e de abrir no app</li><li>Pesquise publicações públicas sem fazer login</li></ul>
 <h2>Várias contas</h2><ul><li>Perfis com cookies separados, para várias contas no mesmo site</li><li>Abas para manter muitas páginas abertas</li></ul>
 <h2>Downloads e mais</h2><ul><li>Salve imagens e vídeos do Instagram, Facebook, TikTok e X</li><li>Limites de uso para passar menos tempo rolando a tela</li><li>Seleção de texto, zoom e CSS personalizado</li></ul>
-<h2>Sites compatíveis</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Reddit, Threads, TikTok, Tumblr, VK e X (Twitter).</p>
+<h2>Sites compatíveis</h2><p>Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Reddit, Threads, TikTok, Tumblr, VK, Xueqiu e X (Twitter).</p>
 <p>O Nora mostra as próprias páginas de cada site, com anúncios e rastreadores bloqueados. É de código aberto e também está disponível para Linux, macOS e Windows.</p>
