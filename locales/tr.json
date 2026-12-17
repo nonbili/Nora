@@ -208,7 +208,7 @@
       "nameLabel": "Ad",
       "namePlaceholder": "Stil adı",
       "hostGlobs": {
-        "label": "Mevcut siteler",
+        "label": "Site desenleri",
         "placeholder": "*.reddit.com, x.com (virgülle ayrılmış)"
       },
       "validation": {
@@ -268,7 +268,17 @@
         "runFailed": "Betik başarısız oldu",
         "validation": {
           "js": "Kaydetmeden önce JavaScript ekleyin"
-        }
+        },
+        "runExcluded": "Bu sayfa hariç tutulduğu için betik çalıştırılmadı"
+      },
+      "previewDisabled": "Yalnızca önizleme. Bu stil kapalı",
+      "previewExcluded": "Yalnızca önizleme. Bu sayfa, stilin hariç tutulan yolları arasında",
+      "previewNotMatched": "Yalnızca önizleme. Bu stil kaydedildiğinde {{host}} üzerinde uygulanmayacak",
+      "excludeGlobs": {
+        "label": "Hariç tutulan yollar",
+        "placeholder": "/groups/*, *search_results* (virgülle ayrılmış)",
+        "hint": "İsteğe bağlı. Sayfanın yolu ve sorgusu bunlardan biriyle eşleştiğinde, sayfa içi gezinmeden sonra da dahil olmak üzere uygulanmaz. * her şeyle eşleşir.",
+        "scriptHint": "İsteğe bağlı. Sayfanın yolu ve sorgusu bunlardan biriyle eşleştiğinde betik başlatılmaz. Çalışmaya devam eden bir betik, sayfa içi gezinmeden sonra hariç tutulan sayfalarda duraklamak için noraUserScript.isExcluded() işlevini çağırabilir."
       }
     },
     "showForwardButton": "İleriye git düğmesini göster",
@@ -312,7 +322,7 @@
     "oneProfilePerSite": "Site başına bir profil",
     "oneProfilePerSiteHint": "Her site için ayrı bir otomatik oturum kullanın. Bir siteden açılan bağlantılar, o sitenin profilini korur.",
     "mentionNotifications": "Bahsetmeler ve mesajlar",
-    "mentionNotificationsHint": "Besleme’deki yeni gönderilere ilişkin bildirimler, akış ayarlarından yapılandırılır. İşletim sisteminin arka plan sınırlamaları nedeniyle bildirimlerin ulaşması gecikebilir ve bu durum garanti edilmez.",
+    "mentionNotificationsHint": "Akış’taki yeni gönderilere ilişkin bildirimler, Akış ayarlarından yapılandırılır. İşletim sisteminin arka plan sınırlamaları nedeniyle bildirimlerin ulaşması gecikebilir ve bu durum garanti edilmez.",
     "enterInsertsNewline": "Enter yeni satıra geçer (Shift+Enter)",
     "zoom": {
       "label": "Sayfayı Yakınlaştır",
@@ -396,7 +406,8 @@
       "hint": "Mevcut olduğunda hangi eylemlerin gösterileceğini seçin. “Ayarlar” seçeneği her zaman görünür durumdadır.",
       "watch": "Profili izle",
       "reset": "Menü ayarlarını varsayılana geri yükle"
-    }
+    },
+    "oneHandModeHint": "Yeni sekme sayfasının içeriğini, başparmağınızın erişebileceği şekilde alta taşır."
   },
   "sync": {
     "label": "Senkronize et",
@@ -623,9 +634,9 @@
     "loggedOutSites": "{{sites}}'deki bazı kaynaklar oturum açılmadan kontrol edilmektedir; bu işlem gecikebilir veya engellenebilir. Daha güvenilir güncellemeler için herhangi bir Nora profiliyle bu sitelere giriş yapın.",
     "showSource": "Sadece {{name}}'i göster",
     "statusLoggedIn": "{{profile}} profilinize giriş yapmış olarak {{site}} hesabıyla kontrol edildi.",
-    "statusLoggedOutInProfile": "Giriş yapmadan kontrol edildi. Daha güvenilir güncellemeler için {{profil}} profilinizden {{site}} sitesine giriş yapın veya Akış ayarlarından başka bir profil seçin.",
+    "statusLoggedOutInProfile": "Giriş yapmadan kontrol edildi. Daha güvenilir güncellemeler için {{profile}} profilinizden {{site}} sitesine giriş yapın veya Akış ayarlarından başka bir profil seçin.",
     "statusAccountsOff": "Akış ayarlarında belirtildiği üzere, oturum açmadan kontrol edildi.",
-    "statusNeedsLoginAccountsOff": "{{site}} sizden oturum açmanızı istedi. Nora daha sonra tekrar deneyecek; bu kaynağın güncel kalması için Akış ayarlarında Oturum açma bilgilerimi kullan seçeneğini etkinleştirin.",
+    "statusNeedsLoginAccountsOff": "{{site}} sizden oturum açmanızı istedi. Nora daha sonra tekrar deneyecek; bu kaynağın güncel kalması için Akış ayarlarında Giriş bilgilerimi kullan seçeneğini etkinleştirin.",
     "statusLoggedOut": "Giriş yapmadan kontrol edildi. Güncellemeler gecikebilir; daha güvenilir bilgiler için {{site}} sitesine giriş yapın.",
     "statusNeedsLogin": "{{site}}, oturum açmanızı istedi. Nora daha sonra tekrar deneyecek; bu kaynağın güncel kalması için herhangi bir Nora profilinden {{site}}'ye giriş yapın.",
     "statusRateLimited": "{{site}}, biraz yavaşlamasını istedi. Nora bir saat sonra tekrar deneyecek.",
@@ -649,7 +660,7 @@
     "notifyTimeline": "Yeni gönderiler olduğunda bana haber ver",
     "notifyTimelineHint": "Bu zaman çizelgesinde kendi iradesi olmayan kaynaklar için. Yalnızca bu cihazda.",
     "notifyFeedHint": "Her kaynak için, zaman çizelgesinde veya kaynağın kendisinde aksi belirtilmedikçe. Yalnızca bu cihazda.",
-    "notifyOn": "Üzerinde",
+    "notifyOn": "Açık",
     "notifyOff": "Kapalı",
     "notifyFrom": "{{state}}, {{name}}'den",
     "notifyDefault": "{{name}} ({{state}}) kullanın",
@@ -670,7 +681,7 @@
     "intervalHours_other": "{{count}} saatler",
     "intervalDays_one": "{{count}} gün",
     "intervalDays_other": "{{count}} günler",
-    "openOn": "Sitesini aç",
+    "openOn": "{{site}} sitesinde aç",
     "saveMedia": "Medyayı kaydet",
     "mediaSaved_one": "{{count}} dosyasını İndirilenler klasörüne kaydedildi",
     "mediaSaved_other": "{{count}} dosya İndirilenler klasörüne kaydedildi",
@@ -708,28 +719,28 @@
     "mediaUsage": "{{used}} adet kullanıldı. Toplam {{limit}} adet. En eski gönderilere ait medya öğeleri ilk olarak kaldırılır.",
     "mediaClear": "Medya içeriğini temizle",
     "mediaClearConfirm": "Akış için saklanan tüm fotoğraf ve videolar silinsin mi? Gerektiğinde yeniden indirilirler.",
-    "timeline": "Zaman dilimi",
+    "timeline": "Zaman çizelgesi",
     "timelineMenu": "Zaman çizelgesine taşı…",
     "noTimeline": "Yok (Yalnızca tüm kaynaklar)",
     "inTimeline": "{{name}}'de",
-    "newTimeline": "Yeni zaman dilimi",
-    "editTimeline": "Zaman dilimi ayarları",
+    "newTimeline": "Yeni zaman çizelgesi",
+    "editTimeline": "Zaman çizelgesi ayarları",
     "pinToNewTab": "Yeni sekme sayfasına sabitle",
     "unpinFromNewTab": "Yeni sekme sayfasından sabitlemeyi kaldır",
     "showMediaOnly": "Yalnızca fotoğrafları ve videoları göster",
     "showAllPosts": "Tüm gönderileri göster",
     "mediaOnly": "Yalnızca fotoğraflar ve videolar",
     "noMedia": "Henüz fotoğraf veya video yok.",
-    "deleteTimeline": "Zaman dilimini sil",
+    "deleteTimeline": "Zaman çizelgesini sil",
     "deleteTimelineConfirm": "{{name}} adlı zaman çizelgesini silmek istiyor musunuz? Kaynaklar, Tüm kaynaklar bölümünde izlenmeye devam eder.",
     "timelineNamePlaceholder": "Örn. arkadaşlar",
     "emoji": "Emoji",
     "emojiPicker": "Emoji seç",
     "showOnNewTab": "Yeni sekme sayfasında Akışı göster",
-    "timelineEmpty": "Bu zaman diliminde henüz kaynak yok.",
+    "timelineEmpty": "Bu zaman çizelgesinde henüz kaynak yok.",
     "chooseSources": "Kaynakları seçin",
     "timelineSourcesHint": "{{name}}'de gösterilecek kaynakların yanındaki kutucukları işaretleyin. Bir kaynak aynı anda yalnızca bir zaman çizelgesinde yer alabilir; bu nedenle başka bir zaman çizelgesinden bir kaynağı işaretlediğinizde, o kaynak buraya taşınır.",
-    "timelineThis": "Bu zaman dilimi",
+    "timelineThis": "Bu zaman çizelgesi",
     "emojiSearch": "Emoji ara",
     "emojiNoMatch": "Emoji bulunamadı",
     "emojiCategories": {

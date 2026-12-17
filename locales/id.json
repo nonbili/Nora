@@ -224,7 +224,17 @@
         "runFailed": "Skrip gagal",
         "validation": {
           "js": "Tambahkan JavaScript sebelum menyimpan"
-        }
+        },
+        "runExcluded": "Halaman ini dikecualikan, jadi skrip tidak dijalankan"
+      },
+      "previewDisabled": "Hanya pratinjau. Gaya ini dinonaktifkan",
+      "previewExcluded": "Hanya pratinjau. Halaman ini termasuk dalam jalur yang dikecualikan dari gaya ini",
+      "previewNotMatched": "Hanya pratinjau. Setelah disimpan, gaya ini tidak akan diterapkan di {{host}}",
+      "excludeGlobs": {
+        "label": "Kecualikan jalur",
+        "placeholder": "/groups/*, *search_results* (dipisahkan koma)",
+        "hint": "Opsional. Tidak diterapkan jika jalur dan kueri halaman cocok dengan salah satu pola ini, termasuk setelah navigasi di dalam halaman. * cocok dengan apa pun.",
+        "scriptHint": "Opsional. Skrip tidak dimulai jika jalur dan kueri halaman cocok dengan salah satu pola ini. Skrip yang terus berjalan dapat memanggil noraUserScript.isExcluded() untuk berhenti sementara di halaman yang dikecualikan setelah navigasi di dalam halaman."
       }
     },
     "headerPosition": {
@@ -269,7 +279,19 @@
     "mentionNotificationsSites": "Dari akun X dan Facebook Anda",
     "downloads": "Unduhan",
     "askDownloadDestination": "Tanyakan lokasi penyimpanan setiap unduhan",
-    "xDefaultSearchLatest": "Atur pencarian ke Terbaru secara default"
+    "xDefaultSearchLatest": "Atur pencarian ke Terbaru secara default",
+    "downloadDestination": "Simpan unduhan ke",
+    "downloadDestinationDownloads": "Unduhan",
+    "downloadDestinationAsk": "Selalu tanyakan",
+    "downloadDestinationFolder": "Pilih folder…",
+    "downloadFolderFailed": "Tidak dapat memilih folder. Silakan coba lagi.",
+    "headerMenu": {
+      "label": "Sesuaikan menu tiga titik",
+      "hint": "Pilih tindakan yang ingin ditampilkan jika tersedia. Pengaturan selalu terlihat.",
+      "watch": "Ikuti profil",
+      "reset": "Pulihkan menu ke default"
+    },
+    "oneHandModeHint": "Pindahkan konten halaman tab baru ke bagian bawah agar mudah dijangkau ibu jari."
   },
   "about": {
     "code": "Kode sumber",
@@ -409,7 +431,8 @@
     "toast_savingFile": "Menyimpan file…",
     "toast_fileSaved": "File tersimpan",
     "toast_open": "Buka",
-    "toast_openFolder": "Buka folder"
+    "toast_openFolder": "Buka folder",
+    "toast_downloadFolderUnavailable": "Tidak dapat mengakses folder unduhan, pilih lagi di Pengaturan"
   },
   "profiles": {
     "label": "Profil",
@@ -772,6 +795,11 @@
     "verifyHint": "imginn meminta pemeriksaan singkat untuk memastikan Anda bukan robot sebelum Nora dapat membaca Instagram melaluinya. Ketuk untuk melakukannya.",
     "verifyToast": "imginn meminta pemeriksaan singkat agar beranda Instagram Anda tetap diperbarui. Ketuk untuk melakukannya.",
     "verifyTitle": "Selesaikan pemeriksaan agar beranda Instagram Anda tetap diperbarui",
-    "verifyFailed": "Pemeriksaan belum selesai. Nora akan meminta Anda melakukannya lagi nanti."
+    "verifyFailed": "Pemeriksaan belum selesai. Nora akan meminta Anda melakukannya lagi nanti.",
+    "showMore": "Tampilkan lebih banyak",
+    "showLess": "Tampilkan lebih sedikit",
+    "mediaSavedToFolder_one": "{{count}} file disimpan ke {{folder}}",
+    "mediaSavedToFolder_other": "{{count}} file disimpan ke {{folder}}",
+    "instagramIncludeReels": "Sertakan Reels Instagram"
   }
 }

@@ -18,8 +18,9 @@
     "continue": "Continua",
     "save": "Salva",
     "reopenLastClosedTab": "Riapri ultima scheda chiusa",
-    "restoreTabs": "Screde chiuse di recente",
-    "toggleSidebar": "Attiva/disattiva barra laterale"
+    "restoreTabs": "Schede chiuse di recente",
+    "toggleSidebar": "Attiva/disattiva barra laterale",
+    "done": "Fine"
   },
   "menus": {
     "close": "Chiudi",
@@ -35,15 +36,27 @@
     "signOut": "Disconnetti",
     "tools": "Strumenti",
     "editUrl": "Modifica URL della scheda",
-    "duplicate": "Scheda duplicata",
+    "duplicate": "Duplica scheda",
     "viewInSplitView": "Visualizza in modalità schermo diviso",
     "openInProfile": "Apri nel profilo",
     "more": "Altro",
     "clearSiteData": "Cancella dati del sito",
     "clearSiteDataConfirm": "Vuoi cancellare tutti i cookie e i dati del sito “{{host}}”? In questo modo verrai disconnesso da questo sito.",
-    "pause": "Scheda Pausa",
-    "resume": "Scheda Ripresa",
-    "zoom": "Zoom"
+    "pause": "Sospendi scheda",
+    "resume": "Riprendi scheda",
+    "zoom": "Zoom",
+    "back": "Indietro",
+    "forward": "Avanti",
+    "blockAds": "Blocca annunci su questo sito",
+    "hideSignInPrompts": "Nascondi richieste di accesso su questo sito",
+    "findInPage": "Trova nella pagina",
+    "findMatches": "{{active}}/{{total}}",
+    "findNoMatches": "Nessun risultato",
+    "findNext": "Risultato successivo",
+    "findPrevious": "Risultato precedente",
+    "addToHomeScreen": "Aggiungi a schermata Home",
+    "reopenInProfile": "Riapri nel profilo",
+    "watch": "Monitora {{source}}"
   },
   "modals": {
     "downloadVideo": "Scarica video",
@@ -53,7 +66,11 @@
     "exportCookies": "Esporta i cookie dell'attuale sito",
     "exportCookiesHint": "Salva i cookie dell'attuale sito sul file cookies.txt.",
     "exportCookiesButton": "Esporta il file cookies.txt",
-    "clearSiteDataHint": "Elimina i cookie e i dati di navigazione relativi al sito e al profilo attuale."
+    "clearSiteDataHint": "Elimina i cookie e i dati di navigazione relativi al sito e al profilo attuale.",
+    "searchTab": "Cerca",
+    "publicSearch": "Cerca post pubblici",
+    "publicSearchHint": "Cerca in un social network tramite DuckDuckGo. I risultati si aprono nel profilo “Anonymous”.",
+    "publicSearchPlaceholder": "Cerca post pubblici di {{service}}"
   },
   "native": {
     "menu_saveImage": "Salva immagine",
@@ -66,7 +83,12 @@
     "httpBlocked_body": "Questo sito web utilizza una connessione HTTP non sicura. Per consentire il caricamento dei siti web HTTP, abilita l'opzione \"Consenti siti web HTTP\" nelle Impostazioni.",
     "menu_openInNewTab": "Apri in nuova scheda",
     "menu_openImageInNewTab": "Apri immagine in nuova scheda",
-    "menu_openInProfile": "Apri nel profilo"
+    "menu_openInProfile": "Apri nel profilo",
+    "toast_savingFile": "Salvataggio del file…",
+    "toast_fileSaved": "File salvato",
+    "toast_downloadFolderUnavailable": "Impossibile accedere alla cartella dei download, sceglila di nuovo nelle Impostazioni",
+    "toast_open": "Apri",
+    "toast_openFolder": "Apri cartella"
   },
   "settings": {
     "label": "Impostazioni",
@@ -120,7 +142,8 @@
       "profiles": "Profili e Sessioni",
       "bookmarks": "Segnalibri",
       "search": "Cerca",
-      "services": "Servizi"
+      "services": "Servizi",
+      "backup": "Backup"
     },
     "browsing": {
       "descriptionNative": "Attivazione/disattivazione funzionalità.",
@@ -132,7 +155,12 @@
       "theme": "Tema",
       "toolbar": "Barra degli strumenti",
       "deckTabWidth": "Larghezza gruppo scheda",
-      "deckTabWidthHint": "Attuale: {{value}}px"
+      "deckTabWidthHint": "Attuale: {{value}}px",
+      "desktopLayout": "Layout desktop",
+      "desktopLayoutHint": "Mostra i gruppi di schede e le visualizzazioni a mazzo, a schermo diviso e a griglia sugli schermi grandi, come in modalità desktop.",
+      "desktopLayoutAuto": "Auto",
+      "desktopLayoutOn": "Sempre",
+      "desktopLayoutOff": "Mai"
     },
     "profiles": {
       "description": "Account multipli con cookie e dati di navigazione separati.",
@@ -154,7 +182,7 @@
       "empty": "Non ci sono ancora fornitori di ricerca personalizzati.",
       "urlHint": "Sempre disponibile per l'inserimento diretto dell'URL.",
       "addTitle": "Aggiungi Ricerca Personalizzata",
-      "editTitle": "Moifica Ricerca Personalizzata",
+      "editTitle": "Modifica Ricerca Personalizzata",
       "addAction": "Aggiungi Ricerca",
       "templateHint": "Inserisci `%s` nel punto in cui deve essere inserita la query.",
       "fields": {
@@ -205,6 +233,18 @@
         },
         "compactTiktokLayout": {
           "label": "Usa layout compatto di TikTok"
+        },
+        "hideFacebookFeed": {
+          "label": "Nascondi feed di Facebook"
+        },
+        "hideXGrok": {
+          "label": "Nascondi interfaccia di Grok su X"
+        },
+        "hideXRecommendations": {
+          "label": "Nascondi suggerimenti di X (Chi seguire, tendenze, Scopri di più)"
+        },
+        "hideXEngagementCounts": {
+          "label": "Nascondi contatori delle interazioni di X"
         }
       },
       "custom": {
@@ -233,7 +273,17 @@
         },
         "pinToHeader": "Aggiungi alla barra degli strumenti",
         "pinToHeaderHint": "Mostra questo script come azione della barra degli strumenti sui siti corrispondenti.",
-        "pinnedScripts": "Script in evidenza"
+        "pinnedScripts": "Script in evidenza",
+        "runExcluded": "Questa pagina è esclusa, quindi lo script non è stato eseguito"
+      },
+      "previewDisabled": "Solo anteprima. Questo stile è disattivato",
+      "previewExcluded": "Solo anteprima. Questa pagina rientra nei percorsi esclusi dello stile",
+      "previewNotMatched": "Solo anteprima. Una volta salvato, questo stile non verrà applicato su {{host}}",
+      "excludeGlobs": {
+        "label": "Escludi percorsi",
+        "placeholder": "/groups/*, *search_results* (separati da virgola)",
+        "hint": "Facoltativo. Non viene applicato quando il percorso e la query della pagina corrispondono a uno di questi, anche dopo la navigazione interna alla pagina. * corrisponde a qualsiasi testo.",
+        "scriptHint": "Facoltativo. Lo script non si avvia quando il percorso e la query della pagina corrispondono a uno di questi. Uno script che resta in esecuzione può chiamare noraUserScript.isExcluded() per sospendersi sulle pagine escluse dopo la navigazione interna alla pagina."
       }
     },
     "doubleBackToExitApp": "Doppio tocco indietro per uscire dall'app",
@@ -261,7 +311,13 @@
       "host": "Host del proxy",
       "port": "Porta del proxy",
       "hostPlaceholder": "ad es. 127.0.0.1 o proxy.example.com",
-      "portPlaceholder": "ad es. 1080"
+      "portPlaceholder": "ad es. 1080",
+      "applyFailed": "Impossibile applicare le impostazioni del proxy.",
+      "username": "Nome utente",
+      "password": "Password",
+      "credentialsHint": "Facoltativo. Le modifiche vengono applicate poco dopo aver smesso di digitare. Le credenziali restano su questo dispositivo e sono escluse dai backup e dalla sincronizzazione. Quando l'autenticazione è attiva, le altre app su questo dispositivo possono usare il relay proxy locale.",
+      "credentialsHintIos": "Facoltativo. Le modifiche vengono applicate poco dopo aver smesso di digitare. Le credenziali restano su questo dispositivo e sono escluse dai backup e dalla sincronizzazione.",
+      "iosRequires17": "Su iOS 16 un proxy HTTP può essere usato solo per il feed. Il proxy per la navigazione, SOCKS e l'autenticazione richiedono iOS 17 o versioni successive."
     },
     "translation": {
       "enable": "Tocca due volte il testo per tradurlo",
@@ -280,7 +336,52 @@
       "unsupported": "Questa combinazione linguistica non è disponibile su questo dispositivo"
     },
     "enterInsertsNewline": "Il tasto Invio inserisce una nuova riga (Shift+Invio)",
-    "doubleTapToToggleHeader": "Tocca due volte la pagina per nascondere o visualizzare la barra degli strumenti"
+    "doubleTapToToggleHeader": "Tocca due volte la pagina per nascondere o visualizzare la barra degli strumenti",
+    "downloads": "Download",
+    "downloadDestination": "Salva i download in",
+    "downloadDestinationDownloads": "Download",
+    "downloadDestinationAsk": "Chiedi ogni volta",
+    "downloadDestinationFolder": "Scegli cartella…",
+    "downloadFolderFailed": "Impossibile selezionare una cartella. Riprova.",
+    "webrtc": {
+      "label": "WebRTC",
+      "protectIp": "Impedisci fughe di IP tramite WebRTC",
+      "protectIpHint": "Impedisce alle pagine di scoprire il tuo indirizzo IP reale tramite WebRTC, che aggira il proxy e la VPN. Le chiamate che usano un server relay continuano a funzionare; disattiva questa opzione se una chiamata video o vocale non riesce a connettersi. Ha effetto dal prossimo caricamento della pagina."
+    },
+    "videoDefaultSpeed": "Velocità video predefinita",
+    "pullToRefresh": "Trascina verso il basso per ricaricare la pagina",
+    "xDefaultSearchLatest": "Apri la ricerca su “Più recenti”",
+    "feed": "Feed",
+    "feedHint": "Nuovi post dalle fonti che monitori",
+    "mentionNotificationsSites": "Dai tuoi account X e Facebook",
+    "anonymous": {
+      "title": "Modalità anonima",
+      "enable": "Nascondi richieste di accesso",
+      "hint": "Nasconde le richieste di accedere, registrarsi e aprire l'app nel profilo “Anonymous”. Funziona su {{sites}}. Lì Instagram si apre come sito desktop, così un profilo continua a caricare i post mentre scorri e i post vengono riprodotti senza un account."
+    },
+    "backup": {
+      "description": "Esporta o ripristina impostazioni, segnalibri, stili utente e fonti del feed.",
+      "export": "Esporta impostazioni",
+      "exportDescription": "Salva impostazioni, segnalibri, stili utente, script personalizzati e fonti del feed in un file JSON",
+      "exportFailed": "Esportazione non riuscita: {{message}}",
+      "import": "Importa impostazioni",
+      "importDescription": "Ripristina le impostazioni da un file di impostazioni di Nora",
+      "importConfirm": "Questa operazione sostituisce le impostazioni, i segnalibri, gli stili utente e gli script personalizzati attuali e aggiunge le fonti del feed presenti nel file. Continuare?",
+      "importWithScriptsConfirm": "Script personalizzati attivi contenuti in questo file: {{count}}. Gli script possono eseguire codice all'interno dei siti web. Continua solo se ti fidi del file. Le impostazioni, i segnalibri, gli stili utente e gli script personalizzati attuali verranno sostituiti e le fonti del feed presenti nel file verranno aggiunte.",
+      "importDone": "Importati: {{sections}}",
+      "importFailed": "Importazione non riuscita: {{message}}"
+    },
+    "headerMenu": {
+      "label": "Personalizza menu a tre puntini",
+      "hint": "Scegli quali azioni mostrare quando disponibili. Impostazioni è sempre visibile.",
+      "watch": "Monitora profilo",
+      "reset": "Ripristina menu predefinito"
+    },
+    "oneHandModeHint": "Sposta il contenuto della pagina nuova scheda in basso, a portata di pollice.",
+    "dynamicColor": {
+      "label": "Colore dinamico",
+      "hint": "Usa la tavolozza dei colori del sistema."
+    }
   },
   "sync": {
     "label": "Sincronizza",
@@ -306,7 +407,22 @@
     "termsOfUse": "Condizioni d'Uso (EULA)",
     "privacyPolicy": "Informativa sulla privacy",
     "deleteAccount": "Elimina account",
-    "signInRequired": "Accedi per continuare."
+    "signInRequired": "Accedi per continuare.",
+    "accountChoiceTitle": "Dati di un altro account",
+    "accountChoiceMessage": "I segnalibri, le impostazioni, gli stili e il feed su questo dispositivo sono stati sincronizzati con un altro account Nora. La sincronizzazione è in pausa finché non scegli cosa farne.",
+    "accountChoiceUseAccount": "Usa i dati di questo account",
+    "accountChoiceMerge": "Unisci questo dispositivo all'account",
+    "accountChoiceLater": "Più tardi",
+    "accountChoiceHint": "Se usi i dati di questo account, quelli presenti sul dispositivo vengono sostituiti. Se li unisci, ciò che è presente solo su questo dispositivo viene aggiunto all'account. In entrambi i casi, prima viene conservato un backup di questo dispositivo.",
+    "accountChoiceToast": "La sincronizzazione è in pausa: questo dispositivo contiene dati di un altro account. Scegli cosa fare in Impostazioni › Sincronizza.",
+    "accountChoiceFailed": "Impossibile passare ai dati di questo account: {{message}}",
+    "exportSwitchBackup": "Esporta i dati precedenti al cambio",
+    "exportSwitchBackupHint": "Salvato: {{date}}. Importalo in Impostazioni › Backup per ripristinarlo.",
+    "mergeBackupHint": "Un altro dispositivo ha modificato alcuni degli stessi elementi di questo dispositivo e le sue modifiche sono state mantenute. Puoi ripristinare ciò che era presente su questo dispositivo.",
+    "restoreMergeBackup": "Ripristina {{name}} dal backup del {{date}}",
+    "backupSettings": "impostazioni",
+    "backupBookmarks": "segnalibri",
+    "backupUserStyles": "stili e script"
   },
   "tabs": {
     "new": "Nuova scheda",
@@ -316,7 +432,9 @@
     "clearRecentlyClosed": "Cancella la cronologia",
     "paused": "La scheda è in pausa",
     "pausedHint": "Il suo contenuto è stato scaricato per risparmiare risorse.",
-    "resume": "Riprendi"
+    "resume": "Riprendi",
+    "open": "Schede aperte ({{count}})",
+    "reorder": "Tocca e tieni premuto, poi trascina per riordinare"
   },
   "toast": {
     "pinned": "Aggiunto alla pagina nuova scheda",
@@ -328,11 +446,14 @@
     "cookieExportEmpty": "Non sono stati trovati cookie per questo sito",
     "cookieExportFailed": "Impossibile esportare il file cookies.txt",
     "cookieExportOpenPage": "Apri una pagina prima di esportare i cookie",
-    "profileCookieExported": "File “cookies.txt” de profilo esportato",
+    "profileCookieExported": "File “cookies.txt” del profilo esportato",
     "profileCookieExportEmpty": "In questo profilo non sono stati trovati cookie",
     "profileCookieExportFailed": "Impossibile esportare il file cookies.txt del profilo",
     "siteDataCleared": "Dati del sito cancellati",
-    "siteDataClearFailed": "Impossibile cancellare i dati del sito"
+    "siteDataClearFailed": "Impossibile cancellare i dati del sito",
+    "addToHomeScreenFailed": "Questo launcher non supporta le scorciatoie nella schermata Home",
+    "profileWatched": "Stai monitorando {{source}}. I nuovi post compaiono nel Feed.",
+    "profileUnwatched": "Non stai più monitorando {{source}}."
   },
   "profiles": {
     "label": "Profili",
@@ -356,7 +477,9 @@
     "clearDataConfirm": "Cancellare tutti i dati di navigazione relativi a “{{name}}”? Questa operazione comporta la disconnessione e la chiusura delle schede associate a questo profilo.",
     "deleteConfirm": "Elimina “{{name}}”? Questo cancella i dati di navigazione memorizzati e chiude le schede associate a questo profilo.",
     "exportCookies": "Esporta i cookie del profilo",
-    "exportCookiesConfirm": "Esportare tutti i cookie da “{{name}}”? Il file potrebbe contenere sessioni di accesso per tutti i siti presenti in questo profilo. Mantenerlo privato."
+    "exportCookiesConfirm": "Esportare tutti i cookie da “{{name}}”? Il file potrebbe contenere sessioni di accesso per tutti i siti presenti in questo profilo. Mantenerlo privato.",
+    "currentProfile": "Profilo: {{name}}",
+    "reopenTabInProfile": "Riapri scheda nel profilo"
   },
   "blocklist": {
     "label": "Lista di blocco",
@@ -401,7 +524,7 @@
   },
   "views": {
     "rename": "Rinomina vista",
-    "namePlaceholder": "Visualizza nome",
+    "namePlaceholder": "Nome vista",
     "desktop": {
       "blankTab": "Scheda vuota",
       "newBlankTab": "Nuova scheda vuota",
@@ -422,7 +545,12 @@
       "tabCount_plural": "{{count}} schede",
       "ungrouped": "Non raggruppate",
       "deck": "Mazzo",
-      "newDeckView": "Nuova visualizzazione a mazzo"
+      "newDeckView": "Nuova visualizzazione a mazzo",
+      "closeGroup": "Chiudi gruppo e schede",
+      "ungroup": "Separa gruppo",
+      "newGroup": "Nuovo gruppo",
+      "moveToGroup": "Sposta in {{name}}",
+      "moveToUngrouped": "Rimuovi dal gruppo"
     }
   },
   "usageLimits": {
@@ -477,5 +605,199 @@
       "unlock": "Sblocca per oggi",
       "noPinHint": "Imposta un PIN in Impostazioni → Limiti di utilizzo per sbloccare il dispositivo in anticipo."
     }
+  },
+  "upgrade": {
+    "check": "Verifica aggiornamenti",
+    "checking": "Verifica aggiornamenti in corso…",
+    "available": "È disponibile Nora {{version}}. Vuoi aprire la pagina della versione per scaricare l'aggiornamento?",
+    "download": "Apri pagina di download",
+    "upToDate": "Nora {{version}} è aggiornato.",
+    "failed": "Impossibile verificare gli aggiornamenti. Riprova."
+  },
+  "feed": {
+    "showMore": "Mostra altro",
+    "showLess": "Mostra meno",
+    "resetZoom": "Reimposta zoom",
+    "playVideo": "Riproduci video",
+    "pauseVideo": "Metti in pausa il video",
+    "seekVideo": "Posizione nel video",
+    "label": "Feed",
+    "all": "Tutti",
+    "allSources": "Tutte le fonti",
+    "refresh": "Aggiorna",
+    "notify": "Avvisami dei nuovi post",
+    "unwatch": "Non monitorare più",
+    "unwatchConfirm": "Smettere di monitorare {{source}} e rimuovere i suoi post dal feed?",
+    "empty": "Apri un account su X, Instagram, Threads, Bluesky, Mastodon o TikTok, un subreddit oppure una pagina, un profilo o un gruppo su Facebook e scegli Monitora dal menu. I nuovi post compariranno qui, spesso senza bisogno di accedere.",
+    "emptyTitle": "Segui gli account da qui",
+    "emptyDescription": "Aggiungi profili da questi siti e i loro nuovi post compariranno qui, spesso senza bisogno di accedere.",
+    "emptyWatchHint": "Puoi anche aprire un account in una scheda e scegliere Monitora dal menu.",
+    "noPosts": "Non ci sono ancora post.",
+    "repostOf": "Ripubblicato da @{{handle}}",
+    "loginHint": "Alcune fonti vengono controllate senza accesso, quindi gli aggiornamenti possono subire ritardi o blocchi. Accedi a {{sites}} in un qualsiasi profilo di Nora per aggiornamenti più affidabili.",
+    "loggedOutSites": "Alcune fonti su {{sites}} vengono controllate senza accesso, quindi gli aggiornamenti possono subire ritardi o blocchi. Accedi a questi siti in un qualsiasi profilo di Nora per aggiornamenti più affidabili.",
+    "showSource": "Mostra solo {{name}}",
+    "statusLoggedIn": "Controllata con l'account {{site}} connesso nel tuo profilo {{profile}}.",
+    "statusLoggedOutInProfile": "Controllata senza accesso. Per aggiornamenti più affidabili, accedi a {{site}} nel tuo profilo {{profile}} o scegli un altro profilo nelle impostazioni del feed.",
+    "statusAccountsOff": "Controllata senza accesso, come indicato nelle impostazioni del feed.",
+    "statusNeedsLoginAccountsOff": "{{site}} ha richiesto l'accesso. Nora riproverà più tardi; attiva “Usa i miei accessi” nelle impostazioni del feed per mantenere aggiornata questa fonte.",
+    "statusLoggedOut": "Controllata senza accesso. Gli aggiornamenti possono subire ritardi; accedi a {{site}} per averne di più affidabili.",
+    "statusNeedsLogin": "{{site}} ha richiesto l'accesso. Nora riproverà più tardi; accedi a {{site}} in un qualsiasi profilo di Nora per mantenere aggiornata questa fonte.",
+    "statusRateLimited": "{{site}} ha chiesto di rallentare. Nora riproverà tra un'ora.",
+    "statusNeedsVerification": "Instagram non ha mostrato questo profilo e imginn richiede una rapida verifica che tu non sia un robot. Tocca qui per eseguirla.",
+    "statusFailed": "L'ultimo controllo non è riuscito: {{error}}",
+    "statusPending": "Non ancora controllata.",
+    "showDetails": "Mostra dettagli",
+    "detailLastChecked": "Ultimo controllo",
+    "detailLastSuccess": "Ultimo controllo riuscito",
+    "detailNewestPost": "Post più recente",
+    "detailAccount": "Account",
+    "detailNotify": "Notifiche",
+    "ago": "{{age}} fa",
+    "never": "Mai",
+    "accountLoggedIn": "Accesso effettuato",
+    "accountLoggedInProfile": "Accesso effettuato, dal tuo profilo {{profile}}",
+    "accountLoggedOut": "Accesso non effettuato",
+    "accountsOff": "Accesso non effettuato (accessi disattivati nelle impostazioni del feed)",
+    "notificationChannel": "Fonti monitorate",
+    "notificationPermissionDenied": "Le notifiche non sono consentite per Nora",
+    "notifyTimeline": "Avvisami dei nuovi post",
+    "notifyTimelineHint": "Per le fonti di questa timeline che non hanno una scelta propria. Solo su questo dispositivo.",
+    "notifyFeedHint": "Per tutte le fonti, salvo diversa scelta della timeline o della fonte stessa. Solo su questo dispositivo.",
+    "notifyOn": "Sì",
+    "notifyOff": "No",
+    "notifyFrom": "{{state}}, da {{name}}",
+    "notifyDefault": "Usa {{name}} ({{state}})",
+    "notifyDefaultState": "Usa globale ({{state}})",
+    "notifyMenu": "Notifiche…",
+    "notifyMuted": "Silenziata. Nessun'altra notifica da questa fonte.",
+    "newPost": "Nuovo post",
+    "newPosts": "{{count}} nuovi post",
+    "checkEvery": "Controlla ogni",
+    "checkEveryMenu": "Controlla ogni…",
+    "intervalDefault": "Usa globale ({{interval}})",
+    "intervalDefaultFrom": "Usa {{name}} ({{interval}})",
+    "timelineIntervalHint": "Per le fonti di questa timeline che non hanno una scelta propria.",
+    "intervalHint": "Si applica a tutte le fonti senza una scelta propria. Controllare meno spesso fa risparmiare batteria e riduce il rischio di limitazioni da parte del sito.",
+    "intervalMinutes_one": "{{count}} minuto",
+    "intervalMinutes_other": "{{count}} minuti",
+    "intervalHours_one": "{{count}} ora",
+    "intervalHours_other": "{{count}} ore",
+    "intervalDays_one": "{{count}} giorno",
+    "intervalDays_other": "{{count}} giorni",
+    "openOn": "Apri su {{site}}",
+    "saveMedia": "Salva contenuti multimediali",
+    "mediaSaved_one": "{{count}} file salvato in Download",
+    "mediaSaved_other": "{{count}} file salvati in Download",
+    "mediaSavedToFolder_one": "{{count}} file salvato in {{folder}}",
+    "mediaSavedToFolder_other": "{{count}} file salvati in {{folder}}",
+    "mediaSaveFailed": "Impossibile salvare i contenuti multimediali",
+    "mediaFailed": "Impossibile caricare questo contenuto multimediale",
+    "postsPerSource": "Post conservati per fonte",
+    "postsPerSourceHint": "I post più vecchi vengono rimossi quando una fonte supera questo numero.",
+    "useAccounts": "Usa i miei accessi",
+    "useAccountsHint": "Controlla le fonti di {{sites}} con l'account con cui hai effettuato l'accesso in un profilo di Nora. Gli aggiornamenti sono più affidabili, ma il sito vede quali account segui in questo modo.",
+    "instagramIncludeReels": "Includi i Reels di Instagram",
+    "imginnMode": "Leggi Instagram da imginn",
+    "imginnModeOff": "No",
+    "imginnModeFallback": "Quando Instagram non funziona",
+    "imginnModeFirst": "Per primo, poi Instagram",
+    "imginnModeHint": "Funziona solo mentre Nora è aperto e imginn potrebbe richiedere una rapida verifica che tu non sia un robot.",
+    "nitterMode": "Leggi X da Nitter",
+    "nitterModeOff": "No",
+    "nitterModeFallback": "Quando X non funziona",
+    "nitterModeFirst": "Per primo, poi X",
+    "nitterModeHint": "Legge i profili X dalle istanze Nitter elencate sotto, provandole una alla volta. Un'istanza che verifica la presenza di un browser può essere letta solo mentre Nora è aperto.",
+    "nitterInstancePlaceholder": "nitter.example.com",
+    "nitterInstanceAdd": "Aggiungi",
+    "nitterInstanceRemove": "Rimuovi {{instance}}",
+    "nitterInstanceInvalid": "Inserisci l'indirizzo di un'istanza Nitter, ad esempio nitter.example.com",
+    "verifyHint": "imginn richiede una rapida verifica che tu non sia un robot prima che Nora possa leggere Instagram da lì. Tocca per eseguirla.",
+    "verifyToast": "imginn richiede una rapida verifica per mantenere aggiornato il tuo feed di Instagram. Tocca per eseguirla.",
+    "verifyTitle": "Completa la verifica per mantenere aggiornato il tuo feed di Instagram",
+    "verifyFailed": "La verifica non è stata completata. Nora la richiederà di nuovo più tardi.",
+    "accountFrom": "Account {{site}}",
+    "accountAnyProfile": "Qualsiasi profilo",
+    "mediaWifiOnly": "Scarica contenuti multimediali solo tramite Wi-Fi",
+    "mediaLimit": "Spazio per contenuti multimediali",
+    "mediaUsage": "{{used}} di {{limit}} utilizzati. I contenuti multimediali dei post più vecchi vengono rimossi per primi.",
+    "mediaClear": "Cancella contenuti multimediali",
+    "mediaClearConfirm": "Rimuovere tutte le foto e i video conservati per il feed? Verranno scaricati di nuovo quando necessario.",
+    "timeline": "Timeline",
+    "timelineMenu": "Sposta nella timeline…",
+    "noTimeline": "Nessuna (solo Tutte le fonti)",
+    "inTimeline": "In {{name}}",
+    "newTimeline": "Nuova timeline",
+    "editTimeline": "Impostazioni della timeline",
+    "pinToNewTab": "Aggiungi alla pagina nuova scheda",
+    "unpinFromNewTab": "Rimuovi dalla pagina nuova scheda",
+    "showMediaOnly": "Mostra solo foto e video",
+    "showAllPosts": "Mostra tutti i post",
+    "mediaOnly": "Solo foto e video",
+    "noMedia": "Non ci sono ancora foto o video.",
+    "deleteTimeline": "Elimina timeline",
+    "deleteTimelineConfirm": "Eliminare la timeline {{name}}? Le sue fonti continueranno a essere monitorate in Tutte le fonti.",
+    "timelineNamePlaceholder": "es. Amici",
+    "emoji": "Emoji",
+    "emojiPicker": "Scegli un'emoji",
+    "showOnNewTab": "Mostra Feed nella pagina nuova scheda",
+    "timelineEmpty": "Non ci sono ancora fonti in questa timeline.",
+    "chooseSources": "Scegli fonti",
+    "timelineSourcesHint": "Seleziona le fonti da mostrare in {{name}}. Una fonte può stare in una sola timeline alla volta, quindi selezionandone una da un'altra timeline la sposti qui.",
+    "timelineThis": "questa timeline",
+    "emojiSearch": "Cerca emoji",
+    "emojiNoMatch": "Nessuna emoji trovata",
+    "emojiCategories": {
+      "suggested": "Suggerite",
+      "smileys_emotion": "Faccine ed emozioni",
+      "people_body": "Persone e corpo",
+      "animals_nature": "Animali e natura",
+      "food_drink": "Cibi e bevande",
+      "travel_places": "Viaggi e luoghi",
+      "activities": "Attività",
+      "objects": "Oggetti",
+      "symbols": "Simboli",
+      "flags": "Bandiere"
+    },
+    "openInNewTab": "Apri in nuova scheda",
+    "settings": "Impostazioni globali del feed",
+    "addSources": "Aggiungi fonti",
+    "addSourcesTo": "Aggiungi fonti a {{name}}",
+    "addSourcesPlaceholder": "https://bsky.app/profile/…",
+    "addSourcesHint": "Incolla i link dei profili di questi siti, uno per riga.",
+    "addSourcesUnrecognized": "Non è il link di un profilo monitorabile",
+    "addSourcesAlready": "Già aggiunta",
+    "addSourcesMove": "Verrà spostata da {{name}}",
+    "add": "Aggiungi",
+    "addSourcesSubmit": "Aggiungi {{count}}",
+    "addSourcesDone_one": "{{count}} fonte aggiunta",
+    "addSourcesDone_other": "{{count}} fonti aggiunte",
+    "importSources": "Importa fonti…",
+    "importSourcesHint": "Importa un file OPML o un file .txt con un link di profilo per riga. Le cartelle OPML diventano timeline.",
+    "exportSources": "Esporta fonti…",
+    "exportSourcesFailed": "Esportazione non riuscita: {{message}}",
+    "importSourcesDone": "Aggiunte: {{added}}, già monitorate: {{existing}}, non riconosciute: {{unrecognized}}",
+    "importSourcesEmpty": "Nessuna fonte trovata. Usa un file OPML o un elenco di link di profili.",
+    "importSourcesFailed": "Importazione non riuscita: {{message}}",
+    "manageSources": "Gestisci fonti",
+    "sourcesCount_one": "{{count}} fonte",
+    "sourcesCount_other": "{{count}} fonti",
+    "sourcesShown_one": "{{shown}} di {{count}} fonte",
+    "sourcesShown_other": "{{shown}} di {{count}} fonti",
+    "clearFilter": "Cancella filtro",
+    "sourcesFilterPlaceholder": "Filtra per nome, nome utente o sito",
+    "sourcesNoMatch": "Nessuna fonte corrispondente",
+    "chooseSource": "Scegli una fonte",
+    "moreSources": "Altre {{count}}",
+    "sortBy": "Ordina per",
+    "sortName": "Nome (A–Z)",
+    "sortUpdated": "Ultimo aggiornamento",
+    "sortAdded": "Ultima aggiunta",
+    "sortSynced": "Ultima sincronizzazione",
+    "sortReversed": "Ordine inverso",
+    "lastPost": "Ultimo post: {{age}}",
+    "noPostsYet": "Ancora nessun post",
+    "syncedAgo": "sincronizzata: {{age}}",
+    "neverSynced": "mai sincronizzata"
   }
 }

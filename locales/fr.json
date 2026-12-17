@@ -248,7 +248,10 @@
         "placeholder": "/groups/*, *search_results* (séparés par des virgules)",
         "hint": "Optionnel. Non appliqué lorsque le chemin et la requête de la page correspondent à l'un de ceux-ci, y compris après une navigation dans la page. * correspond à tout.",
         "scriptHint": "Optionnel. Le script ne démarre pas lorsque le chemin et la requête de la page correspondent à l'un de ceux-ci. Un script qui continue de s'exécuter peut appeler noraUserScript.isExcluded() pour se mettre en pause sur les pages exclues après une navigation intra-page."
-      }
+      },
+      "previewDisabled": "Aperçu uniquement. Ce style est désactivé",
+      "previewExcluded": "Aperçu uniquement. Cette page fait partie des chemins exclus du style",
+      "previewNotMatched": "Aperçu uniquement. Une fois enregistré, ce style ne s'appliquera pas sur {{host}}"
     },
     "showNewTabButton": "Afficher le bouton de nouvel onglet",
     "showForwardButton": "Afficher le bouton Avancer",
@@ -345,7 +348,8 @@
       "hint": "Choisissez les actions à afficher lorsqu'elles sont disponibles. Les paramètres sont toujours visibles.",
       "watch": "Surveiller le profil",
       "reset": "Rétablir les paramètres par défaut du menu"
-    }
+    },
+    "oneHandModeHint": "Déplace le contenu de la page Nouvel onglet vers le bas, à portée de votre pouce."
   },
   "changelog": {
     "label": "Journal des modifs",
@@ -746,7 +750,7 @@
     "addSourcesTo": "Ajouter des sources à {{name}}",
     "addSourcesPlaceholder": "https://bsky.app/profile/…",
     "addSourcesHint": "Collez les liens de profil, un par ligne, depuis ces sites.",
-    "addSourcesUnrecognized": "N'est pas un lien de profil qui peut être visionné",
+    "addSourcesUnrecognized": "N'est pas un lien de profil qui peut être suivi",
     "addSourcesAlready": "Déjà ajouté",
     "addSourcesMove": "Déplacer depuis {{name}}",
     "add": "Ajouter",

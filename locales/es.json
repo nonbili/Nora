@@ -56,7 +56,7 @@
     "findNext": "Siguiente coincidencia",
     "findPrevious": "Coincidencia anterior",
     "reopenInProfile": "Reabrir en perfil",
-    "watch": "Ver {{source}}"
+    "watch": "Seguir {{source}}"
   },
   "modals": {
     "downloadVideo": "Descargar vídeo",
@@ -83,11 +83,12 @@
     "menu_openInNewTab": "Abrir en nueva pestaña",
     "menu_openInProfile": "Abrir en perfil",
     "httpBlocked_title": "Web HTTP bloqueada",
-    "httpBlocked_body": "Esta web utiliza una conexión HTTP no segura. Para permitir la carga de sitios web HTTP, active la opción \"Permitir sitios web HTTP\" en la configuración.",
+    "httpBlocked_body": "Esta web utiliza una conexión HTTP no segura. Para permitir la carga de sitios web HTTP, active la opción \"Permitir webs HTTP\" en la configuración.",
     "toast_savingFile": "Guardando archivo…",
     "toast_fileSaved": "Archivo guardado",
     "toast_open": "Abrir",
-    "toast_openFolder": "Abrir carpeta"
+    "toast_openFolder": "Abrir carpeta",
+    "toast_downloadFolderUnavailable": "No se puede acceder a la carpeta de descargas; vuelve a elegirla en Ajustes"
   },
   "settings": {
     "label": "Ajustes",
@@ -142,7 +143,9 @@
       "desktopLayout": "Diseño de escritorio",
       "desktopLayoutAuto": "Automático",
       "desktopLayoutOn": "Siempre",
-      "desktopLayoutOff": "Nunca"
+      "desktopLayoutOff": "Nunca",
+      "deckTabWidth": "Ancho de las pestañas en la vista de columnas",
+      "desktopLayoutHint": "Muestra los grupos de pestañas y las vistas de columnas, dividida y de cuadrícula en pantallas grandes, como en el modo de escritorio."
     },
     "redirectToOldReddit": "Redireccionar al Antiguo Reddit",
     "oneProfilePerSite": "Un perfil por sitio",
@@ -160,7 +163,8 @@
     },
     "browsing": {
       "descriptionWeb": "Bloqueo de red y controles de navegación avanzados.",
-      "features": "Características"
+      "features": "Características",
+      "descriptionNative": "Activa o desactiva funciones."
     },
     "profiles": {
       "description": "Varias cuentas con cookies y estado de navegación independientes.",
@@ -215,10 +219,12 @@
       "nameLabel": "Nombre",
       "namePlaceholder": "Nombre de estilo",
       "hostGlobs": {
-        "placeholder": "*.reddit.com, x.com (separados por coma)"
+        "placeholder": "*.reddit.com, x.com (separados por coma)",
+        "label": "Patrones de host"
       },
       "validation": {
-        "css": "Añade CSS antes de guardar"
+        "css": "Añade CSS antes de guardar",
+        "hostGlobs": "Añade al menos un patrón de host válido"
       },
       "builtin": {
         "label": "Estilos integrados",
@@ -242,6 +248,9 @@
         },
         "hideXEngagementCounts": {
           "label": "Ocultar los recuentos de interacción en X"
+        },
+        "hideFacebookFeed": {
+          "label": "Ocultar el feed de Facebook"
         }
       },
       "custom": {
@@ -266,13 +275,23 @@
         "runFailed": "Error de script",
         "validation": {
           "js": "Añade JavaScript antes de guardar"
-        }
+        },
+        "runExcluded": "Esta página está excluida, así que el script no se ejecutó"
       },
       "preview": "Vista previa",
       "previewApplied": "Vista previa aplicada",
       "noActiveTab": "No hay pestaña activa",
       "add": "Añadir estilo",
-      "addTitle": "Añadir estilo personalizado"
+      "addTitle": "Añadir estilo personalizado",
+      "previewDisabled": "Solo vista previa. Este estilo está desactivado",
+      "previewExcluded": "Solo vista previa. Esta página está en las rutas excluidas del estilo",
+      "previewNotMatched": "Solo vista previa. Una vez guardado, este estilo no se aplicará en {{host}}",
+      "excludeGlobs": {
+        "label": "Excluir rutas",
+        "placeholder": "/groups/*, *search_results* (separados por coma)",
+        "hint": "Opcional. No se aplica donde la ruta y la consulta de la página coinciden con uno de estos patrones, ni siquiera tras navegar dentro de la página. * coincide con cualquier cosa.",
+        "scriptHint": "Opcional. El script no se inicia donde la ruta y la consulta de la página coinciden con uno de estos patrones. Un script que sigue en ejecución puede llamar a noraUserScript.isExcluded() para pausarse en las páginas excluidas tras navegar dentro de la página."
+      }
     },
     "showReloadButton": "Mostrar botón de recarga",
     "oneTabPerSite": "Una pestaña por sitio al abrir un enlace compartido",
@@ -339,7 +358,7 @@
       "importDescription": "Restaurar la configuración desde un archivo de configuración de Nora",
       "importConfirm": "Esto reemplaza tu configuración, marcadores, estilos de usuario y scripts personalizados actuales. ¿Continuar?",
       "importWithScriptsConfirm": "Este archivo contiene {{count}} script(s) personalizado(s) habilitado(s), que pueden ejecutar código dentro de sitios web. Continúa solo si confías en el archivo. Tu configuración actual, marcadores, estilos de usuario y scripts personalizados serán reemplazados.",
-      "importDone": "Importado: {{secciones}}",
+      "importDone": "Importado: {{sections}}",
       "importFailed": "Error al importar: {{message}}"
     },
     "dynamicColor": {
@@ -359,8 +378,11 @@
     "headerMenu": {
       "label": "Personalizar el menú de tres puntos",
       "hint": "Elige qué acciones mostrar cuando estén disponibles. La opción «Configuración» siempre está visible.",
-      "reset": "Restaurar valores predeterminados del menú"
-    }
+      "reset": "Restaurar valores predeterminados del menú",
+      "watch": "Seguir perfil"
+    },
+    "feed": "Feed",
+    "oneHandModeHint": "Mueve el contenido de la página de nueva pestaña a la parte inferior, al alcance del pulgar."
   },
   "sync": {
     "label": "Sincronizar",
@@ -428,7 +450,11 @@
     "cookieExportFailed": "No se pudo exportar cookies.txt",
     "cookieExportOpenPage": "Abre una página antes de exportar las cookies",
     "profileCookieExportEmpty": "No se encontraron cookies en este perfil",
-    "addToHomeScreenFailed": "Este launcher no admite accesos directos en la pantalla de inicio"
+    "addToHomeScreenFailed": "Este launcher no admite accesos directos en la pantalla de inicio",
+    "profileCookieExported": "Exportado cookies.txt del perfil",
+    "profileCookieExportFailed": "No se pudo exportar cookies.txt del perfil",
+    "profileWatched": "Siguiendo {{source}}. Las nuevas publicaciones aparecerán en Feed.",
+    "profileUnwatched": "Has dejado de seguir {{source}}."
   },
   "changelog": {
     "label": "Registro de cambios",
@@ -457,12 +483,13 @@
       "newBlankTab": "Nueva pestaña en blanco",
       "newSplitView": "Nueva vista dividida",
       "newGridView": "Nueva vista de cuadrícula",
-      "chooseTabToAdd": "Elige una pestaña para añadir a {{layout}",
+      "chooseTabToAdd": "Elige una pestaña para añadir a {{layout}}",
       "createBlankTabInSlot": "Crear una nueva pestaña en blanco en esta ranura",
       "layout": {
         "split": "vista dividida",
         "grid": "vista de cuadrícula",
-        "gridFour": "Cuadrícula de 4 pestañas"
+        "gridFour": "Cuadrícula de 4 pestañas",
+        "deck": "vista de columnas"
       },
       "tabCount": "{{count}} pestaña",
       "tabCount_plural": "{{count}} pestañas",
@@ -474,7 +501,9 @@
       "ungroup": "Desagrupar",
       "newGroup": "Nuevo grupo",
       "moveToGroup": "Mover a {{name}}",
-      "moveToUngrouped": "Mover fuera del grupo"
+      "moveToUngrouped": "Mover fuera del grupo",
+      "deck": "Columnas",
+      "newDeckView": "Nueva vista de columnas"
     }
   },
   "profiles": {
@@ -497,7 +526,7 @@
     "deleteStaleAutoProfiles": "Eliminar no utilizados en 14 días",
     "deleteStaleAutoProfilesConfirm": "¿Borrar {{count}} perfiles automáticos que no se hayan utilizado en los últimos 14 días? Esto borrará los datos de navegación almacenados y cerrará las pestañas que los utilicen.",
     "clearDataConfirm": "¿Borrar todos los datos de navegación de \"{{name}}\"? Esto cerrará tu sesión y las pestañas que utilicen este perfil.",
-    "deleteConfirm": "¿Borrar\"{{name}}\"? Esto borra los datos de navegación almacenados y cierra las pestañas que utilizan este perfil.",
+    "deleteConfirm": "¿Borrar \"{{name}}\"? Esto borra los datos de navegación almacenados y cierra las pestañas que utilizan este perfil.",
     "currentProfile": "Perfil: {{name}}",
     "exportCookies": "Exportar cookies del perfil",
     "exportCookiesConfirm": "¿Exportar todas las cookies de «{{name}}»? El archivo puede contener sesiones de inicio de sesión de todos los sitios de este perfil. Mantenlo privado.",
@@ -548,7 +577,7 @@
       "currentPlaceholder": "PIN actual",
       "newPlaceholder": "Nuevo PIN",
       "confirmPlaceholder": "Confirme nuevo PIN",
-      "errorEmpty": "El PIN no puede esta vacío",
+      "errorEmpty": "El PIN no puede estar vacío",
       "errorMismatch": "Los PIN no coinciden",
       "errorIncorrect": "PIN incorrecto",
       "requiredFirst": "Primero, establece un PIN",
@@ -606,10 +635,10 @@
     "showMore": "Mostrar más",
     "showLess": "Mostrar menos",
     "seekVideo": "Posición del video",
-    "empty": "Abre una cuenta en X, Instagram, Threads, Bluesky, Mastodon o TikTok, en un subreddit, o bien una página, un perfil o un grupo en Facebook, y selecciona «Seguir» (Watch) en el menú. Sus nuevas publicaciones aparecerán aquí, a menudo sin necesidad de iniciar sesión.",
+    "empty": "Abre una cuenta en X, Instagram, Threads, Bluesky, Mastodon o TikTok, en un subreddit, o bien una página, un perfil o un grupo en Facebook, y selecciona «Seguir» en el menú. Sus nuevas publicaciones aparecerán aquí, a menudo sin necesidad de iniciar sesión.",
     "emptyTitle": "Sigue cuentas aquí",
     "emptyDescription": "Añade perfiles de estos sitios y sus nuevas publicaciones aparecerán aquí, a menudo sin necesidad de iniciar sesión.",
-    "emptyWatchHint": "También puedes abrir una cuenta en una pestaña y seleccionar «Ver» en el menú.",
+    "emptyWatchHint": "También puedes abrir una cuenta en una pestaña y seleccionar «Seguir» en el menú.",
     "noPosts": "Aún no hay publicaciones.",
     "repostOf": "Republicado de @{{handle}}",
     "loginHint": "Algunas fuentes se consultan sin haber iniciado sesión, lo que puede provocar retrasos o bloqueos. Inicia sesión en {{sites}} desde cualquier perfil de Nora para obtener actualizaciones más fiables.",
@@ -626,6 +655,159 @@
     "newPost": "Nueva publicación",
     "newPosts": "{{count}} publicaciones nuevas",
     "checkEvery": "Revisa cada",
-    "checkEveryMenu": "Revisa cada…"
+    "checkEveryMenu": "Revisa cada…",
+    "label": "Feed",
+    "all": "Todo",
+    "unwatch": "Dejar de seguir",
+    "unwatchConfirm": "¿Dejar de seguir {{source}} y eliminar sus publicaciones del feed?",
+    "statusLoggedIn": "Consultado con la cuenta de {{site}} con sesión iniciada en tu perfil {{profile}}.",
+    "statusLoggedOutInProfile": "Consultado sin iniciar sesión. Para obtener actualizaciones más fiables, inicia sesión en {{site}} en tu perfil {{profile}} o elige otro perfil en los ajustes del feed.",
+    "statusAccountsOff": "Consultado sin iniciar sesión, según los ajustes del feed.",
+    "statusNeedsLoginAccountsOff": "{{site}} te pidió iniciar sesión. Nora lo intentará de nuevo más tarde; activa «Usar mis sesiones» en los ajustes del feed para mantener esta fuente actualizada.",
+    "statusLoggedOut": "Consultado sin iniciar sesión. Las actualizaciones pueden retrasarse; inicia sesión en {{site}} para que sean más fiables.",
+    "statusNeedsLogin": "{{site}} te pidió iniciar sesión. Nora lo intentará de nuevo más tarde; inicia sesión en {{site}} en cualquier perfil de Nora para mantener esta fuente actualizada.",
+    "statusRateLimited": "{{site}} pidió reducir el ritmo. Nora lo intentará de nuevo en una hora.",
+    "statusNeedsVerification": "Instagram no mostró este perfil e imginn quiere comprobar rápidamente que no eres un robot. Toca aquí para hacerlo.",
+    "statusFailed": "La última comprobación falló: {{error}}",
+    "statusPending": "Aún no se ha consultado.",
+    "detailLastChecked": "Última comprobación",
+    "detailLastSuccess": "Última comprobación correcta",
+    "accountLoggedIn": "Sesión iniciada",
+    "accountLoggedInProfile": "Sesión iniciada, desde tu perfil {{profile}}",
+    "accountLoggedOut": "Sesión no iniciada",
+    "accountsOff": "Sesión no iniciada (uso de sesiones desactivado en los ajustes del feed)",
+    "notificationChannel": "Fuentes seguidas",
+    "notificationPermissionDenied": "Las notificaciones no están permitidas para Nora",
+    "notifyTimeline": "Notificarme sobre nuevas publicaciones",
+    "notifyTimelineHint": "Para las fuentes de esta cronología que no tienen una opción propia. Solo en este dispositivo.",
+    "notifyFeedHint": "Para todas las fuentes, salvo que su cronología o la propia fuente indique otra cosa. Solo en este dispositivo.",
+    "notifyOn": "Activado",
+    "notifyOff": "Desactivado",
+    "notifyFrom": "{{state}}, según {{name}}",
+    "notifyDefault": "Usar {{name}} ({{state}})",
+    "notifyDefaultState": "Usar global ({{state}})",
+    "intervalDefault": "Usar global ({{interval}})",
+    "intervalDefaultFrom": "Usar {{name}} ({{interval}})",
+    "timelineIntervalHint": "Para las fuentes de esta cronología que no tienen una opción propia.",
+    "intervalHint": "Se aplica a todas las fuentes sin una opción propia. Consultar con menos frecuencia ahorra batería y reduce la probabilidad de que el sitio imponga límites.",
+    "intervalMinutes_one": "{{count}} minuto",
+    "intervalMinutes_other": "{{count}} minutos",
+    "intervalHours_one": "{{count}} hora",
+    "intervalHours_other": "{{count}} horas",
+    "intervalDays_one": "{{count}} día",
+    "intervalDays_other": "{{count}} días",
+    "openOn": "Abrir en {{site}}",
+    "saveMedia": "Guardar multimedia",
+    "mediaSaved_one": "{{count}} archivo guardado en Descargas",
+    "mediaSaved_other": "{{count}} archivos guardados en Descargas",
+    "mediaSavedToFolder_one": "{{count}} archivo guardado en {{folder}}",
+    "mediaSavedToFolder_other": "{{count}} archivos guardados en {{folder}}",
+    "mediaSaveFailed": "No se pudo guardar el contenido multimedia",
+    "mediaFailed": "No se pudo cargar este contenido multimedia",
+    "postsPerSource": "Publicaciones conservadas por fuente",
+    "postsPerSourceHint": "Las publicaciones más antiguas se eliminan cuando una fuente supera esta cantidad.",
+    "useAccounts": "Usar mis sesiones",
+    "useAccountsHint": "Consulta las fuentes de {{sites}} con la cuenta con la que has iniciado sesión en un perfil de Nora. Las actualizaciones son más fiables, pero el sitio ve qué cuentas sigues de esta forma.",
+    "instagramIncludeReels": "Incluir Reels de Instagram",
+    "imginnMode": "Leer Instagram desde imginn",
+    "imginnModeOff": "Desactivado",
+    "imginnModeFallback": "Cuando falle Instagram",
+    "imginnModeFirst": "Primero, y luego Instagram",
+    "imginnModeHint": "Solo funciona mientras Nora está abierta, y es posible que imginn pida comprobar rápidamente que no eres un robot.",
+    "nitterMode": "Leer X desde Nitter",
+    "nitterModeOff": "Desactivado",
+    "nitterModeFallback": "Cuando falle X",
+    "nitterModeFirst": "Primero, y luego X",
+    "nitterModeHint": "Lee los perfiles de X desde las instancias de Nitter de abajo, probándolas una por una. Una instancia que comprueba el navegador solo se puede leer mientras Nora está abierta.",
+    "nitterInstancePlaceholder": "nitter.example.com",
+    "nitterInstanceAdd": "Añadir",
+    "nitterInstanceRemove": "Eliminar {{instance}}",
+    "nitterInstanceInvalid": "Introduce la dirección de una instancia de Nitter, como nitter.example.com",
+    "verifyHint": "imginn quiere comprobar rápidamente que no eres un robot antes de que Nora pueda leer Instagram desde allí. Toca para hacerlo.",
+    "verifyToast": "imginn pide una comprobación rápida para mantener actualizado tu feed de Instagram. Toca para hacerla.",
+    "verifyTitle": "Completa la comprobación para mantener actualizado tu feed de Instagram",
+    "verifyFailed": "No se completó la comprobación. Nora volverá a pedirla más tarde.",
+    "accountFrom": "Cuenta de {{site}}",
+    "accountAnyProfile": "Cualquier perfil",
+    "mediaWifiOnly": "Descargar multimedia solo con Wi-Fi",
+    "mediaLimit": "Almacenamiento multimedia",
+    "mediaUsage": "{{used}} de {{limit}} en uso. Primero se elimina el contenido multimedia de las publicaciones más antiguas.",
+    "mediaClear": "Borrar multimedia",
+    "mediaClearConfirm": "¿Eliminar todas las fotos y los vídeos guardados para el feed? Se volverán a descargar cuando hagan falta.",
+    "timeline": "Cronología",
+    "timelineMenu": "Mover a cronología…",
+    "noTimeline": "Ninguna (solo en Todas las fuentes)",
+    "inTimeline": "En {{name}}",
+    "newTimeline": "Nueva cronología",
+    "editTimeline": "Ajustes de la cronología",
+    "pinToNewTab": "Anclar a la página de nueva pestaña",
+    "unpinFromNewTab": "Desanclar de la página de nueva pestaña",
+    "showMediaOnly": "Mostrar solo fotos y vídeos",
+    "showAllPosts": "Mostrar todas las publicaciones",
+    "mediaOnly": "Solo fotos y vídeos",
+    "noMedia": "Aún no hay fotos ni vídeos.",
+    "deleteTimeline": "Eliminar cronología",
+    "deleteTimelineConfirm": "¿Eliminar la cronología {{name}}? Seguirás sus fuentes en Todas las fuentes.",
+    "timelineNamePlaceholder": "p. ej., Amigos",
+    "emoji": "Emoji",
+    "emojiPicker": "Elige un emoji",
+    "showOnNewTab": "Mostrar Feed en la página de nueva pestaña",
+    "timelineEmpty": "Aún no hay fuentes en esta cronología.",
+    "chooseSources": "Elegir fuentes",
+    "timelineSourcesHint": "Marca las fuentes que quieres mostrar en {{name}}. Una fuente solo puede estar en una cronología a la vez, así que, si marcas una de otra cronología, se moverá aquí.",
+    "timelineThis": "esta cronología",
+    "emojiSearch": "Buscar emoji",
+    "emojiNoMatch": "No se encontraron emojis",
+    "emojiCategories": {
+      "suggested": "Sugeridos",
+      "smileys_emotion": "Caritas y emociones",
+      "people_body": "Personas y cuerpo",
+      "animals_nature": "Animales y naturaleza",
+      "food_drink": "Comida y bebida",
+      "travel_places": "Viajes y lugares",
+      "activities": "Actividades",
+      "objects": "Objetos",
+      "symbols": "Símbolos",
+      "flags": "Banderas"
+    },
+    "openInNewTab": "Abrir en nueva pestaña",
+    "settings": "Ajustes globales del feed",
+    "addSources": "Añadir fuentes",
+    "addSourcesTo": "Añadir fuentes a {{name}}",
+    "addSourcesPlaceholder": "https://bsky.app/profile/…",
+    "addSourcesHint": "Pega enlaces de perfiles de estos sitios, uno por línea.",
+    "addSourcesUnrecognized": "No es un enlace de un perfil que se pueda seguir",
+    "addSourcesAlready": "Ya añadida",
+    "addSourcesMove": "Se mueve desde {{name}}",
+    "add": "Añadir",
+    "addSourcesSubmit": "Añadir {{count}}",
+    "addSourcesDone_one": "{{count}} fuente añadida",
+    "addSourcesDone_other": "{{count}} fuentes añadidas",
+    "importSources": "Importar fuentes…",
+    "importSourcesHint": "Importa un archivo OPML o un archivo .txt con un enlace de perfil por línea. Las carpetas OPML se convierten en cronologías.",
+    "exportSources": "Exportar fuentes…",
+    "exportSourcesFailed": "Error al exportar: {{message}}",
+    "importSourcesDone": "Añadidas: {{added}}, ya seguidas: {{existing}}, no reconocidas: {{unrecognized}}",
+    "importSourcesEmpty": "No se encontraron fuentes. Usa un archivo OPML o una lista de enlaces de perfiles.",
+    "importSourcesFailed": "Error al importar: {{message}}",
+    "manageSources": "Administrar fuentes",
+    "sourcesCount_one": "{{count}} fuente",
+    "sourcesCount_other": "{{count}} fuentes",
+    "sourcesShown_one": "{{shown}} de {{count}} fuente",
+    "sourcesShown_other": "{{shown}} de {{count}} fuentes",
+    "clearFilter": "Borrar filtro",
+    "sourcesFilterPlaceholder": "Filtrar por nombre, usuario o sitio",
+    "sourcesNoMatch": "Ninguna fuente coincide",
+    "chooseSource": "Elige una fuente",
+    "moreSources": "{{count}} más",
+    "sortBy": "Ordenar por",
+    "sortName": "Nombre (A–Z)",
+    "sortUpdated": "Última actualización",
+    "sortAdded": "Añadidas más recientemente",
+    "sortSynced": "Última sincronización",
+    "sortReversed": "Orden inverso",
+    "lastPost": "Última publicación: {{age}}",
+    "noPostsYet": "Aún no hay publicaciones",
+    "syncedAgo": "sincronizado: {{age}}"
   }
 }

@@ -40,8 +40,18 @@
       "layout": {
         "split": "Jagatud vaade",
         "grid": "Ruudustikuvaade",
-        "gridFour": "4-vahekaardiline ruudustik"
-      }
+        "gridFour": "4-vahekaardiline ruudustik",
+        "deck": "Veeruvaade"
+      },
+      "deck": "Veerud",
+      "newDeckView": "Uus veeruvaade",
+      "closeGroup": "Sulge grupp ja vahekaardid",
+      "ungroup": "Lõhu grupp",
+      "chooseTabToAdd": "Vali vahekaart, mille lisada: {{layout}}",
+      "createBlankTabInSlot": "Loo siia uus tühi vahekaart",
+      "newGroup": "Uus grupp",
+      "moveToGroup": "Teisalda gruppi „{{name}}“",
+      "moveToUngrouped": "Teisalda grupist välja"
     }
   },
   "buttons": {
@@ -54,7 +64,8 @@
     "reopenLastClosedTab": "Ava viimatisuletud vahekaart uuesti",
     "restoreTabs": "Hiljuti suletud vahekaardid",
     "save": "Salvesta",
-    "toggleSidebar": "Külgpaan sisse/välja"
+    "toggleSidebar": "Külgpaan sisse/välja",
+    "done": "Valmis"
   },
   "menus": {
     "clearSiteData": "Eemalda saidi andmed",
@@ -66,31 +77,60 @@
     "addBookmark": "Lisa järjehoidja",
     "editUrl": "Muuda vahekaardi võrguaadressi",
     "more": "Veel",
-    "openInProfile": "Ava profiili lehel",
+    "openInProfile": "Ava profiilis",
     "pause": "Peata vahekaart",
     "resume": "Jätka vahekaardi tööd",
     "reload": "Laadi uuesti",
     "scroll": "Keri loendi algusesse",
     "share": "Jaga",
     "signOut": "Logi välja",
-    "tools": "Tarvikud"
+    "tools": "Tarvikud",
+    "back": "Tagasi",
+    "forward": "Edasi",
+    "blockAds": "Blokeeri selle saidi reklaamid",
+    "hideSignInPrompts": "Peida selle saidi sisselogimisviibad",
+    "clearSiteDataConfirm": "Kas eemaldad kõik saidi „{{host}}“ küpsised ja andmed? Sellega logitakse sind saidist välja.",
+    "findInPage": "Otsi lehelt",
+    "findMatches": "{{active}}/{{total}}",
+    "findNoMatches": "Vasteid pole",
+    "findNext": "Järgmine vaste",
+    "findPrevious": "Eelmine vaste",
+    "addToHomeScreen": "Lisa avakuvale",
+    "reopenInProfile": "Ava uuesti profiilis",
+    "zoom": "Suum",
+    "watch": "Jälgi: {{source}}"
   },
   "modals": {
     "downloadVideo": "Laadi video alla",
-    "downloadOnCobalt": "Laadi video alla teenusega cobalt.tools"
+    "downloadOnCobalt": "Laadi video alla teenusega cobalt.tools",
+    "downloadTab": "Allalaadimine",
+    "cookiesTab": "Saidi andmed",
+    "searchTab": "Otsing",
+    "publicSearch": "Otsi avalikke postitusi",
+    "publicSearchHint": "Otsib ühest sotsiaalvõrgust DuckDuckGo vahendusel. Tulemused avanevad profiilis „Anonymous“.",
+    "publicSearchPlaceholder": "Otsi teenuse {{service}} avalikke postitusi",
+    "exportCookies": "Ekspordi praeguse saidi küpsised",
+    "exportCookiesHint": "Salvesta praeguse saidi küpsised cookies.txt-failina.",
+    "exportCookiesButton": "Ekspordi cookies.txt",
+    "clearSiteDataHint": "Eemalda praeguse saidi ja profiili küpsised ning sirvimisandmed."
   },
   "native": {
     "menu_saveImage": "Salvesta pilt",
     "menu_copyImageLink": "Kopeeri pildi link",
     "menu_copyLink": "Kopeeri link",
-    "menu_openInProfile": "Ava profiili lehel",
+    "menu_openInProfile": "Ava profiilis",
     "menu_openInNewTab": "Ava uuel vahekaardil",
     "menu_openImageInNewTab": "Ava pilt uuel vahekaardil",
     "toast_downloadStarted": "Allalaadimine algas, kontrolli süsteemi teavitusi",
     "toast_downloadSucceeded": "Salvestatud allalaadimiste kausta",
     "toast_downloadFailed": "Allalaadimine ei õnnestunud",
     "httpBlocked_title": "HTTP-veebisait on blokeeritud",
-    "httpBlocked_body": "See veebisait kasutab ebaturvalist HTTP-ühendust. Kui soovid selliste saitide kasutamist, siis palun ava seadistused ja lülita seal sisse valik „Luba HTTP-veebisaidid“."
+    "httpBlocked_body": "See veebisait kasutab ebaturvalist HTTP-ühendust. Kui soovid selliste saitide kasutamist, siis palun ava seadistused ja lülita seal sisse valik „Luba HTTP-veebisaidid“.",
+    "toast_savingFile": "Salvestan faili…",
+    "toast_fileSaved": "Fail on salvestatud",
+    "toast_downloadFolderUnavailable": "Allalaadimiste kaustale puudub ligipääs, vali see seadistustes uuesti",
+    "toast_open": "Ava",
+    "toast_openFolder": "Ava kaust"
   },
   "profiles": {
     "add": "Lisa",
@@ -108,7 +148,15 @@
     "manageAutoProfiles": "Halda automaatseid profiile ({{count}})",
     "deleteAutoProfileConfirm": "Kas kustutad {{site}} saidi automaatse profiili? Sellega kustutad ka salvestatud veebisirvimise andmed ja sulgeb neid kasutavad vahekaardid.",
     "deleteAllAutoProfiles": "Kustuta kõik",
-    "deleteAllAutoProfilesConfirm": "Kas kustutad kõik {{count}} automaatset profiili? Sellega kustutad ka salvestatud veebisirvimise andmed ja sulgeb neid kasutavad vahekaardid."
+    "deleteAllAutoProfilesConfirm": "Kas kustutad kõik {{count}} automaatset profiili? Sellega kustutad ka salvestatud veebisirvimise andmed ja sulgeb neid kasutavad vahekaardid.",
+    "currentProfile": "Profiil: {{name}}",
+    "reopenTabInProfile": "Ava vahekaart uuesti profiilis",
+    "deleteStaleAutoProfiles": "Kustuta 14 päeva kasutamata profiilid",
+    "deleteStaleAutoProfilesConfirm": "Kas kustutad {{count}} automaatset profiili, mida pole viimase 14 päeva jooksul kasutatud? Sellega kustutad ka salvestatud veebisirvimise andmed ja sulgeb neid kasutavad vahekaardid.",
+    "clearDataConfirm": "Kas kustutad kõik profiili „{{name}}“ veebisirvimise andmed? Sellega logitakse sind välja ja seda profiili kasutavad vahekaardid suletakse.",
+    "exportCookies": "Ekspordi profiili küpsised",
+    "exportCookiesConfirm": "Kas ekspordid kõik profiili „{{name}}“ küpsised? Fail võib sisaldada selle profiili kõikide saitide sisselogimissessioone. Ära jaga seda kellegagi.",
+    "deleteConfirm": "Kas kustutad profiili „{{name}}“? Sellega kustutatakse ka salvestatud veebisirvimise andmed ja suletakse seda profiili kasutavad vahekaardid."
   },
   "usageLimits": {
     "deleteConfirm": "Kas kustutad kasutuspiirangu?",
@@ -146,16 +194,22 @@
       "setAction": "Määratle PIN-kood",
       "notSet": "PIN-kood on veel seadistamata",
       "set": "PIN-kood on seadistatud",
-      "hint": "Kasutuspiirangute haldamiseks ja piirangu tõttu tekkinud lukustuse avamiseks on vaja PIN-koodi. Lähtestub kohaliku aja järgikeskööl."
+      "hint": "Kasutuspiirangute haldamiseks ja piirangu tõttu tekkinud lukustuse avamiseks on vaja PIN-koodi. Lähtestub kohaliku aja järgi keskööl."
     },
     "limits": "Piirangud",
     "lockout": {
       "pinIncorrect": "Vigane PIN-kood",
       "unlock": "Ava lukustus tänaseks",
-      "pinPlaceholder": "Likustuse avamiseks sisesta PIN-kood"
+      "pinPlaceholder": "Lukustuse avamiseks sisesta PIN-kood",
+      "title": "Tänane aeg on otsas",
+      "body": "Oled kasutanud {{used}} päevasest piirangust {{limit}}: {{name}}.",
+      "noPinHint": "Lukustuse varasemaks avamiseks määratle PIN-kood: Seadistused → Kasutuspiirangud."
     },
     "usageLine": "Täna: {{used}} / {{limit}}",
-    "label": "Kasutuspiirangud"
+    "label": "Kasutuspiirangud",
+    "description": "Määra valitud teenustele või kogu rakendusele päevased ajapiirangud.",
+    "empty": "Kasutuspiiranguid veel pole.",
+    "emptyHint": "Päevase sirvimisaja jälgimiseks lisa piirang."
   },
   "blocklist": {
     "label": "Võrguühenduste keeluloend",
@@ -182,13 +236,20 @@
       "services": "Teenused",
       "profiles": "Profiilid ja sessioonid",
       "bookmarks": "Järjehoidjad",
-      "search": "Otsing"
+      "search": "Otsing",
+      "backup": "Varundus"
     },
     "appearance": {
       "theme": "Kujundus",
       "toolbar": "Tööriistariba",
       "deckTabWidthHint": "Praegune: {{value}} px",
-      "description": "Kujundus ja tööriistariba seadistused."
+      "description": "Kujundus ja tööriistariba seadistused.",
+      "deckTabWidth": "Vahekaardi laius veeruvaates",
+      "desktopLayout": "Töölauapaigutus",
+      "desktopLayoutHint": "Näita suurtel ekraanidel vahekaardigruppe ning veeru-, jagatud ja ruudustikuvaateid nagu töölauarežiimis.",
+      "desktopLayoutAuto": "Automaatne",
+      "desktopLayoutOn": "Alati",
+      "desktopLayoutOff": "Mitte kunagi"
     },
     "search": {
       "fields": {
@@ -232,7 +293,11 @@
         "deleteConfirm": "Kas oled kindel, et soovid selle kohendatud skripti kustutada?",
         "namePlaceholder": "Skripti nimi",
         "importFailed": "Skripti importimine ei õnnestunud",
-        "empty": "Kohendatud skripte pole. Lisa mõni, kui tahad kasutada sinu JavaScripti sobivate serverite puhul."
+        "empty": "Kohendatud skripte pole. Lisa mõni, kui tahad kasutada sinu JavaScripti sobivate serverite puhul.",
+        "runExcluded": "See leht on välistatud, seega skripti ei käivitatud",
+        "validation": {
+          "js": "Enne salvestamist lisa JavaScript"
+        }
       },
       "cssCopied": "CSS on kopeeritud",
       "copyCss": "Kopeeri CSS",
@@ -247,10 +312,12 @@
       "deleteConfirm": "Kas oled kindel, et soovid selle kohandatud stiili kustutada?",
       "namePlaceholder": "Stiili nimi",
       "hostGlobs": {
-        "placeholder": "*.reddit.com, x.com (eraldatud komadega)"
+        "placeholder": "*.reddit.com, x.com (eraldatud komadega)",
+        "label": "Serverite mustrid"
       },
       "validation": {
-        "css": "Enne salvestamist lisa CSS"
+        "css": "Enne salvestamist lisa CSS",
+        "hostGlobs": "Lisa vähemalt üks korrektne serveri muster"
       },
       "builtin": {
         "label": "Sisseehitatud stiilid",
@@ -259,7 +326,41 @@
         },
         "compactTiktokLayout": {
           "label": "Kasuta TikToki kompaktset paigutust"
+        },
+        "hideFacebookFeed": {
+          "label": "Peida Facebooki voog"
+        },
+        "hideXBottomNav": {
+          "label": "Peida kerimisel X-i alumine navigeerimisriba"
+        },
+        "hideXHomeTabs": {
+          "label": "Peida X-i avalehe ajajoone vahekaardid"
+        },
+        "hideXGrok": {
+          "label": "Peida X-i Groki liides"
+        },
+        "hideXRecommendations": {
+          "label": "Peida X-i soovitused (keda järgida, trendid, avasta veel)"
+        },
+        "hideXEngagementCounts": {
+          "label": "Peida X-i reageerimiste arvud"
         }
+      },
+      "label": "Kasutajastiilid ja skriptid",
+      "hint": "Lülita sisseehitatud CSS-i kohandusi sisse/välja ning lisa serveripõhiseid stiile ja skripte.",
+      "customHint": "Kohanda mistahes veebisaiti CSS-i või JavaScriptiga.",
+      "previewDisabled": "Ainult eelvaade. See stiil on välja lülitatud",
+      "previewExcluded": "Ainult eelvaade. See leht on stiili välistatud asukohtade seas",
+      "previewNotMatched": "Ainult eelvaade. Pärast salvestamist see stiil saidil {{host}} ei rakendu",
+      "excludeGlobs": {
+        "label": "Välistatud asukohad",
+        "placeholder": "/groups/*, *search_results* (eraldatud komadega)",
+        "hint": "Valikuline. Ei rakendu, kui lehe asukoht ja päring vastavad mõnele neist, sealhulgas pärast lehesisest liikumist. * vastab kõigele.",
+        "scriptHint": "Valikuline. Skript ei käivitu, kui lehe asukoht ja päring vastavad mõnele neist. Pidevalt töötav skript võib kutsuda välja noraUserScript.isExcluded(), et pärast lehesisest liikumist välistatud lehtedel oma töö peatada."
+      },
+      "custom": {
+        "label": "Kohandatud stiilid",
+        "empty": "Kohandatud stiile veel pole. Lisa mõni, kui tahad kasutada oma CSS-i sobivate serverite puhul."
       }
     },
     "headerPosition": {
@@ -271,7 +372,8 @@
       "label": "Kujundus",
       "system": "Süsteemi kujundus",
       "dark": "Tume kujundus",
-      "light": "Hele kujundus"
+      "light": "Hele kujundus",
+      "hint": "Rakenduse ja veebivaate kujundus. Kui leht kohe ei uuene, siis laadi vahekaart uuesti."
     },
     "language": {
       "label": "Keel",
@@ -285,11 +387,15 @@
     },
     "mentionNotifications": "Teavitused sotsiaalvõrgust",
     "browsing": {
-      "descriptionNative": "Funktsionaalsuse sisse/välja lülitamine."
+      "descriptionNative": "Funktsionaalsuse sisse/välja lülitamine.",
+      "descriptionWeb": "Võrguühenduste blokeerimine ja sirvimise täiendavad seadistused.",
+      "features": "Funktsionaalsused"
     },
     "profiles": {
       "sessionMode": "Sessioonirežiim",
-      "description": "Erinevad kasutajakontod erinevate sessiooniküpsistega ja sirvimiste olekutega."
+      "description": "Erinevad kasutajakontod erinevate sessiooniküpsistega ja sirvimiste olekutega.",
+      "injectCookie": "Sisesta küpsis",
+      "injectCookieHint": "Sessiooni käsitsi taastamiseks aseta siia teisest brauserist pärit Cookie-päis."
     },
     "mentionNotificationsHint": "Operatsioonisüsteemi poolt taustateenuste piirangute tõttu võib kohaletoimetamine viibida ja pole tagatud.",
     "doubleBackToExitApp": "Rakendusest väljumiseks klõpsa tagasivõtuklahvi kaks korda",
@@ -319,7 +425,13 @@
       "host": "Proksiserveri aadress",
       "port": "Proksiserveri port",
       "hostPlaceholder": "nt. 127.0.0.1 või proxy.toredomeen.ee",
-      "portPlaceholder": "nt. 1080"
+      "portPlaceholder": "nt. 1080",
+      "applyFailed": "Proksiserveri seadistuste rakendamine ei õnnestunud.",
+      "username": "Kasutajanimi",
+      "password": "Salasõna",
+      "credentialsHint": "Valikuline. Muudatused rakenduvad veidi pärast sisestamise lõpetamist. Kasutajanimi ja salasõna jäävad sellesse seadmesse ning neid ei varundata ega sünkroonita. Kui autentimine on kasutusel, saavad kohalikku proksiedastust kasutada ka teised selle seadme rakendused.",
+      "credentialsHintIos": "Valikuline. Muudatused rakenduvad veidi pärast sisestamise lõpetamist. Kasutajanimi ja salasõna jäävad sellesse seadmesse ning neid ei varundata ega sünkroonita.",
+      "iosRequires17": "iOS 16 puhul saab HTTP-proksiserverit kasutada ainult voogude jaoks. Sirvimine proksiserveri kaudu, SOCKS ja autentimine eeldavad iOS 17 või uuemat versiooni."
     },
     "oneProfilePerSiteHint": "Kasuta iga saidi jaoks automaatset eraldi sessiooni. Saidist avatud lingid säilitavad selle saidi profiili.",
     "showScrollButton": "Näita ülemisse äärde kerimise nuppu",
@@ -333,11 +445,74 @@
       "defaultHint": "Sisesta vaikimisi suum kõikide veebilehtede jaoks.",
       "defaultLabel": "Vaikimisi suum",
       "label": "Lehe suum"
-    }
+    },
+    "downloads": "Allalaadimised",
+    "downloadDestination": "Allalaadimiste asukoht",
+    "downloadDestinationDownloads": "Allalaadimiste kaust",
+    "downloadDestinationAsk": "Küsi iga kord",
+    "downloadDestinationFolder": "Vali kaust…",
+    "downloadFolderFailed": "Kausta valimine ei õnnestunud. Palun proovi uuesti.",
+    "webrtc": {
+      "label": "WebRTC",
+      "protectIp": "Väldi IP-aadressi lekkimist WebRTC kaudu",
+      "protectIpHint": "Takistab lehtedel sinu tegeliku IP-aadressi tuvastamist WebRTC kaudu, mis läheb proksiserverist ja VPN-ist mööda. Edastusserverit kasutavad kõned toimivad edasi; kui video- või häälkõne ühendus ei õnnestu, siis lülita see välja. Jõustub järgmisel lehe laadimisel."
+    },
+    "videoDefaultSpeed": "Video vaikimisi kiirus",
+    "pullToRefresh": "Lehe uuesti laadimiseks tõmba alla",
+    "translation": {
+      "enable": "Tõlkimiseks topeltpuuduta teksti",
+      "hint": "Topeltpuuduta postitust, kommentaari või lõiku, et tõlkida see sinu seadmes.",
+      "targetLanguage": "Tõlke keel",
+      "appLanguage": "Rakendus",
+      "systemLanguage": "Süsteem",
+      "notSelected": "Vali keel",
+      "chooseLanguage": "Esmalt vali tõlke keel",
+      "loading": "Tõlgin…",
+      "copy": "Kopeeri tõlge",
+      "copySource": "Kopeeri algtekst",
+      "pin": "Kinnita tõlge",
+      "unpin": "Eemalda tõlke kinnitus",
+      "failed": "Selle teksti tõlkimine ei õnnestunud",
+      "unsupported": "See keelepaar pole selles seadmes saadaval"
+    },
+    "xDefaultSearchLatest": "Otsingu vaikevalik on „Uusimad“",
+    "doubleTapToToggleHeader": "Tööriistariba peitmiseks või näitamiseks topeltpuuduta lehte",
+    "feed": "Voog",
+    "feedHint": "Uued postitused sinu jälgitavatest allikatest",
+    "mentionNotificationsSites": "Sinu X-i ja Facebooki kontodelt",
+    "anonymous": {
+      "title": "Anonüümne režiim",
+      "enable": "Peida sisselogimisviibad",
+      "hint": "Peidab profiilis „Anonymous“ sisselogimise, registreerumise ja rakenduses avamise viibad. Toimib saitidel {{sites}}. Instagram avaneb seal arvutivaates, seega laaditakse profiili kerimisel postitusi edasi ja postitusi saab esitada ilma kontota."
+    },
+    "backup": {
+      "description": "Ekspordi või taasta seadistused, järjehoidjad, kasutajastiilid ja voo allikad.",
+      "export": "Ekspordi seadistused",
+      "exportDescription": "Salvesta seadistused, järjehoidjad, kasutajastiilid, kohendatud skriptid ja voo allikad JSON-failina",
+      "exportFailed": "Eksportimine ei õnnestunud: {{message}}",
+      "import": "Impordi seadistused",
+      "importDescription": "Taasta seadistused Nora seadistuste failist",
+      "importConfirm": "Sellega asendatakse sinu praegused seadistused, järjehoidjad, kasutajastiilid ja kohendatud skriptid ning lisatakse failis leiduvad voo allikad. Kas jätkad?",
+      "importWithScriptsConfirm": "Selles failis on sisselülitatud kohendatud skripte: {{count}}. Need võivad veebisaitides koodi käivitada. Jätka vaid siis, kui usaldad seda faili. Sinu praegused seadistused, järjehoidjad, kasutajastiilid ja kohendatud skriptid asendatakse ning failis leiduvad voo allikad lisatakse.",
+      "importDone": "Imporditud: {{sections}}",
+      "importFailed": "Importimine ei õnnestunud: {{message}}"
+    },
+    "headerMenu": {
+      "label": "Kohanda kolme punkti menüüd",
+      "hint": "Vali, milliseid toiminguid näidata, kui need on saadaval. Seadistused on alati nähtavad.",
+      "watch": "Jälgi profiili",
+      "reset": "Taasta vaikimisi menüü"
+    },
+    "oneHandModeHint": "Vii uue vahekaardi lehe sisu alla, pöidla ulatusse.",
+    "dynamicColor": {
+      "label": "Dünaamilised värvid",
+      "hint": "Kasuta süsteemi värvipaletti."
+    },
+    "injectCookie": "Sisesta küpsis"
   },
   "sync": {
     "label": "Sünkrooni",
-    "freePlan": "Vaba",
+    "freePlan": "Tasuta",
     "hint": "Järjehoidjate ja seadistuste sünkroonimine seadmete vahel.",
     "upgradeHint": "Kui tahad kasutada järjehoidjate ja seadistuste sünkroonimist seadmete vahel, siis uuenda teenusepaketti.",
     "currentPlan": "Praegune teenusepakett",
@@ -355,7 +530,26 @@
     "signedInAs": "Loginud sisse e-posti aadressiga {{email}}",
     "productUnavailable": "See rakendustepoe toode pole veel saadaval.",
     "expiresAt": "Uuendatakse või aegub: {{value}}",
-    "signInRequired": "Jätkamaks logi sisse."
+    "signInRequired": "Jätkamaks logi sisse.",
+    "priceLoading": "Laadin App Store'i hinda…",
+    "activeViaIos": "Aktiivne App Store'i kaudu",
+    "purchasePending": "Ost ootab kinnitamist.",
+    "legalNotice": "Tellimused uuenevad automaatselt, kui neid ei tühistata. Tellides nõustud kasutustingimuste (EULA) ja andmekaitsepõhimõtetega.",
+    "accountChoiceTitle": "Teise kasutajakonto andmed",
+    "accountChoiceMessage": "Selle seadme järjehoidjad, seadistused, stiilid ja voog olid sünkroonitud teise Nora kontoga. Sünkroonimine on peatatud, kuni valid, mida nendega teha.",
+    "accountChoiceUseAccount": "Kasuta selle konto andmeid",
+    "accountChoiceMerge": "Liida selle seadme andmed kontoga",
+    "accountChoiceLater": "Hiljem",
+    "accountChoiceHint": "Selle konto andmete kasutamine asendab seadmes oleva. Liitmine lisab kontole selle, mis on olemas vaid selles seadmes. Mõlemal juhul tehakse esmalt seadmest varukoopia.",
+    "accountChoiceToast": "Sünkroonimine on peatatud: selles seadmes on teise konto andmed. Vali edasine tegevus: Seadistused › Sünkrooni.",
+    "accountChoiceFailed": "Andmete vahetamine selle konto omadeks ei õnnestunud: {{message}}",
+    "exportSwitchBackup": "Ekspordi vahetuse-eelsed andmed",
+    "exportSwitchBackupHint": "Salvestatud {{date}}. Tagasi saad need importides: Seadistused › Varundus.",
+    "mergeBackupHint": "Teine seade muutis osaliselt samu asju mis see seade ning alles jäid teise seadme muudatused. Soovi korral saad taastada selle, mis oli siin seadmes.",
+    "restoreMergeBackup": "Taasta {{name}} seisuga {{date}}",
+    "backupSettings": "seadistused",
+    "backupBookmarks": "järjehoidjad",
+    "backupUserStyles": "stiilid ja skriptid"
   },
   "tabs": {
     "resume": "Jätka",
@@ -363,7 +557,11 @@
     "new": "Uus vahekaart",
     "recentlyClosed": "Hiljuti suletud",
     "noRecentlyClosed": "Hiljuti suletud vahekaarte pole",
-    "pausedHint": "Ressursside säästmiseks tema sisu eemaldati."
+    "pausedHint": "Ressursside säästmiseks tema sisu eemaldati.",
+    "open": "Avatud vahekaardid ({{count}})",
+    "reorder": "Järjestuse muutmiseks vajuta pikalt ja lohista",
+    "removeFromHistory": "Eemalda ajaloost",
+    "clearRecentlyClosed": "Kustuta ajalugu"
   },
   "newTab": {
     "search": {
@@ -382,6 +580,210 @@
     "profileDataClearFailed": "Profiili andmete eemaldamine ei õnnestunud",
     "siteDataCleared": "Saidi andmed on eemaldatud",
     "siteDataClearFailed": "Saidi andmete eemaldamine ei õnnestunud",
-    "pressBackAgainToExit": "Väljumiseks klõpsa uuesti Tagasi-nuppu"
+    "pressBackAgainToExit": "Väljumiseks klõpsa uuesti Tagasi-nuppu",
+    "cookieExported": "cookies.txt on eksporditud",
+    "cookieExportEmpty": "Sellel saidil ei leidunud küpsiseid",
+    "cookieExportFailed": "cookies.txt-faili eksportimine ei õnnestunud",
+    "cookieExportOpenPage": "Enne küpsiste eksportimist ava mõni leht",
+    "profileCookieExported": "Profiili cookies.txt on eksporditud",
+    "profileCookieExportEmpty": "Selles profiilis ei leidunud küpsiseid",
+    "profileCookieExportFailed": "Profiili cookies.txt-faili eksportimine ei õnnestunud",
+    "addToHomeScreenFailed": "See käivitaja ei toeta avakuva otseteid",
+    "profileWatched": "Jälgid nüüd: {{source}}. Uued postitused ilmuvad voogu.",
+    "profileUnwatched": "Jälgimine on lõpetatud: {{source}}."
+  },
+  "upgrade": {
+    "check": "Kontrolli uuendusi",
+    "checking": "Kontrollin uuendusi…",
+    "available": "Nora {{version}} on saadaval. Kas avad uuenduse allalaadimiseks versiooni lehe?",
+    "download": "Ava allalaadimisleht",
+    "upToDate": "Nora {{version}} on ajakohane.",
+    "failed": "Uuenduste kontrollimine ei õnnestunud. Palun proovi uuesti."
+  },
+  "feed": {
+    "showMore": "Näita rohkem",
+    "showLess": "Näita vähem",
+    "resetZoom": "Lähtesta suum",
+    "playVideo": "Esita video",
+    "pauseVideo": "Peata video",
+    "seekVideo": "Asukoht videos",
+    "label": "Voog",
+    "all": "Kõik",
+    "allSources": "Kõik allikad",
+    "refresh": "Värskenda",
+    "notify": "Teavita mind uutest postitustest",
+    "unwatch": "Lõpeta jälgimine",
+    "unwatchConfirm": "Kas lõpetad allika {{source}} jälgimise ja eemaldad selle postitused voost?",
+    "empty": "Ava mõni X-i, Instagrami, Threadsi, Bluesky, Mastodoni või TikToki konto, subreddit või Facebooki leht, profiil või grupp ning vali menüüst „Jälgi“. Uued postitused ilmuvad siia, sageli ilma sisselogimata.",
+    "emptyTitle": "Jälgi kontosid siin",
+    "emptyDescription": "Lisa nende saitide profiile ja nende uued postitused ilmuvad siia, sageli ilma sisselogimata.",
+    "emptyWatchHint": "Samuti võid avada konto vahekaardil ja valida menüüst „Jälgi“.",
+    "noPosts": "Postitusi veel pole.",
+    "repostOf": "Edasi postitatud kasutajalt @{{handle}}",
+    "loginHint": "Mõnda allikat kontrollitakse sisse logimata, mistõttu võib see viibida või olla blokeeritud. Usaldusväärsemate uuenduste jaoks logi mõnes Nora profiilis sisse: {{sites}}.",
+    "loggedOutSites": "Mõnda allikat ({{sites}}) kontrollitakse sisse logimata, mistõttu võib see viibida või olla blokeeritud. Usaldusväärsemate uuenduste jaoks logi mõnes Nora profiilis nendesse saitidesse sisse.",
+    "showSource": "Näita ainult: {{name}}",
+    "statusLoggedIn": "Kontrollitud saidi {{site}} kontoga, mis on sisse logitud profiilis „{{profile}}“.",
+    "statusLoggedOutInProfile": "Kontrollitud sisse logimata. Usaldusväärsemate uuenduste jaoks logi profiilis „{{profile}}“ saiti {{site}} sisse või vali voo seadistustes mõni muu profiil.",
+    "statusAccountsOff": "Kontrollitud sisse logimata, nagu voo seadistustes määratud.",
+    "statusNeedsLoginAccountsOff": "{{site}} palus sisse logida. Nora proovib hiljem uuesti; selle allika ajakohasena hoidmiseks lülita voo seadistustes sisse „Kasuta minu sisselogimisi“.",
+    "statusLoggedOut": "Kontrollitud sisse logimata. Uuendused võivad viibida; usaldusväärsemate uuenduste jaoks logi saiti {{site}} sisse.",
+    "statusNeedsLogin": "{{site}} palus sisse logida. Nora proovib hiljem uuesti; selle allika ajakohasena hoidmiseks logi mõnes Nora profiilis saiti {{site}} sisse.",
+    "statusRateLimited": "{{site}} palus päringuid aeglustada. Nora proovib uuesti tunni aja pärast.",
+    "statusNeedsVerification": "Instagram ei näidanud seda profiili ja imginn soovib kiirelt kontrollida, et sa pole robot. Kontrolli tegemiseks puuduta siin.",
+    "statusFailed": "Viimane kontroll ei õnnestunud: {{error}}",
+    "statusPending": "Pole veel kontrollitud.",
+    "showDetails": "Näita üksikasju",
+    "detailLastChecked": "Viimati kontrollitud",
+    "detailLastSuccess": "Viimane õnnestunud kontroll",
+    "detailNewestPost": "Uusim postitus",
+    "detailAccount": "Konto",
+    "detailNotify": "Teavitused",
+    "ago": "{{age}} tagasi",
+    "never": "Pole veel",
+    "accountLoggedIn": "Sisse logitud",
+    "accountLoggedInProfile": "Sisse logitud profiilis „{{profile}}“",
+    "accountLoggedOut": "Sisse logimata",
+    "accountsOff": "Sisse logimata (sisselogimised on voo seadistustes välja lülitatud)",
+    "notificationChannel": "Jälgitavad allikad",
+    "notificationPermissionDenied": "Nora teavitused pole lubatud",
+    "notifyTimeline": "Teavita mind uutest postitustest",
+    "notifyTimelineHint": "Kehtib selle ajajoone allikatele, millel pole oma valikut. Ainult selles seadmes.",
+    "notifyFeedHint": "Kehtib kõikidele allikatele, kui ajajoon või allikas ise ei määra teisiti. Ainult selles seadmes.",
+    "notifyOn": "Sees",
+    "notifyOff": "Väljas",
+    "notifyFrom": "{{state}} („{{name}}“ järgi)",
+    "notifyDefault": "Kasuta „{{name}}“ valikut ({{state}})",
+    "notifyDefaultState": "Kasuta üldist valikut ({{state}})",
+    "notifyMenu": "Teavitused…",
+    "notifyMuted": "Summutatud. Sellest allikast rohkem teavitusi ei tule.",
+    "newPost": "Uus postitus",
+    "newPosts": "{{count}} uut postitust",
+    "checkEvery": "Kontrollimise intervall",
+    "checkEveryMenu": "Kontrollimise intervall…",
+    "intervalDefault": "Kasuta üldist valikut ({{interval}})",
+    "intervalDefaultFrom": "Kasuta „{{name}}“ valikut ({{interval}})",
+    "timelineIntervalHint": "Kehtib selle ajajoone allikatele, millel pole oma valikut.",
+    "intervalHint": "Kehtib kõikidele allikatele, millel pole oma valikut. Harvem kontrollimine säästab akut ja vähendab tõenäosust, et sait seab piiranguid.",
+    "intervalMinutes_one": "{{count}} minut",
+    "intervalMinutes_other": "{{count}} minutit",
+    "intervalHours_one": "{{count}} tund",
+    "intervalHours_other": "{{count}} tundi",
+    "intervalDays_one": "{{count}} päev",
+    "intervalDays_other": "{{count}} päeva",
+    "openOn": "Ava saidil {{site}}",
+    "saveMedia": "Salvesta meedia",
+    "mediaSaved_one": "{{count}} fail on salvestatud allalaadimiste kausta",
+    "mediaSaved_other": "{{count}} faili on salvestatud allalaadimiste kausta",
+    "mediaSavedToFolder_one": "{{count}} fail on salvestatud kausta {{folder}}",
+    "mediaSavedToFolder_other": "{{count}} faili on salvestatud kausta {{folder}}",
+    "mediaSaveFailed": "Meedia salvestamine ei õnnestunud",
+    "mediaFailed": "Selle meedia laadimine ei õnnestunud",
+    "postsPerSource": "Säilitatavaid postitusi allika kohta",
+    "postsPerSourceHint": "Kui allikal on postitusi rohkem, siis vanemad eemaldatakse.",
+    "useAccounts": "Kasuta minu sisselogimisi",
+    "useAccountsHint": "Kontrollib allikaid ({{sites}}) kontoga, millega oled Nora profiilis sisse logitud. Uuendused on usaldusväärsemad, kuid sait näeb, milliseid kontosid sa sel viisil jälgid.",
+    "instagramIncludeReels": "Kaasa Instagram Reels",
+    "imginnMode": "Loe Instagrami imginni kaudu",
+    "imginnModeOff": "Väljas",
+    "imginnModeFallback": "Kui Instagram ei toimi",
+    "imginnModeFirst": "Esmalt, seejärel Instagram",
+    "imginnModeHint": "Toimib ainult siis, kui Nora on avatud, ja imginn võib paluda kiiret kontrolli, et sa pole robot.",
+    "nitterMode": "Loe X-i Nitteri kaudu",
+    "nitterModeOff": "Väljas",
+    "nitterModeFallback": "Kui X ei toimi",
+    "nitterModeFirst": "Esmalt, seejärel X",
+    "nitterModeHint": "Loeb X-i profiile allpool loetletud Nitteri serveritest, proovides neid järjest. Brauserit kontrollivat serverit saab lugeda ainult siis, kui Nora on avatud.",
+    "nitterInstancePlaceholder": "nitter.example.com",
+    "nitterInstanceAdd": "Lisa",
+    "nitterInstanceRemove": "Eemalda {{instance}}",
+    "nitterInstanceInvalid": "Sisesta Nitteri serveri aadress, näiteks nitter.example.com",
+    "verifyHint": "Enne kui Nora saab imginni kaudu Instagrami lugeda, soovib imginn kiirelt kontrollida, et sa pole robot. Kontrolli tegemiseks puuduta.",
+    "verifyToast": "Sinu Instagrami voo ajakohasena hoidmiseks soovib imginn kiiret kontrolli. Selle tegemiseks puuduta.",
+    "verifyTitle": "Instagrami voo ajakohasena hoidmiseks tee kontroll läbi",
+    "verifyFailed": "Kontroll jäi lõpetamata. Nora küsib hiljem uuesti.",
+    "accountFrom": "Saidi {{site}} konto",
+    "accountAnyProfile": "Mistahes profiil",
+    "mediaWifiOnly": "Laadi meediat alla ainult Wi-Fi-ühendusega",
+    "mediaLimit": "Meedia salvestusruum",
+    "mediaUsage": "Kasutusel {{used}} / {{limit}}. Esmalt eemaldatakse vanimate postituste meedia.",
+    "mediaClear": "Eemalda meedia",
+    "mediaClearConfirm": "Kas eemaldad kõik voo jaoks salvestatud fotod ja videod? Vajadusel laaditakse need uuesti alla.",
+    "timeline": "Ajajoon",
+    "timelineMenu": "Teisalda ajajoonele…",
+    "noTimeline": "Puudub (ainult „Kõik allikad“)",
+    "inTimeline": "Ajajoonel „{{name}}“",
+    "newTimeline": "Uus ajajoon",
+    "editTimeline": "Ajajoone seadistused",
+    "pinToNewTab": "Kinnita uue vahekaardi lehele",
+    "unpinFromNewTab": "Eemalda uue vahekaardi lehelt",
+    "showMediaOnly": "Näita ainult fotosid ja videoid",
+    "showAllPosts": "Näita kõiki postitusi",
+    "mediaOnly": "Ainult fotod ja videod",
+    "noMedia": "Fotosid ega videoid veel pole.",
+    "deleteTimeline": "Kustuta ajajoon",
+    "deleteTimelineConfirm": "Kas kustutad ajajoone „{{name}}“? Selle allikad jäävad jälgituks ja on leitavad valikust „Kõik allikad“.",
+    "timelineNamePlaceholder": "nt. Sõbrad",
+    "emoji": "Emoji",
+    "emojiPicker": "Vali emoji",
+    "showOnNewTab": "Näita voogu uue vahekaardi lehel",
+    "timelineEmpty": "Sellel ajajoonel pole veel allikaid.",
+    "chooseSources": "Vali allikad",
+    "timelineSourcesHint": "Märgi allikad, mida siin näidata: {{name}}. Allikas saab korraga olla vaid ühel ajajoonel, seega teise ajajoone allika märkimine toob selle siia.",
+    "timelineThis": "see ajajoon",
+    "emojiSearch": "Otsi emojit",
+    "emojiNoMatch": "Ühtegi emojit ei leidunud",
+    "emojiCategories": {
+      "suggested": "Soovitatud",
+      "smileys_emotion": "Naerunäod ja emotsioonid",
+      "people_body": "Inimesed ja keha",
+      "animals_nature": "Loomad ja loodus",
+      "food_drink": "Söök ja jook",
+      "travel_places": "Reisimine ja kohad",
+      "activities": "Tegevused",
+      "objects": "Esemed",
+      "symbols": "Sümbolid",
+      "flags": "Lipud"
+    },
+    "openInNewTab": "Ava uuel vahekaardil",
+    "settings": "Voo üldised seadistused",
+    "addSources": "Lisa allikaid",
+    "addSourcesTo": "Lisa allikaid ajajoonele „{{name}}“",
+    "addSourcesPlaceholder": "https://bsky.app/profile/…",
+    "addSourcesHint": "Aseta siia nende saitide profiililingid, iga link eraldi reale.",
+    "addSourcesUnrecognized": "See pole jälgitava profiili link",
+    "addSourcesAlready": "Juba lisatud",
+    "addSourcesMove": "Teisaldatakse ajajoonelt „{{name}}“",
+    "add": "Lisa",
+    "addSourcesSubmit": "Lisa {{count}}",
+    "addSourcesDone_one": "{{count}} allikas on lisatud",
+    "addSourcesDone_other": "{{count}} allikat on lisatud",
+    "importSources": "Impordi allikaid…",
+    "importSourcesHint": "Impordi OPML-fail või .txt-fail, kus iga profiililink on eraldi real. OPML-i kaustadest saavad ajajooned.",
+    "exportSources": "Ekspordi allikad…",
+    "exportSourcesFailed": "Eksportimine ei õnnestunud: {{message}}",
+    "importSourcesDone": "Lisatud: {{added}}, juba jälgitavad: {{existing}}, tuvastamata: {{unrecognized}}",
+    "importSourcesEmpty": "Allikaid ei leidunud. Kasuta OPML-faili või profiililinkide loendit.",
+    "importSourcesFailed": "Importimine ei õnnestunud: {{message}}",
+    "manageSources": "Halda allikaid",
+    "sourcesCount_one": "{{count}} allikas",
+    "sourcesCount_other": "{{count}} allikat",
+    "sourcesShown_one": "Näitan {{shown}}, kokku {{count}} allikas",
+    "sourcesShown_other": "Näitan {{shown}}, kokku {{count}} allikat",
+    "clearFilter": "Eemalda filter",
+    "sourcesFilterPlaceholder": "Filtreeri nime, kasutajatunnuse või saidi alusel",
+    "sourcesNoMatch": "Ühtegi sobivat allikat pole",
+    "chooseSource": "Vali allikas",
+    "moreSources": "Veel {{count}}",
+    "sortBy": "Järjestus",
+    "sortName": "Nimi (A–Y)",
+    "sortUpdated": "Viimati uuendatud",
+    "sortAdded": "Viimati lisatud",
+    "sortSynced": "Viimati sünkroonitud",
+    "sortReversed": "Vastupidises järjekorras",
+    "lastPost": "Viimane postitus: {{age}}",
+    "noPostsYet": "Postitusi veel pole",
+    "syncedAgo": "sünkroonitud: {{age}}",
+    "neverSynced": "pole sünkroonitud"
   }
 }

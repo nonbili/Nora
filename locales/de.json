@@ -22,11 +22,11 @@
     "on": "An",
     "reset": "Zurücksetzen",
     "save": "Speichern",
-    "theme": "Thema"
+    "theme": "Design"
   },
   "views": {
     "rename": "Ansicht umbenennen",
-    "namePlaceholder": "Zeige Name",
+    "namePlaceholder": "Name der Ansicht",
     "desktop": {
       "blankTab": "Leerer Tab",
       "deck": "Deck",
@@ -46,19 +46,24 @@
         "gridFour": "4-Tabs-Raster"
       },
       "tabCount": "Tab {{count}}",
-      "tabCount_plural": "Tabs {{count}}"
+      "tabCount_plural": "Tabs {{count}}",
+      "closeGroup": "Gruppe und Tabs schließen",
+      "ungroup": "Gruppierung aufheben",
+      "newGroup": "Neue Gruppe",
+      "moveToGroup": "Nach „{{name}}“ verschieben",
+      "moveToUngrouped": "Aus Gruppe entfernen"
     }
   },
   "blocklist": {
     "label": "Netzwerk Blockierliste",
-    "description": "Blocke Ads und Tacker mit EasyList und EasyPrivacy Host-Regeln",
+    "description": "Blocke Ads und Tracker mit EasyList und EasyPrivacy Host-Regeln",
     "enable": "Aktiviere Netzwerk-Blockierliste",
     "statusFetching": "Hole Blockierliste",
     "lastUpdated": "Letztes Update: {{value}}",
     "refreshNow": "Update Blockierliste"
   },
   "buttons": {
-    "cancel": "Stornieren",
+    "cancel": "Abbrechen",
     "closeAll": "Alles schließen",
     "confirm": "Bestätigen",
     "continue": "Fortsetzen",
@@ -67,7 +72,8 @@
     "reopenLastClosedTab": "Letzten geschlossenen Tab wieder öffnen",
     "restoreTabs": "Zuletzt geschlossene Tabs",
     "save": "Speichern",
-    "toggleSidebar": "Sidebar umschalten"
+    "toggleSidebar": "Sidebar umschalten",
+    "done": "Fertig"
   },
   "menus": {
     "clearSiteData": "Seiten-Daten löschen",
@@ -82,16 +88,39 @@
     "reload": "Neu laden",
     "scroll": "Nach oben scrollen",
     "share": "Teilen",
-    "signOut": "Austragen",
+    "signOut": "Abmelden",
     "tools": "Werkzeuge",
     "viewInSplitView": "In geteilter Ansicht anzeigen",
     "clearSiteDataConfirm": "Alle Cookies und Website-Daten für „{{host}}“ löschen? Dadurch werden Sie von dieser Website abgemeldet.",
-    "pause": "Pause-Tab",
-    "resume": "Tab Wieder aufnehmen"
+    "pause": "Tab pausieren",
+    "resume": "Tab fortsetzen",
+    "back": "Zurück",
+    "forward": "Weiter",
+    "zoom": "Zoom",
+    "blockAds": "Werbung auf dieser Website blockieren",
+    "hideSignInPrompts": "Anmeldeaufforderungen auf dieser Website ausblenden",
+    "findInPage": "Auf Seite suchen",
+    "findMatches": "{{active}}/{{total}}",
+    "findNoMatches": "Keine Treffer",
+    "findNext": "Nächster Treffer",
+    "findPrevious": "Vorheriger Treffer",
+    "addToHomeScreen": "Zum Startbildschirm hinzufügen",
+    "reopenInProfile": "Im Profil neu öffnen",
+    "watch": "{{source}} beobachten"
   },
   "modals": {
     "downloadVideo": "Video herunterladen",
-    "downloadOnCobalt": "Video auf cobalt.tools herunterladen"
+    "downloadOnCobalt": "Video auf cobalt.tools herunterladen",
+    "downloadTab": "Herunterladen",
+    "cookiesTab": "Website-Daten",
+    "searchTab": "Suche",
+    "publicSearch": "Öffentliche Beiträge suchen",
+    "publicSearchHint": "Durchsucht ein soziales Netzwerk über DuckDuckGo. Ergebnisse werden im Profil „Anonymous“ geöffnet.",
+    "publicSearchPlaceholder": "Öffentliche Beiträge auf {{service}} suchen",
+    "exportCookies": "Cookies der aktuellen Website exportieren",
+    "exportCookiesHint": "Cookies der aktuellen Website als cookies.txt-Datei speichern.",
+    "exportCookiesButton": "cookies.txt exportieren",
+    "clearSiteDataHint": "Cookies und Browserdaten für die aktuelle Website und das aktuelle Profil löschen."
   },
   "native": {
     "menu_saveImage": "Bild speichern",
@@ -104,7 +133,12 @@
     "toast_downloadSucceeded": "Gespeichert im Ordner „Downloads“",
     "toast_downloadFailed": "Herunterladen gescheitert",
     "httpBlocked_title": "HTTP Webseite blockiert",
-    "httpBlocked_body": "Diese Webseite verwendet eine unsichere HTTP-Verbindung. Um HTTP Webseiten zu erlauben, \"Erlaube HTTP Webseiten\" in den Einstellungen aktivieren."
+    "httpBlocked_body": "Diese Webseite verwendet eine unsichere HTTP-Verbindung. Um HTTP Webseiten zu erlauben, \"HTTP Webseiten erlauben\" in den Einstellungen aktivieren.",
+    "toast_savingFile": "Datei wird gespeichert...",
+    "toast_fileSaved": "Datei gespeichert",
+    "toast_downloadFolderUnavailable": "Kein Zugriff auf den Download-Ordner, bitte in den Einstellungen neu auswählen",
+    "toast_open": "Öffnen",
+    "toast_openFolder": "Ordner öffnen"
   },
   "profiles": {
     "label": "Profile",
@@ -126,7 +160,11 @@
     "deleteAllAutoProfilesConfirm": "Alle {{count}} automatischen Profile löschen? Dadurch werden die gespeicherten Browserdaten gelöscht und die Tabs geschlossen, die diese Profile verwenden.",
     "deleteStaleAutoProfilesConfirm": "Sollten {{count}} Autoprofile gelöscht werden, die in den letzten 14 Tagen nicht verwendet wurden? Dadurch werden die gespeicherten Browserdaten gelöscht und die Tabs geschlossen, in denen sie verwendet werden.",
     "clearDataConfirm": "Alle Browserdaten für „{{name}}“ löschen? Dadurch wirst du abgemeldet und die Tabs, die dieses Profil verwenden, werden geschlossen.",
-    "deleteConfirm": "„{{name}}“ löschen? Dadurch werden die gespeicherten Browserdaten gelöscht und die Tabs, die dieses Profil verwenden, geschlossen."
+    "deleteConfirm": "„{{name}}“ löschen? Dadurch werden die gespeicherten Browserdaten gelöscht und die Tabs, die dieses Profil verwenden, geschlossen.",
+    "currentProfile": "Profil: {{name}}",
+    "reopenTabInProfile": "Tab im Profil neu öffnen",
+    "exportCookies": "Profil-Cookies exportieren",
+    "exportCookiesConfirm": "Alle Cookies aus „{{name}}“ exportieren? Die Datei kann Anmeldesitzungen für jede Website in diesem Profil enthalten. Geben Sie sie nicht weiter."
   },
   "settings": {
     "label": "Einstellungen",
@@ -136,7 +174,7 @@
     "oneProfilePerSite": "Ein Profil je Seite",
     "oneProfilePerSiteHint": "Für jede Website eine eigene automatische Sitzung verwenden. Links, die von einer Website aus geöffnet werden, behalten das Profil dieser Website bei.",
     "hideHeader": "Symbolleiste je nach Scrollrichtung ein- und ausblenden",
-    "hideToolbarWhenScrolled": "Symbolleiste ausblenden, wenn die Seite nicht im Vordergrund ist",
+    "hideToolbarWhenScrolled": "Symbolleiste ausblenden, wenn die Seite nicht ganz oben ist",
     "xHomeTimeline": {
       "label": "Standardszeitleiste",
       "forYou": "Für Dich",
@@ -155,10 +193,11 @@
     "pages": {
       "browsing": "Einstellungen",
       "appearance": "Aussehen",
-      "services": "Dienstleistungen",
+      "services": "Dienste",
       "profiles": "Profile & Sitzungen",
       "bookmarks": "Lesezeichen",
-      "search": "Suche"
+      "search": "Suche",
+      "backup": "Sicherung"
     },
     "browsing": {
       "descriptionNative": "Funktionsschalter.",
@@ -166,11 +205,16 @@
       "features": "Funktionen"
     },
     "appearance": {
-      "description": "Themen- und Symbolleisten-Einstellungen.",
-      "theme": "Thema",
+      "description": "Design- und Symbolleisten-Einstellungen.",
+      "theme": "Design",
       "deckTabWidth": "Deck-Tabbreite",
       "deckTabWidthHint": "Aktuell: {{value}}px",
-      "toolbar": "Symbolleiste"
+      "toolbar": "Symbolleiste",
+      "desktopLayout": "Desktop-Layout",
+      "desktopLayoutHint": "Tab-Gruppen sowie Deck-, geteilte und Tabellenansichten auf großen Bildschirmen anzeigen, wie im Desktop-Modus.",
+      "desktopLayoutAuto": "Automatisch",
+      "desktopLayoutOn": "Immer",
+      "desktopLayoutOff": "Nie"
     },
     "profiles": {
       "description": "Mehrere Konten mit separaten Cookies und eigenem Browsing-Status.",
@@ -250,6 +294,18 @@
         },
         "hideXHomeTabs": {
           "label": "X-Startseite-Registerkarten ausblenden"
+        },
+        "hideFacebookFeed": {
+          "label": "Facebook-Feed ausblenden"
+        },
+        "hideXGrok": {
+          "label": "Grok-Oberfläche in X ausblenden"
+        },
+        "hideXRecommendations": {
+          "label": "X-Empfehlungen ausblenden (Wem folgen?, Trends, Mehr entdecken)"
+        },
+        "hideXEngagementCounts": {
+          "label": "X-Interaktionszahlen ausblenden"
         }
       },
       "custom": {
@@ -274,7 +330,17 @@
         },
         "pinToHeader": "An Symbolleiste anheften",
         "pinToHeaderHint": "Dieses Skript als Symbolleistenaktion auf entsprechenden Websites anzeigen.",
-        "pinnedScripts": "Angepinnte Skripte"
+        "pinnedScripts": "Angepinnte Skripte",
+        "runExcluded": "Diese Seite ist ausgeschlossen, daher wurde das Skript nicht ausgeführt"
+      },
+      "previewDisabled": "Nur Vorschau. Dieser Stil ist deaktiviert",
+      "previewExcluded": "Nur Vorschau. Diese Seite gehört zu den ausgeschlossenen Pfaden des Stils",
+      "previewNotMatched": "Nur Vorschau. Nach dem Speichern wird dieser Stil auf {{host}} nicht angewendet",
+      "excludeGlobs": {
+        "label": "Ausgeschlossene Pfade",
+        "placeholder": "/groups/*, *search_results* (durch Kommas getrennt)",
+        "hint": "Optional. Wird nicht angewendet, wenn Pfad und Abfrage der Seite einem dieser Muster entsprechen, auch nach Navigation innerhalb der Seite. * steht für beliebige Zeichen.",
+        "scriptHint": "Optional. Das Skript startet nicht, wenn Pfad und Abfrage der Seite einem dieser Muster entsprechen. Ein dauerhaft laufendes Skript kann noraUserScript.isExcluded() aufrufen, um nach Navigation innerhalb der Seite auf ausgeschlossenen Seiten zu pausieren."
       }
     },
     "headerPosition": {
@@ -282,7 +348,7 @@
       "top": "Oben",
       "bottom": "Unten"
     },
-    "showNewTabButton": "Schaltfläche „Neuen Tab anzeigen“",
+    "showNewTabButton": "Schaltfläche „Neuer Tab“ anzeigen",
     "showBackButton": "\"Zurück\" -Schaltfläche anzeigen",
     "showForwardButton": "Schaltfläche „Weiter“ anzeigen",
     "showReloadButton": "Schaltfläche „Neu laden“ anzeigen",
@@ -290,22 +356,106 @@
     "oneHandMode": "Einhandmodus",
     "oneTabPerSite": "Ein Tab pro Website beim Öffnen eines geteilten Links",
     "theme": {
-      "label": "Thema",
+      "label": "Design",
       "system": "System",
       "dark": "Dunkel",
       "light": "Hell",
-      "hint": "Thema für App und Webview. Sollte eine Seite nicht sofort aktualisiert werden, laden Sie die Registerkarte neu."
+      "hint": "Design für App und Webview. Sollte eine Seite nicht sofort aktualisiert werden, laden Sie die Registerkarte neu."
     },
     "language": {
       "label": "Sprache",
       "system": "System",
       "hint": "Eine Sprache auswählen oder die Systemsprache verwenden."
     },
-    "injectCookie": "Inject cookie",
+    "injectCookie": "Cookie einfügen",
     "inspectable": "Webview für die Inspektion freigeben",
     "videoEdgeLongPressTo2x": "Langes Drücken am Rand für 2-fache Wiedergabe",
     "enterInsertsNewline": "Mit Enter wird eine neue Zeile eingefügt (Umschalt+Enter)",
-    "doubleBackToExitApp": "Zweimal zurück, um die App zu verlassen"
+    "doubleBackToExitApp": "Zweimal zurück, um die App zu verlassen",
+    "downloads": "Downloads",
+    "downloadDestination": "Downloads speichern in",
+    "downloadDestinationDownloads": "Downloads",
+    "downloadDestinationAsk": "Jedes Mal fragen",
+    "downloadDestinationFolder": "Ordner auswählen...",
+    "downloadFolderFailed": "Ordner konnte nicht ausgewählt werden. Bitte erneut versuchen.",
+    "zoom": {
+      "label": "Seitenzoom",
+      "defaultLabel": "Standardzoom",
+      "defaultHint": "Standard-Zoomstufe für alle Webseiten und die Textgröße des Feeds festlegen.",
+      "siteZoomLabel": "Zoom pro Website",
+      "usingDefault": "Standardzoom wird verwendet"
+    },
+    "webrtc": {
+      "label": "WebRTC",
+      "protectIp": "WebRTC-IP-Lecks verhindern",
+      "protectIpHint": "Verhindert, dass Seiten Ihre echte IP-Adresse über WebRTC ermitteln, das Proxy und VPN umgeht. Anrufe über einen Relay-Server funktionieren weiterhin; deaktivieren Sie diese Option, wenn ein Video- oder Sprachanruf keine Verbindung herstellt. Wird beim nächsten Laden der Seite wirksam."
+    },
+    "proxy": {
+      "label": "Proxy",
+      "enabled": "Proxy aktivieren",
+      "type": "Proxy-Typ",
+      "host": "Proxy-Host",
+      "port": "Proxy-Port",
+      "hostPlaceholder": "z.B. 127.0.0.1 oder proxy.example.com",
+      "portPlaceholder": "z.B. 1080",
+      "applyFailed": "Proxy-Einstellungen konnten nicht angewendet werden.",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "credentialsHint": "Optional. Änderungen werden kurz nach Ende der Eingabe übernommen. Die Zugangsdaten bleiben auf diesem Gerät und sind von Sicherungen und Synchronisierung ausgeschlossen. Solange die Authentifizierung aktiviert ist, können andere Apps auf diesem Gerät das lokale Proxy-Relay verwenden.",
+      "credentialsHintIos": "Optional. Änderungen werden kurz nach Ende der Eingabe übernommen. Die Zugangsdaten bleiben auf diesem Gerät und sind von Sicherungen und Synchronisierung ausgeschlossen.",
+      "iosRequires17": "Unter iOS 16 kann ein HTTP-Proxy nur für den Feed verwendet werden. Für das Surfen über einen Proxy, SOCKS und Authentifizierung ist iOS 17 oder neuer erforderlich."
+    },
+    "videoDefaultSpeed": "Standard-Videogeschwindigkeit",
+    "pullToRefresh": "Zum Neuladen der Seite nach unten ziehen",
+    "translation": {
+      "enable": "Text zum Übersetzen doppelt antippen",
+      "hint": "Tippen Sie doppelt auf einen Beitrag, Kommentar oder Absatz, um ihn auf Ihrem Gerät zu übersetzen.",
+      "targetLanguage": "Übersetzen in",
+      "appLanguage": "App",
+      "systemLanguage": "System",
+      "notSelected": "Sprache auswählen",
+      "chooseLanguage": "Zunächst eine Übersetzungssprache auswählen",
+      "loading": "Wird übersetzt...",
+      "copy": "Übersetzung kopieren",
+      "copySource": "Original kopieren",
+      "pin": "Übersetzung anheften",
+      "unpin": "Übersetzung lösen",
+      "failed": "Dieser Text konnte nicht übersetzt werden",
+      "unsupported": "Dieses Sprachpaar ist auf diesem Gerät nicht verfügbar"
+    },
+    "xDefaultSearchLatest": "Suche standardmäßig mit „Neueste“ öffnen",
+    "doubleTapToToggleHeader": "Seite doppelt antippen, um die Symbolleiste ein- oder auszublenden",
+    "feed": "Feed",
+    "feedHint": "Neue Beiträge aus den Quellen, die Sie beobachten",
+    "mentionNotificationsSites": "Von Ihren X- und Facebook-Konten",
+    "anonymous": {
+      "title": "Anonymer Modus",
+      "enable": "Anmeldeaufforderungen ausblenden",
+      "hint": "Blendet im Profil „Anonymous“ Aufforderungen zum Anmelden, Registrieren und Öffnen in der App aus. Funktioniert auf {{sites}}. Instagram wird dort als Desktop-Seite geöffnet, sodass ein Profil beim Scrollen weitere Beiträge lädt und Beiträge ohne Konto abgespielt werden."
+    },
+    "backup": {
+      "description": "Einstellungen, Lesezeichen, Benutzerstile und Feed-Quellen exportieren oder wiederherstellen.",
+      "export": "Einstellungen exportieren",
+      "exportDescription": "Einstellungen, Lesezeichen, Benutzerstile, benutzerdefinierte Skripte und Feed-Quellen als JSON-Datei speichern",
+      "exportFailed": "Export fehlgeschlagen: {{message}}",
+      "import": "Einstellungen importieren",
+      "importDescription": "Einstellungen aus einer Nora-Einstellungsdatei wiederherstellen",
+      "importConfirm": "Dadurch werden Ihre aktuellen Einstellungen, Lesezeichen, Benutzerstile und benutzerdefinierten Skripte ersetzt und die Feed-Quellen aus der Datei hinzugefügt. Fortfahren?",
+      "importWithScriptsConfirm": "Diese Datei enthält aktivierte benutzerdefinierte Skripte ({{count}}), die Code auf Websites ausführen können. Fahren Sie nur fort, wenn Sie der Datei vertrauen. Ihre aktuellen Einstellungen, Lesezeichen, Benutzerstile und benutzerdefinierten Skripte werden ersetzt und die Feed-Quellen aus der Datei hinzugefügt.",
+      "importDone": "Importiert: {{sections}}",
+      "importFailed": "Import fehlgeschlagen: {{message}}"
+    },
+    "headerMenu": {
+      "label": "Drei-Punkte-Menü anpassen",
+      "hint": "Auswählen, welche Aktionen angezeigt werden, wenn sie verfügbar sind. „Einstellungen“ ist immer sichtbar.",
+      "watch": "Profil beobachten",
+      "reset": "Standardmenü wiederherstellen"
+    },
+    "oneHandModeHint": "Inhalt der neuen Tab-Seite nach unten in Reichweite des Daumens verschieben.",
+    "dynamicColor": {
+      "label": "Dynamische Farben",
+      "hint": "Farbpalette des Systems verwenden."
+    }
   },
   "sync": {
     "label": "Synchronisieren",
@@ -316,7 +466,7 @@
     "deleteAccount": "Account löschen",
     "buy": "Über den App Store abonnieren",
     "restore": "Käufe wiederherstellen",
-    "manageIos": "‚Im App Store verwalten",
+    "manageIos": "Im App Store verwalten",
     "purchaseTitle": "Abonnement binden",
     "purchaseConfirm": "Dieses Abonnement wird mit {{email}} verknüpft und ermöglicht die Synchronisierung überall dort, wo Sie sich bei diesem Nora-Konto anmelden.",
     "priceLoading": "App Store-Preis wird geladen...",
@@ -331,7 +481,22 @@
     "legalNotice": "Abonnements verlängern sich automatisch, sofern sie nicht gekündigt werden. Mit dem Abschluss eines Abonnements erklären Sie sich mit den Nutzungsbedingungen (EULA) und der Datenschutzerklärung einverstanden.",
     "termsOfUse": "Nutzungsbedingungen (EULA)",
     "privacyPolicy": "Datenschutzerklärung",
-    "signInRequired": "Anmelden, um fortzufahren."
+    "signInRequired": "Anmelden, um fortzufahren.",
+    "accountChoiceTitle": "Daten eines anderen Kontos",
+    "accountChoiceMessage": "Die Lesezeichen, Einstellungen, Stile und der Feed auf diesem Gerät wurden mit einem anderen Nora-Konto synchronisiert. Die Synchronisierung ist pausiert, bis Sie auswählen, was damit geschehen soll.",
+    "accountChoiceUseAccount": "Daten dieses Kontos verwenden",
+    "accountChoiceMerge": "Dieses Gerät mit dem Konto zusammenführen",
+    "accountChoiceLater": "Später",
+    "accountChoiceHint": "Wenn Sie die Daten dieses Kontos verwenden, werden die Daten auf diesem Gerät ersetzt. Beim Zusammenführen wird dem Konto hinzugefügt, was nur auf diesem Gerät vorhanden ist. In beiden Fällen wird zuvor eine Sicherung dieses Geräts angelegt.",
+    "accountChoiceToast": "Synchronisierung pausiert: Dieses Gerät enthält Daten eines anderen Kontos. Wählen Sie unter „Einstellungen › Synchronisieren“ aus, was geschehen soll.",
+    "accountChoiceFailed": "Die Daten konnten nicht auf dieses Konto umgestellt werden: {{message}}",
+    "exportSwitchBackup": "Daten von vor dem Wechsel exportieren",
+    "exportSwitchBackupHint": "Gespeichert: {{date}}. Zum Wiederherstellen unter „Einstellungen › Sicherung“ importieren.",
+    "mergeBackupHint": "Ein anderes Gerät hat teilweise dieselben Daten geändert wie dieses Gerät, und dessen Änderungen wurden beibehalten. Sie können den vorherigen Stand dieses Geräts wiederherstellen.",
+    "restoreMergeBackup": "{{name}} vom {{date}} wiederherstellen",
+    "backupSettings": "Einstellungen",
+    "backupBookmarks": "Lesezeichen",
+    "backupUserStyles": "Stile und Skripte"
   },
   "tabs": {
     "new": "Neuer Tab",
@@ -339,7 +504,11 @@
     "noRecentlyClosed": "Keine kürzlich geschlossenen Tabs",
     "paused": "Tab ist pausiert",
     "pausedHint": "Um Ressourcen zu sparen, wurde der Inhalt entladen.",
-    "resume": "Wiederaufnahme"
+    "resume": "Wiederaufnahme",
+    "open": "Offene Tabs ({{count}})",
+    "reorder": "Zum Neuanordnen gedrückt halten und ziehen",
+    "removeFromHistory": "Aus Verlauf entfernen",
+    "clearRecentlyClosed": "Verlauf löschen"
   },
   "newTab": {
     "presets": {
@@ -358,7 +527,17 @@
     "profileDataClearFailed": "Profil-Daten konnten nicht gelöscht werden",
     "siteDataCleared": "Website-Daten gelöscht",
     "siteDataClearFailed": "Website-Daten konnten nicht gelöscht werden",
-    "pressBackAgainToExit": "Zum Beenden erneut zurückdrücken"
+    "pressBackAgainToExit": "Zum Beenden erneut zurückdrücken",
+    "cookieExported": "cookies.txt exportiert",
+    "cookieExportEmpty": "Keine Cookies für diese Website gefunden",
+    "cookieExportFailed": "cookies.txt konnte nicht exportiert werden",
+    "cookieExportOpenPage": "Vor dem Exportieren von Cookies eine Seite öffnen",
+    "profileCookieExported": "cookies.txt des Profils exportiert",
+    "profileCookieExportEmpty": "Keine Cookies in diesem Profil gefunden",
+    "profileCookieExportFailed": "cookies.txt des Profils konnte nicht exportiert werden",
+    "addToHomeScreenFailed": "Dieser Launcher unterstützt keine Verknüpfungen auf dem Startbildschirm",
+    "profileWatched": "{{source}} wird beobachtet. Neue Beiträge erscheinen im Feed.",
+    "profileUnwatched": "{{source}} wird nicht mehr beobachtet."
   },
   "usageLimits": {
     "label": "Nutzungsbeschränkungen",
@@ -412,5 +591,199 @@
       "unlock": "Freischalten für heute",
       "noPinHint": "Lege unter „Einstellungen“ → „Nutzungslimits“ eine PIN fest, um das Gerät vorzeitig zu entsperren."
     }
+  },
+  "upgrade": {
+    "check": "Nach Updates suchen",
+    "checking": "Suche nach Updates...",
+    "available": "Nora {{version}} ist verfügbar. Veröffentlichungsseite öffnen, um das Update herunterzuladen?",
+    "download": "Download-Seite öffnen",
+    "upToDate": "Nora {{version}} ist auf dem neuesten Stand.",
+    "failed": "Suche nach Updates fehlgeschlagen. Bitte erneut versuchen."
+  },
+  "feed": {
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen",
+    "resetZoom": "Zoom zurücksetzen",
+    "playVideo": "Video abspielen",
+    "pauseVideo": "Video pausieren",
+    "seekVideo": "Videoposition",
+    "label": "Feed",
+    "all": "Alle",
+    "allSources": "Alle Quellen",
+    "refresh": "Aktualisieren",
+    "notify": "Bei neuen Beiträgen benachrichtigen",
+    "unwatch": "Nicht mehr beobachten",
+    "unwatchConfirm": "{{source}} nicht mehr beobachten und die Beiträge aus dem Feed entfernen?",
+    "empty": "Öffnen Sie ein Konto auf X, Instagram, Threads, Bluesky, Mastodon oder TikTok, ein Subreddit oder eine Seite, ein Profil oder eine Gruppe auf Facebook und wählen Sie im Menü „Beobachten“. Neue Beiträge erscheinen dann hier, oft ohne Anmeldung.",
+    "emptyTitle": "Konten hier folgen",
+    "emptyDescription": "Fügen Sie Profile von diesen Websites hinzu, und deren neue Beiträge erscheinen hier, oft ohne Anmeldung.",
+    "emptyWatchHint": "Sie können auch ein Konto in einem Tab öffnen und im Menü „Beobachten“ wählen.",
+    "noPosts": "Noch keine Beiträge.",
+    "repostOf": "Repost von @{{handle}}",
+    "loginHint": "Einige Quellen werden ohne Anmeldung geprüft, was verzögert oder blockiert werden kann. Melden Sie sich für zuverlässigere Updates in einem beliebigen Nora-Profil bei {{sites}} an.",
+    "loggedOutSites": "Einige Quellen auf {{sites}} werden ohne Anmeldung geprüft, was verzögert oder blockiert werden kann. Melden Sie sich für zuverlässigere Updates in einem beliebigen Nora-Profil bei diesen Websites an.",
+    "showSource": "Nur {{name}} anzeigen",
+    "statusLoggedIn": "Geprüft mit dem {{site}}-Konto, das in Ihrem Profil „{{profile}}“ angemeldet ist.",
+    "statusLoggedOutInProfile": "Ohne Anmeldung geprüft. Melden Sie sich für zuverlässigere Updates in Ihrem Profil „{{profile}}“ bei {{site}} an oder wählen Sie in den Feed-Einstellungen ein anderes Profil.",
+    "statusAccountsOff": "Ohne Anmeldung geprüft, wie in den Feed-Einstellungen festgelegt.",
+    "statusNeedsLoginAccountsOff": "{{site}} verlangt eine Anmeldung. Nora versucht es später erneut; aktivieren Sie „Meine Anmeldungen verwenden“ in den Feed-Einstellungen, damit diese Quelle aktuell bleibt.",
+    "statusLoggedOut": "Ohne Anmeldung geprüft. Updates können sich verzögern; melden Sie sich für zuverlässigere Updates bei {{site}} an.",
+    "statusNeedsLogin": "{{site}} verlangt eine Anmeldung. Nora versucht es später erneut; melden Sie sich in einem beliebigen Nora-Profil bei {{site}} an, damit diese Quelle aktuell bleibt.",
+    "statusRateLimited": "{{site}} verlangt weniger Anfragen. Nora versucht es in einer Stunde erneut.",
+    "statusNeedsVerification": "Instagram hat dieses Profil nicht angezeigt, und imginn möchte kurz prüfen, dass Sie kein Roboter sind. Tippen Sie hier, um die Prüfung durchzuführen.",
+    "statusFailed": "Die letzte Prüfung ist fehlgeschlagen: {{error}}",
+    "statusPending": "Noch nicht geprüft.",
+    "showDetails": "Details anzeigen",
+    "detailLastChecked": "Zuletzt geprüft",
+    "detailLastSuccess": "Letzte erfolgreiche Prüfung",
+    "detailNewestPost": "Neuester Beitrag",
+    "detailAccount": "Konto",
+    "detailNotify": "Benachrichtigungen",
+    "ago": "vor {{age}}",
+    "never": "Nie",
+    "accountLoggedIn": "Angemeldet",
+    "accountLoggedInProfile": "Angemeldet, über Ihr Profil „{{profile}}“",
+    "accountLoggedOut": "Nicht angemeldet",
+    "accountsOff": "Nicht angemeldet (Anmeldungen in den Feed-Einstellungen deaktiviert)",
+    "notificationChannel": "Beobachtete Quellen",
+    "notificationPermissionDenied": "Benachrichtigungen sind für Nora nicht erlaubt",
+    "notifyTimeline": "Bei neuen Beiträgen benachrichtigen",
+    "notifyTimelineHint": "Für die Quellen in dieser Timeline ohne eigene Einstellung. Nur auf diesem Gerät.",
+    "notifyFeedHint": "Für alle Quellen, sofern für die Timeline oder die Quelle selbst nichts anderes festgelegt ist. Nur auf diesem Gerät.",
+    "notifyOn": "An",
+    "notifyOff": "Aus",
+    "notifyFrom": "{{state}}, laut {{name}}",
+    "notifyDefault": "Wie {{name}} ({{state}})",
+    "notifyDefaultState": "Globale Einstellung verwenden ({{state}})",
+    "notifyMenu": "Benachrichtigungen...",
+    "notifyMuted": "Stummgeschaltet. Keine weiteren Benachrichtigungen von dieser Quelle.",
+    "newPost": "Neuer Beitrag",
+    "newPosts": "{{count}} neue Beiträge",
+    "checkEvery": "Prüfintervall",
+    "checkEveryMenu": "Prüfintervall...",
+    "intervalDefault": "Globale Einstellung verwenden ({{interval}})",
+    "intervalDefaultFrom": "Wie {{name}} ({{interval}})",
+    "timelineIntervalHint": "Für die Quellen in dieser Timeline ohne eigene Einstellung.",
+    "intervalHint": "Gilt für alle Quellen ohne eigene Einstellung. Selteneres Prüfen spart Akku und wird von der Website seltener eingeschränkt.",
+    "intervalMinutes_one": "{{count}} Minute",
+    "intervalMinutes_other": "{{count}} Minuten",
+    "intervalHours_one": "{{count}} Stunde",
+    "intervalHours_other": "{{count}} Stunden",
+    "intervalDays_one": "{{count}} Tag",
+    "intervalDays_other": "{{count}} Tage",
+    "openOn": "Auf {{site}} öffnen",
+    "saveMedia": "Medien speichern",
+    "mediaSaved_one": "{{count}} Datei in „Downloads“ gespeichert",
+    "mediaSaved_other": "{{count}} Dateien in „Downloads“ gespeichert",
+    "mediaSavedToFolder_one": "{{count}} Datei in „{{folder}}“ gespeichert",
+    "mediaSavedToFolder_other": "{{count}} Dateien in „{{folder}}“ gespeichert",
+    "mediaSaveFailed": "Medien konnten nicht gespeichert werden",
+    "mediaFailed": "Dieses Medium konnte nicht geladen werden",
+    "postsPerSource": "Gespeicherte Beiträge pro Quelle",
+    "postsPerSourceHint": "Ältere Beiträge werden entfernt, sobald eine Quelle mehr enthält.",
+    "useAccounts": "Meine Anmeldungen verwenden",
+    "useAccountsHint": "Prüft Quellen auf {{sites}} mit dem Konto, mit dem Sie in einem Nora-Profil angemeldet sind. Updates sind zuverlässiger, aber die Website sieht, welchen Konten Sie auf diese Weise folgen.",
+    "instagramIncludeReels": "Instagram Reels einbeziehen",
+    "imginnMode": "Instagram über imginn lesen",
+    "imginnModeOff": "Aus",
+    "imginnModeFallback": "Wenn Instagram fehlschlägt",
+    "imginnModeFirst": "Zuerst, dann Instagram",
+    "imginnModeHint": "Funktioniert nur, solange Nora geöffnet ist. imginn möchte eventuell kurz prüfen, dass Sie kein Roboter sind.",
+    "nitterMode": "X über Nitter lesen",
+    "nitterModeOff": "Aus",
+    "nitterModeFallback": "Wenn X fehlschlägt",
+    "nitterModeFirst": "Zuerst, dann X",
+    "nitterModeHint": "Liest X-Profile über die unten aufgeführten Nitter-Instanzen, die nacheinander ausprobiert werden. Eine Instanz, die auf einen Browser prüft, kann nur gelesen werden, solange Nora geöffnet ist.",
+    "nitterInstancePlaceholder": "nitter.example.com",
+    "nitterInstanceAdd": "Hinzufügen",
+    "nitterInstanceRemove": "{{instance}} entfernen",
+    "nitterInstanceInvalid": "Adresse einer Nitter-Instanz eingeben, z.B. nitter.example.com",
+    "verifyHint": "imginn möchte kurz prüfen, dass Sie kein Roboter sind, bevor Nora Instagram darüber lesen kann. Zum Durchführen tippen.",
+    "verifyToast": "imginn verlangt eine kurze Prüfung, damit Ihr Instagram-Feed aktuell bleibt. Zum Durchführen tippen.",
+    "verifyTitle": "Prüfung abschließen, damit Ihr Instagram-Feed aktuell bleibt",
+    "verifyFailed": "Die Prüfung wurde nicht abgeschlossen. Nora fragt später erneut.",
+    "accountFrom": "{{site}}-Konto",
+    "accountAnyProfile": "Beliebiges Profil",
+    "mediaWifiOnly": "Medien nur über WLAN herunterladen",
+    "mediaLimit": "Medienspeicher",
+    "mediaUsage": "{{used}} von {{limit}} belegt. Medien der ältesten Beiträge werden zuerst entfernt.",
+    "mediaClear": "Medien löschen",
+    "mediaClearConfirm": "Alle für den Feed gespeicherten Fotos und Videos entfernen? Sie werden bei Bedarf erneut heruntergeladen.",
+    "timeline": "Timeline",
+    "timelineMenu": "In Timeline verschieben...",
+    "noTimeline": "Keine (nur „Alle Quellen“)",
+    "inTimeline": "In {{name}}",
+    "newTimeline": "Neue Timeline",
+    "editTimeline": "Timeline-Einstellungen",
+    "pinToNewTab": "An neue Tab-Seite anheften",
+    "unpinFromNewTab": "Von neuer Tab-Seite lösen",
+    "showMediaOnly": "Nur Fotos und Videos anzeigen",
+    "showAllPosts": "Alle Beiträge anzeigen",
+    "mediaOnly": "Nur Fotos und Videos",
+    "noMedia": "Noch keine Fotos oder Videos.",
+    "deleteTimeline": "Timeline löschen",
+    "deleteTimelineConfirm": "Timeline „{{name}}“ löschen? Ihre Quellen werden weiterhin unter „Alle Quellen“ beobachtet.",
+    "timelineNamePlaceholder": "z.B. Freunde",
+    "emoji": "Emoji",
+    "emojiPicker": "Emoji auswählen",
+    "showOnNewTab": "Feed auf neuer Tab-Seite anzeigen",
+    "timelineEmpty": "Noch keine Quellen in dieser Timeline.",
+    "chooseSources": "Quellen auswählen",
+    "timelineSourcesHint": "Markieren Sie die Quellen, die in {{name}} angezeigt werden sollen. Eine Quelle kann nur in einer Timeline sein; wenn Sie eine aus einer anderen Timeline markieren, wird sie hierher verschoben.",
+    "timelineThis": "dieser Timeline",
+    "emojiSearch": "Emoji suchen",
+    "emojiNoMatch": "Kein Emoji gefunden",
+    "emojiCategories": {
+      "suggested": "Vorgeschlagen",
+      "smileys_emotion": "Smileys & Emotionen",
+      "people_body": "Menschen & Körper",
+      "animals_nature": "Tiere & Natur",
+      "food_drink": "Essen & Trinken",
+      "travel_places": "Reisen & Orte",
+      "activities": "Aktivitäten",
+      "objects": "Objekte",
+      "symbols": "Symbole",
+      "flags": "Flaggen"
+    },
+    "openInNewTab": "In neuem Tab öffnen",
+    "settings": "Globale Feed-Einstellungen",
+    "addSources": "Quellen hinzufügen",
+    "addSourcesTo": "Quellen zu {{name}} hinzufügen",
+    "addSourcesPlaceholder": "https://bsky.app/profile/…",
+    "addSourcesHint": "Profil-Links von diesen Websites einfügen, einen pro Zeile.",
+    "addSourcesUnrecognized": "Kein Profil-Link, der beobachtet werden kann",
+    "addSourcesAlready": "Bereits hinzugefügt",
+    "addSourcesMove": "Wird aus {{name}} verschoben",
+    "add": "Hinzufügen",
+    "addSourcesSubmit": "{{count}} hinzufügen",
+    "addSourcesDone_one": "{{count}} Quelle hinzugefügt",
+    "addSourcesDone_other": "{{count}} Quellen hinzugefügt",
+    "importSources": "Quellen importieren...",
+    "importSourcesHint": "Eine OPML-Datei oder eine .txt-Datei mit einem Profil-Link pro Zeile importieren. OPML-Ordner werden zu Timelines.",
+    "exportSources": "Quellen exportieren...",
+    "exportSourcesFailed": "Export fehlgeschlagen: {{message}}",
+    "importSourcesDone": "Hinzugefügt: {{added}}, bereits beobachtet: {{existing}}, nicht erkannt: {{unrecognized}}",
+    "importSourcesEmpty": "Keine Quellen gefunden. Verwenden Sie eine OPML-Datei oder eine Liste von Profil-Links.",
+    "importSourcesFailed": "Import fehlgeschlagen: {{message}}",
+    "manageSources": "Quellen verwalten",
+    "sourcesCount_one": "{{count}} Quelle",
+    "sourcesCount_other": "{{count}} Quellen",
+    "sourcesShown_one": "{{shown}} von {{count}} Quelle",
+    "sourcesShown_other": "{{shown}} von {{count}} Quellen",
+    "clearFilter": "Filter löschen",
+    "sourcesFilterPlaceholder": "Nach Name, Benutzername oder Website filtern",
+    "sourcesNoMatch": "Keine passenden Quellen",
+    "chooseSource": "Quelle auswählen",
+    "moreSources": "{{count}} weitere",
+    "sortBy": "Sortieren nach",
+    "sortName": "Name (A–Z)",
+    "sortUpdated": "Zuletzt aktualisiert",
+    "sortAdded": "Zuletzt hinzugefügt",
+    "sortSynced": "Zuletzt synchronisiert",
+    "sortReversed": "Umgekehrt",
+    "lastPost": "Letzter Beitrag: {{age}}",
+    "noPostsYet": "Noch keine Beiträge",
+    "syncedAgo": "synchronisiert: {{age}}",
+    "neverSynced": "nie synchronisiert"
   }
 }

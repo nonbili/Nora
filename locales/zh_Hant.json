@@ -17,7 +17,10 @@
     "confirm": "確認",
     "save": "儲存",
     "reopenLastClosedTab": "開啟最後關閉的分頁",
-    "restoreTabs": "最近關閉分頁"
+    "restoreTabs": "最近關閉分頁",
+    "continue": "繼續",
+    "done": "完成",
+    "toggleSidebar": "切換側邊欄"
   },
   "menus": {
     "close": "關閉",
@@ -39,7 +42,20 @@
     "addToHomeScreen": "新增至主畫面",
     "hideSignInPrompts": "隱藏此網站的登入提示",
     "openInProfile": "在設定檔中開啟",
-    "reopenInProfile": "在設定檔中重新開啟"
+    "reopenInProfile": "在設定檔中重新開啟",
+    "back": "上一頁",
+    "forward": "下一頁",
+    "clearSiteDataConfirm": "要清除「{{host}}」的所有 Cookie 和網站資料嗎？這會將您登出此網站。",
+    "findInPage": "在頁面中尋找",
+    "findMatches": "{{active}}/{{total}}",
+    "findNoMatches": "找不到相符項目",
+    "findNext": "下一個相符項目",
+    "findPrevious": "上一個相符項目",
+    "pause": "暫停分頁",
+    "resume": "恢復分頁",
+    "zoom": "縮放",
+    "viewInSplitView": "以分割檢視顯示",
+    "watch": "追蹤 {{source}}"
   },
   "modals": {
     "downloadVideo": "下載影片",
@@ -51,7 +67,9 @@
     "exportCookiesHint": "將目前網站 cookies 儲存為 cookies.txt 。",
     "exportCookiesButton": "匯出 cookies.txt",
     "clearSiteDataHint": "清除目前網站和設定檔的 Cookie 和瀏覽數據。",
-    "downloadOnCobalt": "在 cobalt.tools下載影片"
+    "downloadOnCobalt": "在 cobalt.tools下載影片",
+    "downloadTab": "下載",
+    "publicSearchHint": "透過 DuckDuckGo 搜尋單一社群網站。搜尋結果會在「Anonymous」設定檔中開啟。"
   },
   "native": {
     "menu_saveImage": "儲存圖片",
@@ -64,7 +82,12 @@
     "menu_openInProfile": "在設定檔中開啟",
     "httpBlocked_body": "此網站使用不安全的 HTTP 連線。請在設置中啟用「允許 HTTP 網站」，以載入 HTTP 網站。",
     "httpBlocked_title": "已阻擋 HTTP 網站",
-    "menu_openImageInNewTab": "在新分頁中開啟圖片"
+    "menu_openImageInNewTab": "在新分頁中開啟圖片",
+    "toast_savingFile": "正在儲存檔案…",
+    "toast_fileSaved": "已儲存檔案",
+    "toast_downloadFolderUnavailable": "無法存取下載資料夾，請在設定中重新選擇",
+    "toast_open": "開啟",
+    "toast_openFolder": "開啟資料夾"
   },
   "settings": {
     "label": "設定",
@@ -91,7 +114,23 @@
       "scripts": {
         "import": "匯入",
         "importFailed": "匯入失敗",
-        "pinToHeader": "釘選至工具列"
+        "pinToHeader": "釘選至工具列",
+        "label": "自訂腳本",
+        "add": "新增腳本",
+        "addTitle": "新增自訂腳本",
+        "editTitle": "編輯自訂腳本",
+        "deleteConfirm": "確定要刪除此自訂腳本嗎？",
+        "empty": "尚無自訂腳本。新增腳本即可在符合的主機上執行您自己的 JavaScript。",
+        "namePlaceholder": "腳本名稱",
+        "pinToHeaderHint": "在符合的網站上，將此腳本顯示為工具列動作。",
+        "pinnedScripts": "已釘選的腳本",
+        "run": "執行",
+        "runComplete": "已執行腳本",
+        "runExcluded": "此頁面已排除，因此未執行腳本",
+        "runFailed": "腳本執行失敗",
+        "validation": {
+          "js": "新增 JavaScript 以儲存"
+        }
       },
       "label": "使用者樣式與腳本",
       "importCss": "匯入CSS",
@@ -100,10 +139,12 @@
       "previewApplied": "已套用預覽",
       "copyFailed": "複製CSS失敗",
       "hostGlobs": {
-        "placeholder": "*.reddit.com, x.com (半形逗號分隔)"
+        "placeholder": "*.reddit.com, x.com (半形逗號分隔)",
+        "label": "主機比對規則"
       },
       "validation": {
-        "css": "新增CSS以儲存"
+        "css": "新增CSS以儲存",
+        "hostGlobs": "請新增至少一項有效的主機比對規則"
       },
       "builtin": {
         "hideFacebookFeed": {
@@ -111,29 +152,77 @@
         },
         "hideRedditGame": {
           "label": "隱藏 Reddit 遊戲貼文"
+        },
+        "label": "內建樣式",
+        "compactTiktokLayout": {
+          "label": "使用精簡 TikTok 版面"
+        },
+        "hideXBottomNav": {
+          "label": "捲動時隱藏 X 底部導覽列"
+        },
+        "hideXHomeTabs": {
+          "label": "隱藏 X 首頁時間軸標籤"
+        },
+        "hideXGrok": {
+          "label": "隱藏 X 的 Grok 介面"
+        },
+        "hideXRecommendations": {
+          "label": "隱藏 X 的推薦內容（推薦跟隨、趨勢、探索更多）"
+        },
+        "hideXEngagementCounts": {
+          "label": "隱藏 X 的互動次數"
         }
+      },
+      "hint": "切換內建 CSS 調整，並依主機新增您自己的樣式和腳本。",
+      "customHint": "使用 CSS 或 JavaScript 自訂任何網站。",
+      "copyCss": "複製 CSS",
+      "cssCopied": "已複製 CSS",
+      "previewDisabled": "僅供預覽。此樣式已關閉",
+      "previewExcluded": "僅供預覽。此頁面位於該樣式的排除路徑中",
+      "previewNotMatched": "僅供預覽。儲存後，此樣式不會套用至 {{host}}",
+      "noActiveTab": "沒有使用中的分頁",
+      "add": "新增樣式",
+      "addTitle": "新增自訂樣式",
+      "editTitle": "編輯自訂樣式",
+      "deleteConfirm": "確定要刪除此自訂樣式嗎？",
+      "nameLabel": "名稱",
+      "namePlaceholder": "樣式名稱",
+      "excludeGlobs": {
+        "label": "排除路徑",
+        "placeholder": "/groups/*, *search_results* (半形逗號分隔)",
+        "hint": "選填。頁面的路徑和查詢字串符合其中任一項時不會套用，包括頁內導覽之後。* 可比對任何內容。",
+        "scriptHint": "選填。頁面的路徑和查詢字串符合其中任一項時，不會啟動腳本。持續執行的腳本可以呼叫 noraUserScript.isExcluded()，以便在頁內導覽至排除的頁面後暫停。"
+      },
+      "custom": {
+        "label": "自訂樣式",
+        "empty": "尚無自訂樣式。新增樣式即可在符合的主機上注入您自己的 CSS。"
       }
     },
     "backup": {
-      "importConfirm": "將取代目前的設定、書籤、使用者樣式及自訂腳本，並在檔案中新增feed來源。確定繼續嗎？",
+      "importConfirm": "將取代目前的設定、書籤、使用者樣式及自訂腳本，並加入檔案中的 Feed 來源。確定繼續嗎？",
       "export": "匯出設定",
       "import": "匯入設定",
       "importDone": "已匯入: {{sections}}",
       "exportFailed": "匯出失敗: {{message}}",
       "importFailed": "匯入失敗: {{message}}",
-      "importDescription": "自 Nora 設定檔恢復設定",
+      "importDescription": "從 Nora 匯出的設定備份檔案恢復設定",
       "description": "匯出或恢復設定、書籤、使用者樣式及feed來源。",
-      "exportDescription": "將設定、書籤、使用者樣式、自訂腳本及feed來源匯出為 JSON 檔"
+      "exportDescription": "將設定、書籤、使用者樣式、自訂腳本及feed來源匯出為 JSON 檔",
+      "importWithScriptsConfirm": "此檔案包含 {{count}} 個已啟用的自訂腳本，這些腳本可以在網站中執行程式碼。請僅在信任此檔案時繼續。您目前的設定、書籤、使用者樣式和自訂腳本將被取代，並會加入檔案中的 Feed 來源。"
     },
     "zoom": {
       "defaultLabel": "預設縮放",
-      "usingDefault": "使用預設縮放"
+      "usingDefault": "使用預設縮放",
+      "label": "頁面縮放",
+      "defaultHint": "設定所有網頁的預設縮放比例，以及 Feed 的文字大小。",
+      "siteZoomLabel": "個別網站縮放"
     },
     "redirectToOldReddit": "重新導向至舊版 Reddit",
     "allowHttpWebsite": "允許 HTTP 網站",
     "webrtc": {
       "label": "WebRTC",
-      "protectIp": "避免 WebRTC 洩漏 IP 位址"
+      "protectIp": "避免 WebRTC 洩漏 IP 位址",
+      "protectIpHint": "防止網頁透過 WebRTC 得知您的真實 IP 位址，因為 WebRTC 會繞過 Proxy 和 VPN。使用中繼伺服器的通話仍可正常運作；如果視訊或語音通話無法連線，請關閉此選項。下次載入頁面時生效。"
     },
     "translation": {
       "notSelected": "選擇語言",
@@ -142,43 +231,158 @@
       "copy": "複製翻譯",
       "copySource": "複製原文",
       "pin": "釘選翻譯",
-      "unpin": "取消釘選翻譯"
+      "unpin": "取消釘選翻譯",
+      "enable": "點兩下文字以翻譯",
+      "hint": "點兩下貼文、留言或段落，即可在您的裝置上翻譯。",
+      "targetLanguage": "翻譯成",
+      "appLanguage": "應用程式",
+      "systemLanguage": "系統",
+      "failed": "無法翻譯此文字",
+      "unsupported": "此裝置不支援這個語言組合"
     },
     "sections": {
       "notifications": "通知",
       "advanced": "進階設定",
-      "about": "關於"
+      "about": "關於",
+      "general": "一般",
+      "accounts": "帳號與資料",
+      "bookmarksSearch": "書籤與搜尋"
     },
     "pages": {
       "browsing": "偏好設定",
       "appearance": "應用程式外觀",
       "services": "服務",
       "profiles": "設定檔與工作階段",
-      "backup": "備份"
+      "backup": "備份",
+      "bookmarks": "書籤",
+      "search": "搜尋"
     },
     "appearance": {
       "desktopLayoutOn": "永遠",
-      "desktopLayoutOff": "永不"
+      "desktopLayoutOff": "永不",
+      "description": "主題和工具列設定。",
+      "theme": "主題",
+      "toolbar": "工具列",
+      "deckTabWidth": "多欄分頁寬度",
+      "deckTabWidthHint": "目前：{{value}}px",
+      "desktopLayout": "桌面版面配置",
+      "desktopLayoutHint": "在大螢幕上顯示分頁群組和多欄／分割／網格檢視，如同桌面模式。",
+      "desktopLayoutAuto": "自動"
     },
     "anonymous": {
       "title": "匿名模式",
-      "enable": "隱藏登入提示"
+      "enable": "隱藏登入提示",
+      "hint": "在「Anonymous」設定檔中隱藏登入、註冊和在應用程式中開啟的提示。適用於 {{sites}}。Instagram 會在其中以桌面版網站開啟，因此不需帳號也能在捲動個人檔案時持續載入貼文，並播放貼文影片。"
     },
     "showReloadButton": "顯示重新整理按鈕",
     "oneProfilePerSite": "一站一設定檔",
     "oneProfilePerSiteHint": "為每個網站自動生成獨立的設定檔。從該網站打開的連結將維持相同設定檔。",
     "profiles": {
       "sessionMode": "工作階段模式",
-      "injectCookie": "注入 Cookie"
+      "injectCookie": "注入 Cookie",
+      "description": "使用多個帳號，各自擁有獨立的 Cookie 和瀏覽狀態。",
+      "injectCookieHint": "貼上其他瀏覽器的 Cookie 標頭，以手動恢復工作階段。"
     },
     "pullToRefresh": "向下滑動重新整理頁面",
     "browsing": {
-      "descriptionWeb": "網路阻擋及進階瀏覽設定。"
+      "descriptionWeb": "網路阻擋及進階瀏覽設定。",
+      "descriptionNative": "功能開關。",
+      "features": "功能"
+    },
+    "downloads": "下載",
+    "downloadDestination": "下載儲存位置",
+    "downloadDestinationDownloads": "下載資料夾",
+    "downloadDestinationAsk": "每次都詢問",
+    "downloadDestinationFolder": "選擇資料夾…",
+    "downloadFolderFailed": "無法選取資料夾。請再試一次。",
+    "inspectable": "允許檢查網頁檢視",
+    "proxy": {
+      "label": "Proxy",
+      "enabled": "啟用 Proxy",
+      "type": "Proxy 類型",
+      "host": "Proxy 主機",
+      "port": "Proxy 連接埠",
+      "hostPlaceholder": "例如：127.0.0.1 或 proxy.example.com",
+      "portPlaceholder": "例如：1080",
+      "applyFailed": "無法套用 Proxy 設定。",
+      "username": "使用者名稱",
+      "password": "密碼",
+      "credentialsHint": "選填。停止輸入後，變更會很快套用。帳號密碼只會保留在此裝置上，不會包含在備份和同步中。啟用驗證時，此裝置上的其他應用程式可以使用本機 Proxy 中繼。",
+      "credentialsHintIos": "選填。停止輸入後，變更會很快套用。帳號密碼只會保留在此裝置上，不會包含在備份和同步中。",
+      "iosRequires17": "在 iOS 16 上，HTTP Proxy 僅能用於 Feed。瀏覽網頁使用 Proxy、SOCKS 和驗證功能需要 iOS 17 或以上版本。"
+    },
+    "videoEdgeLongPressTo2x": "長按邊緣以 2 倍速播放",
+    "videoDefaultSpeed": "預設影片速度",
+    "enterInsertsNewline": "按 Enter 換行 (Shift+Enter)",
+    "xDefaultSearchLatest": "搜尋預設顯示「最新」",
+    "doubleBackToExitApp": "按兩次返回鍵以結束應用程式",
+    "doubleTapToToggleHeader": "點兩下頁面以隱藏或顯示工具列",
+    "hideToolbarWhenScrolled": "頁面不在頂部時隱藏工具列",
+    "xHomeTimeline": {
+      "label": "預設首頁時間軸",
+      "forYou": "為你推薦",
+      "following": "正在跟隨"
+    },
+    "feed": "Feed",
+    "feedHint": "您追蹤的來源的新貼文",
+    "mentionNotifications": "提及和訊息",
+    "mentionNotificationsSites": "來自您的 X 和 Facebook 帳號",
+    "mentionNotificationsHint": "Feed 新貼文的通知請在 Feed 設定中調整。受作業系統背景執行限制影響，通知可能會延遲，且不保證送達。",
+    "bookmarks": {
+      "description": "管理已釘選的網站。",
+      "saved": "已儲存的書籤",
+      "empty": "尚無書籤。"
+    },
+    "services": {
+      "title": "內建服務",
+      "description": "管理內建服務。"
+    },
+    "search": {
+      "description": "管理搜尋引擎。",
+      "builtin": "內建搜尋引擎",
+      "builtinHint": "開啟要顯示在新分頁搜尋選單中的搜尋引擎。",
+      "custom": "自訂搜尋引擎",
+      "empty": "尚無自訂搜尋引擎。",
+      "urlHint": "一律可直接輸入網址。",
+      "addTitle": "新增自訂搜尋",
+      "editTitle": "編輯自訂搜尋",
+      "addAction": "新增搜尋",
+      "templateHint": "在要插入搜尋字詞的位置使用 `%s`。",
+      "fields": {
+        "name": "名稱",
+        "namePlaceholder": "範例搜尋",
+        "template": "搜尋網址範本",
+        "templatePlaceholder": "https://example.com/search?q=%s"
+      },
+      "validation": {
+        "name": "請輸入搜尋引擎名稱",
+        "template": "請使用包含 `%s` 的有效 http(s) 網址範本",
+        "duplicateName": "已有同名的自訂搜尋引擎"
+      },
+      "deleteConfirm": "確定要刪除此自訂搜尋嗎？"
+    },
+    "showForwardButton": "顯示下一頁按鈕",
+    "headerMenu": {
+      "label": "自訂三點選單",
+      "hint": "選擇可用時要顯示的動作。「設定」一律會顯示。",
+      "watch": "追蹤個人檔案",
+      "reset": "恢復選單預設值"
+    },
+    "oneHandModeHint": "將新分頁的內容移至底部，方便拇指觸及。",
+    "oneTabPerSite": "開啟分享連結時，每個網站只使用一個分頁",
+    "dynamicColor": {
+      "label": "動態色彩",
+      "hint": "使用您的系統調色盤。"
+    },
+    "language": {
+      "label": "語言",
+      "system": "系統",
+      "hint": "選擇語言或跟隨系統語言。"
     }
   },
   "sync": {
     "label": "同步",
-    "hint": "高級使用者可以在手機和電腦之間同步書籤和設定。",
+    "hint": "在裝置之間同步書籤和設定。",
     "currentPlan": "目前計劃",
     "managePlan": "管理方案",
     "freePlan": "免費方案",
@@ -194,10 +398,40 @@
     "signedInAs": "以 {{email}} 登入",
     "backupBookmarks": "書籤",
     "backupSettings": "設定",
-    "restoreMergeBackup": "自 {{date}} 恢復 {{name}}"
+    "restoreMergeBackup": "自 {{date}} 恢復 {{name}}",
+    "upgradeHint": "升級即可在多部裝置間同步書籤和設定。",
+    "buy": "透過 App Store 訂閱",
+    "purchaseTitle": "綁定訂閱",
+    "purchaseConfirm": "此訂閱將與 {{email}} 綁定，您在任何地方登入此 Nora 帳號都能使用同步功能。",
+    "purchasePending": "購買項目正在等待核准。",
+    "productUnavailable": "此 App Store 產品尚未提供。",
+    "expiresAt": "續訂或到期日：{{value}}",
+    "legalNotice": "除非取消，否則訂閱會自動續訂。訂閱即表示您同意使用條款 (EULA) 和隱私權政策。",
+    "termsOfUse": "使用條款 (EULA)",
+    "accountChoiceTitle": "來自其他帳號的資料",
+    "accountChoiceMessage": "此裝置上的書籤、設定、樣式和 Feed 曾與另一個 Nora 帳號同步。在您選擇如何處理這些資料之前，同步會暫停。",
+    "accountChoiceUseAccount": "使用此帳號的資料",
+    "accountChoiceMerge": "將此裝置合併至帳號",
+    "accountChoiceLater": "稍後",
+    "accountChoiceHint": "使用此帳號的資料會取代此裝置上的內容。合併則會將僅存在於此裝置的內容加入此帳號。無論選擇哪一種，都會先保留此裝置的備份。",
+    "accountChoiceToast": "同步已暫停：此裝置有來自其他帳號的資料。請在「設定 › 同步」中選擇處理方式。",
+    "accountChoiceFailed": "無法將資料切換至此帳號：{{message}}",
+    "exportSwitchBackup": "匯出切換前的資料",
+    "exportSwitchBackupHint": "儲存於 {{date}}。在「設定 › 備份」中匯入即可恢復。",
+    "mergeBackupHint": "另一部裝置變更了與此裝置相同的部分項目，並已保留該裝置的變更。您可以恢復此裝置原有的內容。",
+    "backupUserStyles": "樣式與腳本"
   },
   "tabs": {
-    "new": "新分頁"
+    "new": "新分頁",
+    "open": "開啟的分頁（{{count}}）",
+    "reorder": "按住並拖曳以重新排序",
+    "recentlyClosed": "最近關閉",
+    "noRecentlyClosed": "沒有最近關閉的分頁",
+    "removeFromHistory": "從記錄中移除",
+    "clearRecentlyClosed": "清除記錄",
+    "paused": "分頁已暫停",
+    "pausedHint": "已卸載其內容以節省資源。",
+    "resume": "恢復"
   },
   "toast": {
     "pinned": "已釘選至新分頁",
@@ -206,7 +440,17 @@
     "profileCookieExported": "已匯出設定檔 cookies.txt",
     "profileCookieExportEmpty": "此設定檔中沒有 cookie",
     "profileCookieExportFailed": "匯出設定檔 cookies.txt 失敗",
-    "blocklistUpdated": "已更新阻擋清單"
+    "blocklistUpdated": "已更新阻擋清單",
+    "cookieExported": "已匯出 cookies.txt",
+    "cookieExportEmpty": "找不到此網站的 Cookie",
+    "cookieExportFailed": "匯出 cookies.txt 失敗",
+    "cookieExportOpenPage": "請先開啟頁面再匯出 Cookie",
+    "siteDataCleared": "已清除網站資料",
+    "siteDataClearFailed": "清除網站資料失敗",
+    "addToHomeScreenFailed": "此啟動器不支援主畫面捷徑",
+    "pressBackAgainToExit": "再按一次返回鍵以結束",
+    "profileWatched": "正在追蹤 {{source}}。新貼文會顯示在 Feed 中。",
+    "profileUnwatched": "已取消追蹤 {{source}}。"
   },
   "upgrade": {
     "check": "檢查更新",
@@ -243,10 +487,27 @@
       "ungroup": "取消群組",
       "tabCount": "{{count}} 個分頁",
       "tabCount_plural": "{{count}} 個分頁",
-      "ungrouped": "已取消群組",
+      "ungrouped": "未分組",
       "moveToGroup": "移動至 {{name}}",
-      "moveToUngrouped": "移出群組"
-    }
+      "moveToUngrouped": "移出群組",
+      "deck": "多欄",
+      "newDeckView": "新增多欄檢視",
+      "newGroupFromTab": "以分頁建立新群組",
+      "newSplitView": "新增分割檢視",
+      "newGridView": "新增網格檢視",
+      "closeGroup": "關閉群組和分頁",
+      "chooseTabToAdd": "選擇要新增至{{layout}}的分頁",
+      "createBlankTabInSlot": "在此位置建立新的空白分頁",
+      "layout": {
+        "deck": "多欄檢視",
+        "split": "分割檢視",
+        "grid": "網格檢視",
+        "gridFour": "四分頁網格"
+      },
+      "newGroup": "新群組"
+    },
+    "rename": "重新命名檢視",
+    "namePlaceholder": "檢視名稱"
   },
   "usageLimits": {
     "editor": {
@@ -326,6 +587,10 @@
     "search": {
       "urlPlaceholder": "輸入URL",
       "searchPlaceholder": "搜尋網頁"
+    },
+    "presets": {
+      "open": "新增預設書籤",
+      "title": "預設書籤"
     }
   },
   "profiles": {
@@ -347,7 +612,12 @@
     "clearData": "清除資料",
     "exportCookies": "匯出設定檔 cookies",
     "exportCookiesConfirm": "要匯出「{{name}}」中所有 cookies嗎? 該檔案，可能包含設定檔中所有網站的登入工作階段。請妥善保管。",
-    "reopenTabInProfile": "在設定檔中重新開啟分頁"
+    "reopenTabInProfile": "在設定檔中重新開啟分頁",
+    "deleteAutoProfileConfirm": "要刪除 {{site}} 的自動設定檔嗎？這會清除其儲存的瀏覽資料，並關閉使用此設定檔的分頁。",
+    "deleteAllAutoProfilesConfirm": "要刪除全部 {{count}} 個自動設定檔嗎？這會清除其儲存的瀏覽資料，並關閉使用這些設定檔的分頁。",
+    "deleteStaleAutoProfilesConfirm": "要刪除過去 14 天內未使用的 {{count}} 個自動設定檔嗎？這會清除其儲存的瀏覽資料，並關閉使用這些設定檔的分頁。",
+    "clearDataConfirm": "要清除「{{name}}」的所有瀏覽資料嗎？這會將您登出，並關閉使用此設定檔的分頁。",
+    "deleteConfirm": "要刪除「{{name}}」嗎？這會清除其儲存的瀏覽資料，並關閉使用此設定檔的分頁。"
   },
   "feed": {
     "imginnModeOff": "關閉",
@@ -356,13 +626,183 @@
       "activities": "活動",
       "objects": "物品",
       "symbols": "符號",
-      "flags": "旗幟"
+      "flags": "旗幟",
+      "smileys_emotion": "笑臉與情緒",
+      "people_body": "人物與身體",
+      "animals_nature": "動物與自然",
+      "food_drink": "食物與飲料",
+      "travel_places": "旅遊與地點"
     },
     "addSourcesPlaceholder": "https://bsky.app/profile/…",
     "detailNotify": "通知",
-    "never": "永不",
+    "never": "從未",
     "mediaUsage": "已使用 {{limit}} 中的 {{used}} 。將優先清除最舊貼文中的影音。",
     "statusRateLimited": "{{site}} 要求放慢存取速度。Nora 將在一小時後重試。",
-    "importSourcesEmpty": "查無訂閱來源。請使用 OPML 檔案或個人檔案連結清單。"
+    "importSourcesEmpty": "查無訂閱來源。請使用 OPML 檔案或個人檔案連結清單。",
+    "showMore": "顯示更多",
+    "showLess": "顯示較少",
+    "resetZoom": "重設縮放",
+    "playVideo": "播放影片",
+    "pauseVideo": "暫停影片",
+    "seekVideo": "影片播放位置",
+    "label": "Feed",
+    "all": "全部",
+    "allSources": "所有來源",
+    "refresh": "重新整理",
+    "notify": "有新貼文時通知我",
+    "unwatch": "取消追蹤",
+    "unwatchConfirm": "要取消追蹤 {{source}}，並從 Feed 中移除其貼文嗎？",
+    "empty": "開啟 X、Instagram、Threads、Bluesky、Mastodon 或 TikTok 上的帳號、Reddit 看板，或是 Facebook 上的粉絲專頁、個人檔案或社團，然後從選單中選擇「追蹤」。新貼文會顯示在這裡，通常不需要登入。",
+    "emptyTitle": "在這裡追蹤帳號",
+    "emptyDescription": "新增這些網站的個人檔案，新貼文就會顯示在這裡，通常不需要登入。",
+    "emptyWatchHint": "您也可以在分頁中開啟帳號，然後從選單中選擇「追蹤」。",
+    "noPosts": "尚無貼文。",
+    "repostOf": "轉發自 @{{handle}}",
+    "loginHint": "部分來源是在未登入的情況下檢查，可能會延遲或遭到封鎖。在任一 Nora 設定檔中登入 {{sites}}，即可更穩定地取得更新。",
+    "loggedOutSites": "{{sites}} 上的部分來源是在未登入的情況下檢查，可能會延遲或遭到封鎖。在任一 Nora 設定檔中登入這些網站，即可更穩定地取得更新。",
+    "showSource": "僅顯示 {{name}}",
+    "statusLoggedIn": "使用「{{profile}}」設定檔中登入的 {{site}} 帳號檢查。",
+    "statusLoggedOutInProfile": "在未登入的情況下檢查。若要更穩定地取得更新，請在「{{profile}}」設定檔中登入 {{site}}，或在 Feed 設定中選擇其他設定檔。",
+    "statusAccountsOff": "依 Feed 設定，在未登入的情況下檢查。",
+    "statusNeedsLoginAccountsOff": "{{site}} 要求您登入。Nora 稍後會重試；請在 Feed 設定中開啟「使用我的登入帳號」，讓此來源保持更新。",
+    "statusLoggedOut": "在未登入的情況下檢查。更新可能會延遲；登入 {{site}} 即可更穩定地取得更新。",
+    "statusNeedsLogin": "{{site}} 要求您登入。Nora 稍後會重試；請在任一 Nora 設定檔中登入 {{site}}，讓此來源保持更新。",
+    "statusNeedsVerification": "Instagram 未顯示此個人檔案，而 imginn 需要快速確認您不是機器人。點一下這裡即可進行驗證。",
+    "statusFailed": "上次檢查失敗：{{error}}",
+    "statusPending": "尚未檢查。",
+    "showDetails": "顯示詳細資料",
+    "detailLastChecked": "上次檢查",
+    "detailLastSuccess": "上次成功檢查",
+    "detailNewestPost": "最新貼文",
+    "detailAccount": "帳號",
+    "ago": "{{age}} 前",
+    "accountLoggedIn": "已登入",
+    "accountLoggedInProfile": "已登入，來自「{{profile}}」設定檔",
+    "accountLoggedOut": "未登入",
+    "accountsOff": "未登入（已在 Feed 設定中關閉登入帳號）",
+    "notificationChannel": "追蹤的來源",
+    "notificationPermissionDenied": "未允許 Nora 傳送通知",
+    "notifyTimeline": "有新貼文時通知我",
+    "notifyTimelineHint": "適用於此時間軸中未個別設定的來源。僅限此裝置。",
+    "notifyFeedHint": "適用於所有來源，除非其時間軸或來源本身另有設定。僅限此裝置。",
+    "notifyOn": "開啟",
+    "notifyOff": "關閉",
+    "notifyFrom": "{{state}}，依據 {{name}}",
+    "notifyDefault": "使用 {{name}} 的設定（{{state}}）",
+    "notifyDefaultState": "使用全域設定（{{state}}）",
+    "notifyMenu": "通知…",
+    "notifyMuted": "已靜音。不會再收到此來源的通知。",
+    "newPost": "新貼文",
+    "newPosts": "{{count}} 則新貼文",
+    "checkEvery": "檢查間隔",
+    "checkEveryMenu": "檢查間隔…",
+    "intervalDefault": "使用全域設定（{{interval}}）",
+    "intervalDefaultFrom": "使用 {{name}} 的設定（{{interval}}）",
+    "timelineIntervalHint": "適用於此時間軸中未個別設定的來源。",
+    "intervalHint": "適用於所有未個別設定的來源。降低檢查頻率可節省電力，也較不容易受到網站限制。",
+    "intervalMinutes_one": "{{count}} 分鐘",
+    "intervalMinutes_other": "{{count}} 分鐘",
+    "intervalHours_one": "{{count}} 小時",
+    "intervalHours_other": "{{count}} 小時",
+    "intervalDays_one": "{{count}} 天",
+    "intervalDays_other": "{{count}} 天",
+    "openOn": "在 {{site}} 上開啟",
+    "saveMedia": "儲存媒體",
+    "mediaSaved_one": "已將 {{count}} 個檔案儲存至下載資料夾",
+    "mediaSaved_other": "已將 {{count}} 個檔案儲存至下載資料夾",
+    "mediaSavedToFolder_one": "已將 {{count}} 個檔案儲存至 {{folder}}",
+    "mediaSavedToFolder_other": "已將 {{count}} 個檔案儲存至 {{folder}}",
+    "mediaSaveFailed": "無法儲存媒體",
+    "mediaFailed": "無法載入此媒體",
+    "postsPerSource": "每個來源保留的貼文數",
+    "postsPerSourceHint": "來源的貼文超過此數量時，會移除較舊的貼文。",
+    "useAccounts": "使用我的登入帳號",
+    "useAccountsHint": "使用您在 Nora 設定檔中登入的帳號檢查 {{sites}} 來源。更新會更穩定，但網站會知道您以此方式追蹤哪些帳號。",
+    "instagramIncludeReels": "包含 Instagram Reels",
+    "imginnMode": "從 imginn 讀取 Instagram",
+    "imginnModeFallback": "Instagram 失敗時",
+    "imginnModeFirst": "優先使用，其次為 Instagram",
+    "imginnModeHint": "僅在 Nora 開啟時有效，且 imginn 可能會要求快速確認您不是機器人。",
+    "nitterMode": "從 Nitter 讀取 X",
+    "nitterModeOff": "關閉",
+    "nitterModeFallback": "X 失敗時",
+    "nitterModeFirst": "優先使用，其次為 X",
+    "nitterModeHint": "從下列 Nitter 站台讀取 X 個人檔案，並依序嘗試。會檢查瀏覽器的站台僅能在 Nora 開啟時讀取。",
+    "nitterInstancePlaceholder": "nitter.example.com",
+    "nitterInstanceAdd": "新增",
+    "nitterInstanceRemove": "移除 {{instance}}",
+    "nitterInstanceInvalid": "請輸入 Nitter 站台的位址，例如 nitter.example.com",
+    "verifyHint": "imginn 需要先快速確認您不是機器人，Nora 才能從中讀取 Instagram。點一下即可進行驗證。",
+    "verifyToast": "imginn 需要進行快速驗證，才能讓您的 Instagram Feed 保持更新。點一下即可進行。",
+    "verifyTitle": "完成驗證，讓您的 Instagram Feed 保持更新",
+    "verifyFailed": "驗證未完成。Nora 稍後會再次詢問。",
+    "accountFrom": "{{site}} 帳號",
+    "accountAnyProfile": "任一設定檔",
+    "mediaWifiOnly": "僅透過 Wi-Fi 下載媒體",
+    "mediaLimit": "媒體儲存空間",
+    "mediaClear": "清除媒體",
+    "mediaClearConfirm": "要移除為 Feed 保留的所有相片和影片嗎？需要時會重新下載。",
+    "timeline": "時間軸",
+    "timelineMenu": "移至時間軸…",
+    "noTimeline": "無（僅在「所有來源」中）",
+    "inTimeline": "位於 {{name}}",
+    "newTimeline": "新增時間軸",
+    "editTimeline": "時間軸設定",
+    "pinToNewTab": "釘選至新分頁",
+    "unpinFromNewTab": "從新分頁取消釘選",
+    "showMediaOnly": "僅顯示相片和影片",
+    "showAllPosts": "顯示所有貼文",
+    "mediaOnly": "僅限相片和影片",
+    "noMedia": "尚無相片或影片。",
+    "deleteTimeline": "刪除時間軸",
+    "deleteTimelineConfirm": "要刪除時間軸「{{name}}」嗎？其中的來源仍會繼續追蹤，並保留在「所有來源」中。",
+    "timelineNamePlaceholder": "例如：朋友",
+    "emoji": "表情符號",
+    "emojiPicker": "選擇表情符號",
+    "showOnNewTab": "在新分頁中顯示 Feed",
+    "timelineEmpty": "此時間軸尚無來源。",
+    "chooseSources": "選擇來源",
+    "timelineSourcesHint": "勾選要在「{{name}}」中顯示的來源。每個來源一次只能屬於一個時間軸，因此勾選其他時間軸的來源會將其移至這裡。",
+    "timelineThis": "此時間軸",
+    "emojiSearch": "搜尋表情符號",
+    "emojiNoMatch": "找不到表情符號",
+    "openInNewTab": "在新分頁中開啟",
+    "settings": "全域 Feed 設定",
+    "addSources": "新增來源",
+    "addSourcesTo": "新增來源至 {{name}}",
+    "addSourcesHint": "貼上這些網站的個人檔案連結，每行一個。",
+    "addSourcesUnrecognized": "不是可追蹤的個人檔案連結",
+    "addSourcesAlready": "已新增過",
+    "addSourcesMove": "將從 {{name}} 移出",
+    "add": "新增",
+    "addSourcesSubmit": "新增 {{count}} 個",
+    "addSourcesDone_one": "已新增 {{count}} 個來源",
+    "addSourcesDone_other": "已新增 {{count}} 個來源",
+    "importSources": "匯入來源…",
+    "importSourcesHint": "匯入 OPML 檔案，或每行一個個人檔案連結的 .txt 檔案。OPML 資料夾會轉換為時間軸。",
+    "exportSources": "匯出來源…",
+    "exportSourcesFailed": "匯出失敗：{{message}}",
+    "importSourcesDone": "已新增：{{added}}，已在追蹤：{{existing}}，無法辨識：{{unrecognized}}",
+    "importSourcesFailed": "匯入失敗：{{message}}",
+    "manageSources": "管理來源",
+    "sourcesCount_one": "{{count}} 個來源",
+    "sourcesCount_other": "{{count}} 個來源",
+    "sourcesShown_one": "{{shown}}／{{count}} 個來源",
+    "sourcesShown_other": "{{shown}}／{{count}} 個來源",
+    "clearFilter": "清除篩選",
+    "sourcesFilterPlaceholder": "依名稱、帳號或網站篩選",
+    "sourcesNoMatch": "沒有相符的來源",
+    "chooseSource": "選擇來源",
+    "moreSources": "還有 {{count}} 個",
+    "sortBy": "排序方式",
+    "sortName": "名稱（A–Z）",
+    "sortUpdated": "最近更新",
+    "sortAdded": "最近新增",
+    "sortSynced": "最近同步",
+    "sortReversed": "反向排序",
+    "lastPost": "最新貼文 {{age}}",
+    "noPostsYet": "尚無貼文",
+    "syncedAgo": "上次同步 {{age}}",
+    "neverSynced": "從未同步"
   }
 }

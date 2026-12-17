@@ -399,7 +399,10 @@
         "placeholder": "/groups/*, *search_results* (vesszővel elválasztva)",
         "hint": "Nem kötelező. Az alkalmazás figyelmen kívül hagyja azokat az oldalakat, amelyek elérési útvonala és lekérdezési paraméterei megfelelnek valamelyik megadott mintának, az oldalon belüli navigáció után is. A * bármilyen karakterláncot jelöl.",
         "scriptHint": "Nem kötelező. A parancsfájl nem indul el azokon az oldalakon, amelyek elérési útvonala és lekérdezési paraméterei megfelelnek valamelyik megadott mintának. A folyamatosan futó parancsfájlok a noraUserScript.isExcluded() függvény segítségével szüneteltethetők a kizárt oldalakon, az oldalon belüli navigációt követően is."
-      }
+      },
+      "previewDisabled": "Csak előnézet. Ez a stílus ki van kapcsolva",
+      "previewExcluded": "Csak előnézet. Ez az oldal a stílus kizárt elérési útvonalai között szerepel",
+      "previewNotMatched": "Csak előnézet. Mentés után ez a stílus nem lesz érvényes itt: {{host}}"
     },
     "headerPosition": {
       "label": "Eszköztár helye",
@@ -455,7 +458,8 @@
       "hint": "Válassza ki, mely műveletek jelenjenek meg, ha elérhetők. A „Beállítások” menüpont mindig látható.",
       "watch": "Profil figyelése",
       "reset": "Menü alapértelmezett beállításainak visszaállítása"
-    }
+    },
+    "oneHandModeHint": "Az új lap oldalának tartalmát alulra helyezi, hogy hüvelykujjal is elérhető legyen."
   },
   "sync": {
     "label": "Szinkronizálás",
@@ -493,7 +497,7 @@
     "exportSwitchBackup": "Váltás előtti adatok exportálása",
     "exportSwitchBackupHint": "Mentés dátuma:{{date}}. Az adatok visszaállításához importálja a Beállítások › Biztonsági mentés menüpontban.",
     "mergeBackupHint": "Egy másik eszközön módosultak az ezen az eszközön is módosított adatok, és a másik eszközön végzett módosítások maradtak érvényben. Visszaállíthatja az ezen az eszközön korábban tárolt adatokat.",
-    "restoreMergeBackup": "A(z) {{name}} visszaállítása a {date}} dátumú állapotból",
+    "restoreMergeBackup": "A(z) {{name}} visszaállítása a {{date}} dátumú állapotból",
     "backupSettings": "beállítások",
     "backupBookmarks": "könyvjelzők",
     "backupUserStyles": "stílusok és parancsfájlok"
@@ -695,7 +699,7 @@
     "accountAnyProfile": "Bármely profil",
     "mediaWifiOnly": "Médiatartalmak letöltése csak Wi-Fi-n keresztül",
     "mediaLimit": "Médiatár",
-    "mediaUsage": "Felhasználva: {{used}} ennyiből {{used}}. A legrégebbi bejegyzések médiatartalmai törlődnek először.",
+    "mediaUsage": "Felhasználva: {{used}} ennyiből: {{limit}}. A legrégebbi bejegyzések médiatartalmai törlődnek először.",
     "mediaClear": "Médiatartalmak törlése",
     "mediaClearConfirm": "Törli a hírfolyamhoz mentett összes fotót és videót? A rendszer szükség esetén újra letölti őket.",
     "timeline": "Idővonal",
