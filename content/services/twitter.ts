@@ -1,5 +1,6 @@
 import { BaseService, type InterceptedRequest, type TransformOptions } from './base'
 import { Instruction, Tweet, TweetEntry, TwitterResponse } from './twitter/types'
+import { filterXWebResponse, isXWebTimelineRequest } from './twitter/x-web'
 
 function transformInstructions(instructions: Instruction[], blockAds = true) {
   return instructions.map((instruction) => {
@@ -93,6 +94,14 @@ export class TwitterService extends BaseService {
 
   shouldIntercept(url: string) {
     return re1.test(url)
+  }
+
+  shouldFilterFetch(url: string) {
+    return isXWebTimelineRequest(url)
+  }
+
+  filterFetchResponse(res: string) {
+    return filterXWebResponse(res)
   }
 
   transformResponse(res: string, request: InterceptedRequest, { blockAds }: TransformOptions) {

@@ -1,8 +1,7 @@
+import type { BaseService } from './services/base'
 import { getService, getServiceForHost } from './services/manager'
 import { filterInitialProps, initialPropsId, isPinterestHost } from './services/pinterest'
 import { isAdBlockingDisabledHere } from './site-blocking'
-
-const { host } = document.location
 
 // The per-site "Block ads" switch reaches the page as a setting, which is only
 // pushed once the page has loaded, so it is read at call time rather than
@@ -40,14 +39,46 @@ function filterPinterestInitialProps() {
   document.addEventListener('DOMContentLoaded', () => observer.disconnect(), { once: true })
 }
 
+const requestUrl = (input: RequestInfo | URL) =>
+  new URL(input instanceof Request ? input.url : String(input), document.location.href).href
+
+/** Filters ads out of `fetch` responses, for services that opt in. */
+export function filterFetch(service: BaseService, isEnabled: () => boolean, originalFetch: typeof fetch): typeof fetch {
+  return async function (this: unknown, ...args: Parameters<typeof fetch>) {
+    const response = await originalFetch.apply(this ?? globalThis, args)
+    try {
+      if (!response.ok || !service.shouldFilterFetch?.(requestUrl(args[0])) || !isEnabled()) {
+        return response
+      }
+      const filtered = service.filterFetchResponse?.(await response.clone().text())
+      if (filtered == null) {
+        return response
+      }
+      const { status, statusText, headers, url } = response
+      const result = new Response(filtered, { status, statusText, headers })
+      // A constructed response has no URL of its own.
+      Object.defineProperty(result, 'url', { value: url })
+      return result
+    } catch (e) {
+      console.error(e)
+      return response
+    }
+  } as typeof fetch
+}
+
 export function blockAds() {
-  // Desktop installs the Pinterest part from its preload, ahead of the main bundle.
-  if (!getServiceForHost(host) || window.__noraAdXhrInstalled) {
+  const { host } = document.location
+  // On Pinterest and X the guard has installed this already, ahead of the main bundle.
+  const hostService = getServiceForHost(host)
+  if (!hostService || window.__noraAdXhrInstalled) {
     return
   }
   window.__noraAdXhrInstalled = true
   if (isPinterestHost(host)) {
     filterPinterestInitialProps()
+  }
+  if (hostService.shouldFilterFetch) {
+    window.fetch = filterFetch(hostService, adBlockingEnabled, window.fetch)
   }
   function interceptResponse(url: string, body: unknown, response: string) {
     try {

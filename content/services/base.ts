@@ -15,4 +15,10 @@ export abstract class BaseService {
   abstract shouldIntercept(url: string): boolean
 
   abstract transformResponse(res: string, request: InterceptedRequest, options: TransformOptions): string
+
+  /** For sites that load feeds with `fetch`: whether the response to this URL may carry ads. */
+  shouldFilterFetch?(url: string): boolean
+
+  /** Removes the ads from a `fetch` response body, or returns null when it has none. */
+  filterFetchResponse?(res: string): string | null
 }

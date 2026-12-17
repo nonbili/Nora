@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer, webFrame } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import youTubeGuard from 'nora/assets/scripts/youtube.bjs?raw'
-import pinterestGuard from 'nora/assets/scripts/pinterest.bjs?raw'
+import adGuard from 'nora/assets/scripts/ad-guard.bjs?raw'
 import { BLOCKLIST_EXCLUDED_HOSTS_CHANNEL, WATCH_PAGE_SCRIPT_CHANNEL } from '../main/ipc/constants'
 import { observeNotificationClicks, installNotificationClickHandler, setupNotificationClicks } from './notifications'
 
@@ -29,19 +29,19 @@ if (process.argv.includes('--nora-tab-guest')) {
     )
   }
 
-  // Pinterest's first page and first feed requests come before dom-ready, when the main
-  // content bundle is injected. The guard no-ops on every other host. The per-site
+  // Pinterest's and X's first feed requests come before dom-ready, when the main content
+  // bundle is injected. The guard no-ops on every other host. The per-site
   // "Block ads" exceptions go in first, since the app's own copy also lands at dom-ready.
-  if (process.isMainFrame && /(?:^|\.)pinterest\./.test(location.hostname)) {
+  if (process.isMainFrame && /^x\.com$|(?:^|\.)pinterest\./.test(location.hostname)) {
     try {
       // Null until the app has handed the main process its saved exceptions.
       const excludedHosts = ipcRenderer.sendSync(BLOCKLIST_EXCLUDED_HOSTS_CHANNEL)
       if (Array.isArray(excludedHosts)) {
         const exclusions = `try{window.__noraBlocklistExcludedHosts=${JSON.stringify(excludedHosts)}}catch(e){}`
-        void webFrame.executeJavaScript(`${exclusions};\n${pinterestGuard}`)
+        void webFrame.executeJavaScript(`${exclusions};\n${adGuard}`)
       }
     } catch (error) {
-      console.error('[nora] failed to install Pinterest ad guard', error)
+      console.error('[nora] failed to install feed ad guard', error)
     }
   }
 

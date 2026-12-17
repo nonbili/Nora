@@ -129,7 +129,10 @@ const styles: Record<string, (settings: any) => string> = {
       css`
         /* Ads on search page */
         [data-testid='eventHero'],
-        [data-testid='cellInnerDiv']:has(.css-175oi2r.r-xoduu5.r-1awozwy.r-18u37iz) {
+        [data-testid='cellInnerDiv']:has(.css-175oi2r.r-xoduu5.r-1awozwy.r-18u37iz),
+        /* Ads in the new client's server-rendered posts, which no response filter sees.
+           Only a promoted post has this element, its "Ad" label. */
+        [role='article']:has([id$='-promoted']) {
           display: none !important;
         }
       `,
