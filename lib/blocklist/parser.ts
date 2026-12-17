@@ -16,9 +16,9 @@ const UNSUPPORTED_COSMETIC_SELECTOR_TOKENS = [
   ':xpath(',
 ]
 
-// Bump when extractHost/normalizeHost semantics change so persisted matcher
+// Bump when extractHost/normalizeHost/extractCosmeticFilter semantics change so persisted matcher
 // snapshots parsed by an older version get rebuilt from the cached source files.
-export const BLOCKLIST_PARSER_VERSION = 2
+export const BLOCKLIST_PARSER_VERSION = 3
 
 export const DEFAULT_BLOCKLIST_EXPIRY_MS = 4 * 24 * 60 * 60 * 1000
 const PARSE_YIELD_EVERY = 4_000
@@ -116,6 +116,65 @@ function addHostEntry(rawLine: string, blockedHosts: Set<string>, allowedHosts: 
   }
 }
 
+/**
+ * Whether a selector stays one when put before a `{...}` block. Rules come from remote lists,
+ * and one that closes the selector early could add CSS of its own to every page. Quoted and
+ * escaped characters are fine, and common: `[style*="height: 1px;"]`, `.\\[\\@media...`.
+ */
+export function isSelfContainedSelector(selector: string) {
+  'worklet'
+  // Most selectors have nothing to check.
+  if (!/[{}()[\]"'\\;@\r\n\f\0]|\/\*/.test(selector)) {
+    return true
+  }
+  if (/[\r\n\f\0]/.test(selector)) {
+    return false
+  }
+  let quote = ''
+  const closers: string[] = []
+  // Where the name after the last `:` starts, while the scan is still in that name.
+  let nameStart = -1
+  for (let index = 0; index < selector.length; index += 1) {
+    const char = selector[index]
+    if (!quote && char === ':') {
+      nameStart = index + 1
+      continue
+    }
+    if (!quote && nameStart !== -1 && /[a-z-]/i.test(char)) {
+      continue
+    }
+    const name = nameStart === -1 ? '' : selector.slice(nameStart, index)
+    nameStart = -1
+    if (char === '\\') {
+      index += 1
+      if (index === selector.length) {
+        return false
+      }
+    } else if (quote) {
+      if (char === quote) {
+        quote = ''
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char
+    } else if (char === '[') {
+      closers.push(']')
+    } else if (char === '(') {
+      // Only `:name(`. The quotes inside an unquoted `url(` would not be quotes to CSS.
+      if (!name || name.toLowerCase() === 'url') {
+        return false
+      }
+      closers.push(')')
+    } else if (char === ']' || char === ')') {
+      if (closers.pop() !== char) {
+        return false
+      }
+    } else if ('{};@'.includes(char) || (char === '/' && selector[index + 1] === '*')) {
+      return false
+    }
+  }
+  return !quote && !closers.length
+}
+
 function extractCosmeticFilter(rawLine: string) {
   'worklet'
   let line = rawLine.trim()
@@ -140,6 +199,9 @@ function extractCosmeticFilter(rawLine: string) {
   const domains = line.slice(0, separatorIndex).trim()
   const selector = line.slice(separatorIndex + separator.length).trim()
   if (!selector || UNSUPPORTED_COSMETIC_SELECTOR_TOKENS.some((token) => selector.includes(token))) {
+    return null
+  }
+  if (!isSelfContainedSelector(selector)) {
     return null
   }
 

@@ -69,3 +69,45 @@ describe('shouldBlockHost', () => {
     expect(shouldBlockHost('ads.example.com', new Set(['ads.example.com']), new Set(['ads.example.com']))).toBe(false)
   })
 })
+
+describe('cosmetic selectors', () => {
+  const kept = (selector: string) => parseFilterList(`example.com##${selector}`).cosmeticFilters.length === 1
+
+  it('keeps quoted and escaped punctuation', () => {
+    for (const selector of [
+      '.ad',
+      'a[style="width:100%;height:100%;"]',
+      '[href*="@"]',
+      '[style*="background:url(https://example.com/"]',
+      '.\\[\\@media\\(min-width\\:520px\\)\\]\\:px-\\[20px\\]',
+      '.row:not(:has(> [id^="a"])) > div:nth-child(2n+1)',
+    ]) {
+      expect(kept(selector)).toBe(true)
+    }
+  })
+
+  it('drops selectors that could add CSS of their own', () => {
+    for (const selector of [
+      'a{} body{background:url(//evil)} b',
+      '.banner {height: 1px !important}',
+      'x;@import "//evil"',
+      'a/*',
+      'a[b="c] {} d',
+      'a[b="c\\"]{} d',
+      ':is(a',
+      'a)',
+      'url(x" ){} body{background:red} a[b="")',
+      ':url(x" ){} body{background:red} a[b="")',
+      'u\\72l(x" ){} body{background:red} a[b="")',
+      'a\\',
+    ]) {
+      expect(kept(selector)).toBe(false)
+    }
+  })
+
+  it('scans long selectors in linear time', () => {
+    const start = performance.now()
+    expect(kept('.a:not(.b)'.repeat(100_000))).toBe(true)
+    expect(performance.now() - start).toBeLessThan(2_000)
+  })
+})

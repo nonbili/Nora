@@ -20,7 +20,23 @@ const VIEW_HOSTS = new Set([
   'www.xueqiu.com',
 ])
 
-const INTERNAL_SCHEMES = new Set(['about', 'blob', 'data', 'file', 'http', 'https', 'javascript', 'nora'])
+// What a page may hand to the system. Any other scheme would start whichever app registered
+// it, with input the page chose.
+const SYSTEM_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
+const PAGE_PROTOCOLS = new Set(['about:', 'blob:', 'data:', 'http:', 'https:', 'javascript:'])
+
+const getProtocol = (rawUrl: string) => {
+  try {
+    return new URL(rawUrl).protocol
+  } catch {
+    return ''
+  }
+}
+
+export const isSystemUrl = (url: string) => SYSTEM_PROTOCOLS.has(getProtocol(url))
+
+/** Whether a tab may navigate to this itself. */
+export const isPageUrl = (url: string) => PAGE_PROTOCOLS.has(getProtocol(url))
 
 interface LinkHandlingSettings {
   openExternalLinkInSystemBrowser?: boolean
@@ -72,11 +88,10 @@ export function shouldOpenInSystemBrowser(rawUrl: string, sourceUrl?: string): b
     return false
   }
 
-  const scheme = url.protocol.replace(':', '').toLowerCase()
-  if (!INTERNAL_SCHEMES.has(scheme)) {
-    return true
+  if (!isHttpUrl(url.href)) {
+    return isSystemUrl(url.href)
   }
-  if (!isHttpUrl(rawUrl) || !settings.openExternalLinkInSystemBrowser) {
+  if (!settings.openExternalLinkInSystemBrowser) {
     return false
   }
 

@@ -1,6 +1,7 @@
 import { openDownloadWindow } from 'main/lib/download-window.js'
 import { mainWindow } from '../lib/main-window.js'
 import { MAIN_CHANNEL } from './constants.js'
+import { fromMainWindow } from './sender.js'
 import { ipcMain, session, shell } from 'electron'
 import { setLinkHandlingSettings } from '../lib/link-handling.js'
 import { setWebRtcProtection } from '../lib/webrtc.js'
@@ -161,7 +162,8 @@ export type MainInterface = typeof interfaces
 type MainInterfaceKey = keyof MainInterface
 
 function setupChannel() {
-  ipcMain.handle(MAIN_CHANNEL, (_, name: string, ...args) => {
+  ipcMain.handle(MAIN_CHANNEL, (event, name: string, ...args) => {
+    if (!fromMainWindow(event)) throw new Error('not allowed')
     console.log(MAIN_CHANNEL, name, JSON.stringify(args).slice(0, 100))
     const fn = interfaces[name as MainInterfaceKey]
     if (!fn) {

@@ -10,6 +10,7 @@ import {
   WATCH_PAGE_SCRIPT_CHANNEL,
   WATCH_SQLITE_CHANNEL,
 } from '../ipc/constants.js'
+import { fromMainWindow } from '../ipc/sender.js'
 
 /**
  * What the feed of watched profiles needs of the main process on desktop: a database for the
@@ -24,9 +25,6 @@ const DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000
 
 const isSafeName = (name: unknown): name is string =>
   typeof name === 'string' && /^[A-Za-z0-9_.-]+$/.test(name) && !name.startsWith('.')
-
-// Only Nora's own window reaches these; a page in a tab or the hidden webview does not.
-const fromOwnWindow = (sender: Electron.WebContents) => sender.getType() === 'window'
 
 // --- posts ------------------------------------------------------------------
 
@@ -248,7 +246,7 @@ export const setupWatch = () => {
   })
 
   ipcMain.on(WATCH_SQLITE_CHANNEL, (event, name: string, op: SqliteOp, source: string, params?: SQLInputValue[]) => {
-    if (!fromOwnWindow(event.sender) || !isSafeName(name)) {
+    if (!fromMainWindow(event) || !isSafeName(name)) {
       event.returnValue = { error: 'not allowed' }
       return
     }
@@ -260,7 +258,7 @@ export const setupWatch = () => {
   })
 
   ipcMain.on(WATCH_MEDIA_FILES_CHANNEL, (event, op: MediaFilesOp, name?: string) => {
-    if (!fromOwnWindow(event.sender)) {
+    if (!fromMainWindow(event)) {
       event.returnValue = { error: 'not allowed' }
       return
     }

@@ -21,7 +21,8 @@ export default defineConfig({
   },
   preload: {
     esbuild,
-    plugins: [externalizeDepsPlugin({ exclude: ['nora'] })],
+    // A sandboxed preload can only require electron itself, so the rest is bundled.
+    plugins: [externalizeDepsPlugin({ exclude: ['nora', '@electron-toolkit/preload'] })],
   },
   renderer: {
     esbuild,

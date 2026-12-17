@@ -10,7 +10,7 @@ import { checkForUpdate } from './lib/auto-update'
 import { initMainChannel } from './ipc/main'
 import { uiClient } from './ipc/ui'
 import { getUserAgent } from '@/lib/useragent'
-import { isHttpUrl, normalizeExternalTargetUrl, shouldOpenInSystemBrowser } from './lib/link-handling'
+import { isHttpUrl, isPageUrl, isSystemUrl, normalizeExternalTargetUrl, shouldOpenInSystemBrowser } from './lib/link-handling'
 import { attachWebRtcProtection } from './lib/webrtc'
 import { readImage } from './lib/image-preview'
 import { randomUUID } from 'node:crypto'
@@ -147,7 +147,7 @@ function createWindow(): void {
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false,
+      sandbox: true,
       webviewTag: true,
     },
   })
@@ -158,7 +158,7 @@ function createWindow(): void {
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+    if (isSystemUrl(details.url)) shell.openExternal(details.url)
     return { action: 'deny' }
   })
 
@@ -175,14 +175,23 @@ function createWindow(): void {
   }
 
   mainWindow.webContents.on('will-attach-webview', (_, webPreferences) => {
-    webPreferences.sandbox = false
+    webPreferences.sandbox = true
+    webPreferences.contextIsolation = true
+    webPreferences.nodeIntegration = false
     webPreferences.additionalArguments = [...(webPreferences.additionalArguments || []), '--nora-tab-guest']
     webPreferences.preload = join(__dirname, '../preload/index.js')
     // Load the preload in iframes too, so the YouTube ad guard reaches embedded
     // players (a YouTube video on Reddit is an iframe on youtube.com, and it
     // fetches its own player response). The preload keeps the renderer bridge
-    // main-frame only, and context isolation still applies per frame.
+    // main-frame only, and context isolation still applies per frame. Despite its name,
+    // this gives the frames no Node.js: `nodeIntegration` is off and they are sandboxed.
     webPreferences.nodeIntegrationInSubFrames = true
+  })
+
+  // The download window shares this session, and Electron grants what no handler denies,
+  // links that start other apps included.
+  mainWindow.webContents.session.setPermissionRequestHandler((wc, _permission, callback) => {
+    callback(wc === mainWindow.webContents)
   })
 
   attachDownloadHandler(mainWindow.webContents.session)
@@ -239,6 +248,7 @@ function createWindow(): void {
       }
       const url = normalizeExternalTargetUrl(rawUrl)
       if (!shouldOpenInSystemBrowser(url, wc.getURL())) {
+        if (!isPageUrl(rawUrl)) event.preventDefault()
         return
       }
       event.preventDefault()

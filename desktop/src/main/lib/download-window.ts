@@ -6,6 +6,9 @@ import contentJs from '@/assets/scripts/main.bjs?raw'
 import { attachWebRtcProtection } from './webrtc.js'
 import { uiClient } from 'main/ipc/ui'
 import { normalizeDownloadUrl } from '@/content/download'
+import { sanitizeDownloadName } from '@/content/blob-download'
+import { isDownloadPageUrl } from './download-hosts'
+import { isHttpUrl } from './link-handling'
 
 async function handleProtocolRequest(req: Request, callback: (url: string) => void): Promise<Response> {
   const url = req.url
@@ -42,9 +45,12 @@ async function handleProtocolRequest(req: Request, callback: (url: string) => vo
 
 export async function openDownloadWindow(url: string) {
   url = normalizeDownloadUrl(url)
+  if (!isHttpUrl(url)) return
   let win: BrowserWindow | undefined
   const webPreferences: WebPreferences = {
-    sandbox: false,
+    sandbox: true,
+    // The window shows a web page: the preload gives it no more than it gives a tab.
+    additionalArguments: ['--nora-tab-guest'],
   }
 
   const download = (videoUrl: string) => {
@@ -81,11 +87,12 @@ export async function openDownloadWindow(url: string) {
   })
 
   attachWebRtcProtection(win.webContents)
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.loadURL(url)
   const ses = session.defaultSession
 
   const saveFile = async (content: string, fileName?: string) => {
-    const name = fileName || 'download'
+    const name = sanitizeDownloadName(fileName || 'download')
     const outputPath = path.join(app.getPath('downloads'), name)
     await fs.writeFile(outputPath, Buffer.from(content, 'base64'))
     uiClient.showDownloadToast(`Download finished: ${outputPath}`, outputPath)
@@ -96,6 +103,8 @@ export async function openDownloadWindow(url: string) {
   }
 
   const onMessage = (e: IpcMainEvent, payload: { type: string; data: any }) => {
+    // Every tab sends its content messages on this channel too.
+    if (!win || e.sender !== win.webContents || !isDownloadPageUrl(e.senderFrame?.url)) return
     if (is.dev) {
       console.log('onMessage', payload)
     }
@@ -110,6 +119,7 @@ export async function openDownloadWindow(url: string) {
         })
         break
       case 'redirect':
+        if (!isDownloadPageUrl(data.url)) return
         void win?.loadURL(data.url).then(() => {
           win?.webContents.executeJavaScript(contentJs)
           win?.webContents.executeJavaScript('window.Nora.getVideoUrl()')
