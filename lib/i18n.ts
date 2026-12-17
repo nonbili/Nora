@@ -6,17 +6,21 @@ import elText from '@/locales/el.json'
 import enText from '@/locales/en.json'
 import esText from '@/locales/es.json'
 import etText from '@/locales/et.json'
+import faText from '@/locales/fa.json'
 import frText from '@/locales/fr.json'
 import huText from '@/locales/hu.json'
 import idText from '@/locales/id.json'
 import itText from '@/locales/it.json'
+import jaText from '@/locales/ja.json'
 import koText from '@/locales/ko.json'
 import lvText from '@/locales/lv.json'
+import nlText from '@/locales/nl.json'
 import plText from '@/locales/pl.json'
 import ptText from '@/locales/pt.json'
 import ptBRText from '@/locales/pt_BR.json'
 import ruText from '@/locales/ru.json'
 import svText from '@/locales/sv.json'
+import thText from '@/locales/th.json'
 import trText from '@/locales/tr.json'
 import ukText from '@/locales/uk.json'
 import viText from '@/locales/vi.json'
@@ -31,17 +35,21 @@ export const supportedI18nLanguages = [
   'en',
   'es',
   'et',
+  'fa',
   'fr',
   'hu',
   'id',
   'it',
+  'ja',
   'ko',
   'lv',
+  'nl',
   'pl',
   'pt',
   'pt_BR',
   'ru',
   'sv',
+  'th',
   'tr',
   'uk',
   'vi',
@@ -69,6 +77,9 @@ const resources: Record<SupportedI18nLanguage, { translation: any }> = {
   et: {
     translation: etText,
   },
+  fa: {
+    translation: faText,
+  },
   fr: {
     translation: frText,
   },
@@ -81,11 +92,17 @@ const resources: Record<SupportedI18nLanguage, { translation: any }> = {
   it: {
     translation: itText,
   },
+  ja: {
+    translation: jaText,
+  },
   ko: {
     translation: koText,
   },
   lv: {
     translation: lvText,
+  },
+  nl: {
+    translation: nlText,
   },
   pl: {
     translation: plText,
@@ -101,6 +118,9 @@ const resources: Record<SupportedI18nLanguage, { translation: any }> = {
   },
   sv: {
     translation: svText,
+  },
+  th: {
+    translation: thText,
   },
   tr: {
     translation: trText,
