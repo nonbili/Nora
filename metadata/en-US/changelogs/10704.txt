@@ -1,0 +1,7 @@
+- Add Xueqiu service and search provider
+- Block ads in X's new web client
+- Show the tab switcher as a bottom sheet on phones
+- Support excluding paths in custom styles and scripts, and fix matching www hosts
+- Fix long-press saving the wrong image on busy pages
+- Move the one hand mode switch to settings
+- Add Japanese, Dutch, Thai and Persian, and complete all other translations
