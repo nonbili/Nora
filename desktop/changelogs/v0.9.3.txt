@@ -1,0 +1,9 @@
+- Add Pinterest service with promoted pin blocking
+- Add Xueqiu service and search provider
+- Block ads in X's new web client and drop repeated posts in X home feeds
+- Add setting to include or skip Instagram Reels in Feed
+- Make three-dot menu actions configurable
+- Support excluding paths in custom styles and scripts, and fix matching www hosts
+- Fix Reddit game filter hiding ordinary posts
+- Improve security: sandbox web pages, isolate the video download window, and only open web, mail and phone links in other apps
+- Add Japanese, Dutch, Thai and Persian, and complete all other translations

@@ -74,6 +74,21 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.9.3" date="2026-12-17">
+      <description>
+        <ul>
+          <li>Add Pinterest service with promoted pin blocking</li>
+          <li>Add Xueqiu service and search provider</li>
+          <li>Block ads in X's new web client and drop repeated posts in X home feeds</li>
+          <li>Add setting to include or skip Instagram Reels in Feed</li>
+          <li>Make three-dot menu actions configurable</li>
+          <li>Support excluding paths in custom styles and scripts, and fix matching www hosts</li>
+          <li>Fix Reddit game filter hiding ordinary posts</li>
+          <li>Improve security: sandbox web pages, isolate the video download window, and only open web, mail and phone links in other apps</li>
+          <li>Add Japanese, Dutch, Thai and Persian, and complete all other translations</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.9.2" date="2026-11-06">
       <description>
         <ul>
