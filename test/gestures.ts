@@ -13,6 +13,7 @@ export class TestGesture {
   failOffsetY() { return this }
   numberOfTaps() { return this }
   minDistance() { return this }
+  maxDistance() { return this }
   onTouchesDown(handler: (...args: any[]) => void) { this.handlers.onTouchesDown = handler; return this }
   onBegin(handler: (...args: any[]) => void) { this.handlers.onBegin = handler; return this }
   onStart(handler: (...args: any[]) => void) { this.handlers.onStart = handler; return this }

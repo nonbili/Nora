@@ -1,11 +1,14 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector, MouseButton, PointerType } from 'react-native-gesture-handler'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useWheelZoom } from './use-wheel-zoom'
 import { isWeb } from '@/lib/utils'
 
-/** Gallery media stays enlarged until pinched back or reset with a double tap. */
+/**
+ * Gallery media stays enlarged until pinched back or reset with a double tap.
+ * The gestures are worklets, so the media keeps up with the finger while the JS thread is busy.
+ */
 export function ZoomableMedia({ children, overlay, enabled = true, onZoomChange, style }: {
   children: ReactNode | ((zoomed: boolean) => ReactNode)
   overlay?: (zoomed: boolean, reset: () => void) => ReactNode
@@ -29,12 +32,14 @@ export function ZoomableMedia({ children, overlay, enabled = true, onZoomChange,
   }, [zoomed, onZoomChange])
 
   const reset = () => {
+    'worklet'
     scale.value = withTiming(1)
     x.value = withTiming(0)
     y.value = withTiming(0)
-    setZoomed(false)
+    runOnJS(setZoomed)(false)
   }
   const clamp = (value: number, dimension: number, zoom: number) => {
+    'worklet'
     const max = dimension * (zoom - 1) / 2
     return Math.max(-max, Math.min(max, value))
   }
@@ -53,37 +58,47 @@ export function ZoomableMedia({ children, overlay, enabled = true, onZoomChange,
     y.value = clamp(y.value - dy, size.height, scale.value)
     return true
   })
-  const pinch = Gesture.Pinch().runOnJS(true).enabled(enabled)
+  const pinch = Gesture.Pinch().enabled(enabled)
     .onStart((event) => {
+      'worklet'
       startScale.value = scale.value
       startX.value = x.value
       startY.value = y.value
       focalX.value = event.focalX - size.width / 2
       focalY.value = event.focalY - size.height / 2
-      setZoomed(true)
+      runOnJS(setZoomed)(true)
     })
     .onUpdate((event) => {
+      'worklet'
       scale.value = Math.max(1, Math.min(5, startScale.value * event.scale))
       x.value = clamp(event.focalX - size.width / 2 - (focalX.value - startX.value) * scale.value / startScale.value, size.width, scale.value)
       y.value = clamp(event.focalY - size.height / 2 - (focalY.value - startY.value) * scale.value / startScale.value, size.height, scale.value)
     })
     .onFinalize(() => {
+      'worklet'
       if (scale.value <= 1.01) reset()
     })
-  const makePan = () => Gesture.Pan().runOnJS(true).enabled(enabled && zoomed).maxPointers(1)
+  const makePan = () => Gesture.Pan().enabled(enabled && zoomed).maxPointers(1)
     .onStart(() => {
+      'worklet'
       startX.value = x.value
       startY.value = y.value
     })
     .onUpdate((event) => {
+      'worklet'
       x.value = clamp(startX.value + event.translationX, size.width, scale.value)
       y.value = clamp(startY.value + event.translationY, size.height, scale.value)
     })
   const touchPan = makePan().onTouchesDown((event, manager) => {
+    'worklet'
     if (isWeb && event.pointerType === PointerType.MOUSE) manager.fail()
   })
   const mousePan = makePan().enabled(isWeb && enabled && zoomed).mouseButton(MouseButton.MIDDLE)
-  const doubleTap = Gesture.Tap().runOnJS(true).numberOfTaps(2).enabled(enabled && zoomed).onEnd(reset)
+  // Without a distance limit, two quick pans count as a double tap and reset the zoom.
+  const doubleTap = Gesture.Tap().numberOfTaps(2).maxDistance(10).enabled(enabled && zoomed).onEnd(() => {
+    'worklet'
+    reset()
+  })
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: x.value }, { translateY: y.value }, { scale: scale.value }],
   }))
