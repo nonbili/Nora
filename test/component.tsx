@@ -9,8 +9,8 @@ import React from 'react'
 
 // Flow-typed react-native internals that bun cannot parse, reached through icon and
 // gesture libraries in the graph.
-mock.module('react-native/Libraries/Utilities/codegenNativeComponent', () => ({ default: () => null }))
-mock.module('react-native/Libraries/Image/resolveAssetSource', () => ({ default: (source: unknown) => source }))
+mock.module('react-native/Libraries/Utilities/codegenNativeComponent', () => ({ __esModule: true, default: () => null }))
+mock.module('react-native/Libraries/Image/resolveAssetSource', () => ({ __esModule: true, default: (source: unknown) => source }))
 
 mock.module('@react-native-vector-icons/material-icons', () => ({ default: () => null }))
 mock.module('@react-native-vector-icons/ant-design', () => ({ default: () => null }))
