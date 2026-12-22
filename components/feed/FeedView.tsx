@@ -6,6 +6,7 @@ import { Image } from 'expo-image'
 import { t } from 'i18next'
 import { NouText } from '../NouText'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { runOnJS, scrollTo, useAnimatedRef, useScrollOffset } from 'react-native-reanimated'
 import { TimelineZoom } from './TimelineZoom'
 import { FeedPostText } from './FeedPostText'
 import { openFeedOverlay } from '@/lib/open-feed-overlay'
@@ -518,14 +519,21 @@ export const FeedView: React.FC<{
   // What was unread when the tab was switched to stays marked while it is shown, as does what comes in since.
   const [unreadOnShow, setUnreadOnShow] = useState<{ keys: Set<string>; at: number }>(() => ({ keys: new Set(), at: 0 }))
   const [now, setNow] = useState(() => Date.now())
-  const listRef = useRef<FlatList<WatchPost>>(null)
-  const listScrollY = useRef(0)
-  const onTimelineScaleChange = (oldScale: number, newScale: number, focalY: number) => {
-    const offset = Math.max(0, listScrollY.current + focalY * (1 / oldScale - 1 / newScale))
-    listScrollY.current = offset
-    // Scaling is not a user scroll that should hide or reveal the toolbar.
+  const listRef = useAnimatedRef<FlatList<WatchPost>>()
+  const listScrollY = useScrollOffset(listRef)
+  // Scaling is not a user scroll that should hide or reveal the toolbar.
+  const onScaleScroll = (offset: number) => {
     lastScrollY.current = offset
-    listRef.current?.scrollToOffset({ offset, animated: false })
+    scrollRun.current = 0
+  }
+  const onTimelineScaleChange = (oldScale: number, newScale: number, focalY: number) => {
+    'worklet'
+    const offset = Math.max(0, listScrollY.value + focalY * (1 / oldScale - 1 / newScale))
+    listScrollY.value = offset
+    // The web scrollTo is given the DOM element, which takes no `y`.
+    if (isWeb) listRef.current?.scrollToOffset({ offset, animated: false })
+    else scrollTo(listRef, 0, offset, false)
+    runOnJS(onScaleScroll)(offset)
   }
   // The profiles a refresh by hand asks for: the one shown, those of the timeline, or all.
   const shownKeysRef = useRef<string[] | undefined>(undefined)
@@ -640,7 +648,7 @@ export const FeedView: React.FC<{
   const listKey = mediaOnly ? `grid-${columns}` : 'list'
   useEffect(() => {
     // A different list mounts at zero without necessarily emitting onScroll.
-    listScrollY.current = 0
+    listScrollY.value = 0
     lastScrollY.current = 0
     scrollRun.current = 0
   }, [listKey])
@@ -1194,7 +1202,6 @@ export const FeedView: React.FC<{
           ref={listRef}
           onScroll={(event) => {
             const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent
-            listScrollY.current = contentOffset.y
             // Overscroll and its rebound are not a change in the user's scroll direction.
             const y = Math.max(0, Math.min(contentOffset.y, Math.max(0, contentSize.height - layoutMeasurement.height)))
             if (!isWeb) onListScroll(y)

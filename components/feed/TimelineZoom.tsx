@@ -1,22 +1,31 @@
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector, MouseButton, PointerType } from 'react-native-gesture-handler'
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useWheelZoom } from './use-wheel-zoom'
 import { isWeb } from '@/lib/utils'
 
-/** Keep the list's width fixed: magnify it without reflowing or remounting its rows. */
+/**
+ * Keep the list's width fixed: magnify it without reflowing or remounting its rows.
+ * The gestures are worklets, so the timeline keeps up with the fingers while the JS thread is busy.
+ */
 export function TimelineZoom({ children, onScaleChange }: {
   children: ReactNode
+  /** A worklet, so that the list is scrolled in the same frame as it is scaled. */
   onScaleChange: (oldScale: number, newScale: number, focalY: number) => void
 }) {
   const scale = useSharedValue(1)
   const x = useSharedValue(0)
-  const start = useRef({ scale: 1, x: 0, focalX: 0 })
-  const panX = useSharedValue(0)
+  const startScale = useSharedValue(1)
+  const startX = useSharedValue(0)
+  const focalX = useSharedValue(0)
+  const pointers = useSharedValue(0)
   const [zoomed, setZoomed] = useState(false)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const clampX = (value: number, zoom: number) => Math.max(size.width * (1 - zoom), Math.min(0, value))
+  const clampX = (value: number, zoom: number) => {
+    'worklet'
+    return Math.max(size.width * (1 - zoom), Math.min(0, value))
+  }
   const changeScale = (next: number, focalX: number, focalY: number) => {
     const previous = scale.value
     const zoom = Math.max(1, Math.min(3, next))
@@ -34,23 +43,41 @@ export function TimelineZoom({ children, onScaleChange }: {
     x.value = clampX(x.value - dx, scale.value)
     return true
   })
-  const pinch = Gesture.Pinch().runOnJS(true)
+  const pinch = Gesture.Pinch()
     .onStart((event) => {
-      start.current = { scale: scale.value, x: x.value, focalX: event.focalX }
+      'worklet'
+      startScale.value = scale.value
+      focalX.value = event.focalX
+      pointers.value = event.numberOfPointers
     })
     .onUpdate((event) => {
-      const zoom = Math.max(1, Math.min(3, start.current.scale * event.scale))
+      'worklet'
+      const zoom = Math.max(1, Math.min(3, startScale.value * event.scale))
       const previous = scale.value
-      x.value = clampX(event.focalX - (start.current.focalX - start.current.x) * zoom / start.current.scale, zoom)
+      // The focal point moves to the finger left when the other is lifted: follow it from there.
+      if (pointers.value !== event.numberOfPointers) focalX.value = event.focalX
+      pointers.value = event.numberOfPointers
+      x.value = clampX(event.focalX - (focalX.value - x.value) * zoom / previous, zoom)
+      focalX.value = event.focalX
       scale.value = zoom
       onScaleChange(previous, zoom, event.focalY)
     })
-    .onFinalize(() => setZoomed(scale.value > 1.01))
-  const makePan = () => Gesture.Pan().runOnJS(true).enabled(zoomed).maxPointers(1)
+    .onFinalize(() => {
+      'worklet'
+      runOnJS(setZoomed)(scale.value > 1.01)
+    })
+  const makePan = () => Gesture.Pan().enabled(zoomed).maxPointers(1)
     .activeOffsetX([-10, 10]).failOffsetY([-10, 10])
-    .onStart(() => { panX.value = x.value })
-    .onUpdate((event) => { x.value = clampX(panX.value + event.translationX, scale.value) })
+    .onStart(() => {
+      'worklet'
+      startX.value = x.value
+    })
+    .onUpdate((event) => {
+      'worklet'
+      x.value = clampX(startX.value + event.translationX, scale.value)
+    })
   const touchPan = makePan().onTouchesDown((event, manager) => {
+    'worklet'
     if (isWeb && event.pointerType === PointerType.MOUSE) manager.fail()
   })
   const mousePan = makePan().enabled(isWeb && zoomed).mouseButton(MouseButton.MIDDLE)

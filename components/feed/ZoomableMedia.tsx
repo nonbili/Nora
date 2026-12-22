@@ -24,6 +24,7 @@ export function ZoomableMedia({ children, overlay, enabled = true, onZoomChange,
   const startY = useSharedValue(0)
   const focalX = useSharedValue(0)
   const focalY = useSharedValue(0)
+  const pointers = useSharedValue(0)
   const [zoomed, setZoomed] = useState(false)
   const [size, setSize] = useState({ width: 0, height: 0 })
   useEffect(() => {
@@ -62,17 +63,28 @@ export function ZoomableMedia({ children, overlay, enabled = true, onZoomChange,
     .onStart((event) => {
       'worklet'
       startScale.value = scale.value
-      startX.value = x.value
-      startY.value = y.value
       focalX.value = event.focalX - size.width / 2
       focalY.value = event.focalY - size.height / 2
+      pointers.value = event.numberOfPointers
       runOnJS(setZoomed)(true)
     })
     .onUpdate((event) => {
       'worklet'
-      scale.value = Math.max(1, Math.min(5, startScale.value * event.scale))
-      x.value = clamp(event.focalX - size.width / 2 - (focalX.value - startX.value) * scale.value / startScale.value, size.width, scale.value)
-      y.value = clamp(event.focalY - size.height / 2 - (focalY.value - startY.value) * scale.value / startScale.value, size.height, scale.value)
+      const previous = scale.value
+      const next = Math.max(1, Math.min(5, startScale.value * event.scale))
+      const dx = event.focalX - size.width / 2
+      const dy = event.focalY - size.height / 2
+      // The focal point moves to the finger left when the other is lifted: follow it from there.
+      if (pointers.value !== event.numberOfPointers) {
+        focalX.value = dx
+        focalY.value = dy
+      }
+      pointers.value = event.numberOfPointers
+      x.value = clamp(dx - (focalX.value - x.value) * next / previous, size.width, next)
+      y.value = clamp(dy - (focalY.value - y.value) * next / previous, size.height, next)
+      focalX.value = dx
+      focalY.value = dy
+      scale.value = next
     })
     .onFinalize(() => {
       'worklet'

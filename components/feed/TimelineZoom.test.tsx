@@ -29,10 +29,12 @@ it('magnifies a fixed list layout around the focal point without rendering its c
   const viewport = renderer.root.findAllByType('View' as never).find((node) => node.props.onLayout)!
   await act(async () => viewport.props.onLayout({ nativeEvent: { layout: { width: 390, height: 844 } } }))
   const pinch = () => (detector().props.gesture.gestures as TestGesture[])[0]
-  await act(async () => pinch().handlers.onStart({ focalX: 100, focalY: 200 }))
-  await act(async () => pinch().handlers.onUpdate({ scale: 2, focalX: 100, focalY: 200 }))
+  await act(async () => pinch().handlers.onStart({ focalX: 100, focalY: 200, numberOfPointers: 2 }))
+  await act(async () => pinch().handlers.onUpdate({ scale: 2, focalX: 100, focalY: 200, numberOfPointers: 2 }))
+  // Lifting a finger moves the focal point to the one left, which must not move the content.
+  await act(async () => pinch().handlers.onUpdate({ scale: 2, focalX: 40, focalY: 200, numberOfPointers: 1 }))
   await act(async () => pinch().handlers.onFinalize())
-  expect(onScaleChange).toHaveBeenLastCalledWith(1, 2, 200)
+  expect(onScaleChange).toHaveBeenNthCalledWith(1, 1, 2, 200)
   const style = renderer.root.findByType('Animated.View' as never).props.style
   expect(style.width).toBe(390)
   expect(style.height).toBe(422)
