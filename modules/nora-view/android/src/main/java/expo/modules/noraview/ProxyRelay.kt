@@ -4,6 +4,7 @@ import java.io.Closeable
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.Proxy
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.Base64
@@ -14,6 +15,15 @@ internal data class ProxyEndpoint(
   val type: String, val host: String, val port: Int,
   val username: String, val password: String,
 )
+
+/** The same proxy for java.net connections; `relayPort` is set when a ProxyRelay adds the credentials. */
+internal fun ProxyEndpoint.toJavaProxy(relayPort: Int?): Proxy = when {
+  relayPort != null -> Proxy(Proxy.Type.SOCKS, InetSocketAddress.createUnresolved("127.0.0.1", relayPort))
+  else -> Proxy(
+    if (type == "socks") Proxy.Type.SOCKS else Proxy.Type.HTTP,
+    InetSocketAddress.createUnresolved(host.removeSurrounding("[", "]"), port),
+  )
+}
 
 /** Loopback SOCKS5 endpoint; only the upstream connection sees credentials. */
 internal class ProxyRelay(

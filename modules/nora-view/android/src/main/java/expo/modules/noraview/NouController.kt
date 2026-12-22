@@ -91,6 +91,8 @@ class NouController {
   private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
   internal var settings = NoraSettings()
   internal var i18nStrings = mutableMapOf<String, String>()
+  /** The proxy the WebViews browse through. Requests made outside them have to pass it on. */
+  @Volatile internal var browsingProxy: java.net.Proxy? = null
   internal var logFn: LogFn? = null
   private var blockingPreferences: SharedPreferences? = null
   private val blockingState = NoraBlockingStateStore()

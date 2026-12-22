@@ -734,6 +734,12 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       }
 
       menu.add(nouController.t("menu_saveImage")).setOnMenuItemClickListener(onDownload)
+      if (canShareImage(imageTargetUrl)) {
+        menu.add(nouController.t("menu_shareImage")).setOnMenuItemClickListener {
+          shareImage(activity, webView, imageTargetUrl, nouController::t)
+          true
+        }
+      }
       menu.add(nouController.t("menu_openImageInNewTab")).setOnMenuItemClickListener(openInNewTab(imageTargetUrl, "image"))
       menu.add(nouController.t("menu_copyImageLink")).setOnMenuItemClickListener(copyUrl("image", imageTargetUrl))
       if (linkUrl != null && linkUrl != imageTargetUrl) {
@@ -1641,17 +1647,13 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         val type = systemMimeTypes.mimeTypeFor(name.substringAfterLast('.', "").lowercase()) ?: mimeType
           ?: "application/octet-stream"
         val userAgent = webView.settings.userAgentString
-        val referer = webView.url
-        val cookies = if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-          WebViewCompat.getProfile(webView).cookieManager
-        } else {
-          CookieManager.getInstance()
-        }
+        val pageUrl = webView.url
+        val cookies = cookieManagerFor(webView)
         val uri = createDownloadDocument(activity, name, type) ?: return@launch
         destination = uri
         Toast.makeText(context, nouController.t("toast_savingFile"), Toast.LENGTH_LONG).show()
         withContext(Dispatchers.IO) {
-          copyDownload(url, userAgent, referer, cookies::getCookie) {
+          copyDownload(url, userAgent, pageUrl, cookies::getCookie, nouController.browsingProxy) {
             context.contentResolver.openOutputStream(uri, "w")
               ?: throw IOException("Cannot open download destination")
           }

@@ -3,7 +3,10 @@ package expo.modules.noraview
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.net.ServerSocket
+import java.net.URL
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertArrayEquals
@@ -58,14 +61,14 @@ class NoraDownloadTest {
       }
     }.use { server ->
       val output = ByteArrayOutputStream()
-      copyDownload("${server.url}/start", "Nora test", "https://example.com/", {
+      copyDownload("${server.url}/start", "Nora test", "http://example.com/private?token=1", {
         if (it.endsWith("/start")) "session=original" else "session=redirected"
       }) { output }
       server.await()
       assertArrayEquals(bytes, output.toByteArray())
       assertEquals(listOf(
-        listOf("/start", "Nora test", "https://example.com/", "session=original"),
-        listOf("/file", "Nora test", "https://example.com/", "session=redirected")
+        listOf("/start", "Nora test", "http://example.com/", "session=original"),
+        listOf("/file", "Nora test", "http://example.com/", "session=redirected")
       ), server.requests.map { listOf(it["path"], it["user-agent"], it["referer"], it["cookie"]) })
     }
   }
@@ -83,6 +86,51 @@ class NoraDownloadTest {
       }
       server.await()
     }
+  }
+
+  @Test
+  fun sendsEveryRequestThroughTheProxy() {
+    DownloadTestServer(2) { path ->
+      if (path.endsWith("/start")) {
+        "HTTP/1.1 302 Found\r\nLocation: http://cdn.invalid/file\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()
+      } else {
+        "HTTP/1.1 200 OK\r\nContent-Length: 1\r\nConnection: close\r\n\r\nx".toByteArray()
+      }
+    }.use { server ->
+      val proxy = ProxyEndpoint("http", "127.0.0.1", URL(server.url).port, "", "").toJavaProxy(null)
+      copyDownload("http://image.invalid/start", "Nora", null, { null }, proxy) { ByteArrayOutputStream() }
+      server.await()
+      assertEquals(listOf("http://image.invalid/start", "http://cdn.invalid/file"), server.requests.map { it["path"] })
+    }
+  }
+
+  @Test
+  fun javaProxyMatchesTheBrowsingProxy() {
+    val socks = ProxyEndpoint("socks", "[::1]", 1080, "", "").toJavaProxy(null)
+    assertEquals(Proxy.Type.SOCKS, socks.type())
+    assertEquals("::1", (socks.address() as InetSocketAddress).hostString)
+    val relay = ProxyEndpoint("http", "proxy.example", 80, "user", "pw").toJavaProxy(4321)
+    assertEquals(Proxy(Proxy.Type.SOCKS, InetSocketAddress.createUnresolved("127.0.0.1", 4321)), relay)
+  }
+
+  @Test
+  fun returnsTheContentType() {
+    DownloadTestServer(1) {
+      "HTTP/1.1 200 OK\r\nContent-Type: image/svg+xml\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()
+    }.use { server ->
+      assertEquals("image/svg+xml", copyDownload(server.url, "Nora", null, { null }) { ByteArrayOutputStream() })
+      server.await()
+    }
+  }
+
+  @Test
+  fun refererFollowsTheBrowsersDefaultPolicy() {
+    val page = "https://user:pw@example.com/a?b=1#secret"
+    assertEquals("https://example.com/a?b=1", refererFor(page, URL("https://example.com:443/i.jpg")))
+    assertEquals("https://example.com/", refererFor(page, URL("https://cdn.example.com/i.jpg")))
+    assertEquals(null, refererFor(page, URL("http://example.com/i.jpg")))
+    assertEquals(null, refererFor("about:blank", URL("https://example.com/i.jpg")))
+    assertEquals(null, refererFor(null, URL("https://example.com/i.jpg")))
   }
 
   @Test

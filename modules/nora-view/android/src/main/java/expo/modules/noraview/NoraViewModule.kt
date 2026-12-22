@@ -83,6 +83,7 @@ class NoraViewModule : Module() {
         proxyEndpoint = next
         previous?.close()
       }
+      nouController.browsingProxy = next?.toJavaProxy(proxyRelay?.port)
       val rule = proxyRelay?.let { "socks://127.0.0.1:${it.port}" } ?: next?.let {
         val scheme = if (it.type == "socks") "socks" else "http"
         val host = if (it.host.contains(':') && !it.host.startsWith('[')) "[${it.host}]" else it.host
@@ -160,6 +161,8 @@ class NoraViewModule : Module() {
       proxyRelay?.close()
       proxyRelay = null
       proxyEndpoint = null
+      // browsingProxy is kept: the WebView override outlives this module too, and a request
+      // to a closed relay fails instead of going out directly.
       lastProxyKey = null
       nouController.downloadPicker.cancelAll()
     }

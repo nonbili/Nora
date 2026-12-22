@@ -3,26 +3,50 @@ package expo.modules.noraview
 import java.io.IOException
 import java.io.OutputStream
 import java.net.HttpURLConnection
+import java.net.MalformedURLException
+import java.net.Proxy
 import java.net.URL
 
-/** Streams the response without buffering a video in memory. Cookies follow each redirect's host. */
+private fun origin(url: URL): String {
+  val port = if (url.port == -1 || url.port == url.defaultPort) "" else ":${url.port}"
+  return "${url.protocol}://${url.host.lowercase()}$port"
+}
+
+/** Browsers' default policy, strict-origin-when-cross-origin: other sites only learn the page's origin. */
+internal fun refererFor(page: String?, target: URL): String? {
+  val url = try {
+    URL(page ?: return null)
+  } catch (_: MalformedURLException) {
+    return null
+  }
+  if (url.protocol != "https" && url.protocol != "http") return null
+  if (origin(url) == origin(target)) return origin(url) + url.file.ifEmpty { "/" }
+  if (url.protocol == "https" && target.protocol != "https") return null
+  return origin(url) + "/"
+}
+
+/**
+ * Streams the response without buffering a video in memory. Cookies and the referer follow each
+ * redirect's host. A `proxy` is used for every request, never falling back to a direct one. Returns the Content-Type of the final response.
+ */
 internal fun copyDownload(
   url: String,
   userAgent: String,
-  referer: String?,
+  pageUrl: String?,
   cookieForUrl: (String) -> String?,
+  proxy: Proxy? = null,
   openOutput: () -> OutputStream
-) {
+): String? {
   var target = URL(url)
   repeat(10) {
     require(target.protocol == "https" || target.protocol == "http") { "Unsupported download URL" }
-    val connection = target.openConnection() as HttpURLConnection
+    val connection = (if (proxy == null) target.openConnection() else target.openConnection(proxy)) as HttpURLConnection
     try {
       connection.instanceFollowRedirects = false
       connection.connectTimeout = 30000
       connection.readTimeout = 30000
       connection.setRequestProperty("User-Agent", userAgent)
-      referer?.let { connection.setRequestProperty("Referer", it) }
+      refererFor(pageUrl, target)?.let { connection.setRequestProperty("Referer", it) }
       cookieForUrl(target.toString())?.let { connection.setRequestProperty("Cookie", it) }
       val status = connection.responseCode
       if (status in listOf(301, 302, 303, 307, 308)) {
@@ -33,7 +57,7 @@ internal fun copyDownload(
         connection.inputStream.use { input ->
           openOutput().use { input.copyTo(it) }
         }
-        return
+        return connection.contentType
       }
     } finally {
       connection.disconnect()

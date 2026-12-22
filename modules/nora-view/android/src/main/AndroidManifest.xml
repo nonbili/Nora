@@ -12,5 +12,14 @@
       android:resizeableActivity="true"
       android:theme="@android:style/Theme.Material.NoActionBar"
       android:windowSoftInputMode="adjustResize" />
+    <provider
+      android:name="expo.modules.noraview.NoraShareProvider"
+      android:authorities="${applicationId}.NoraShareProvider"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/nora_share_paths" />
+    </provider>
   </application>
 </manifest>

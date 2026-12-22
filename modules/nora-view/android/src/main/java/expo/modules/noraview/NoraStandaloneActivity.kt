@@ -108,6 +108,7 @@ class NoraStandaloneActivity : Activity() {
     ?: getSharedPreferences("nora.locale", Context.MODE_PRIVATE).getString(key, null)
     ?: when (key) {
       "menu_saveImage" -> "Save image"
+      "menu_shareImage" -> "Share image"
       "menu_openImageInNewTab" -> "Open image in new tab"
       "menu_copyImageLink" -> "Copy image link"
       "menu_openInNewTab" -> "Open in new tab"
@@ -315,6 +316,10 @@ class NoraStandaloneActivity : Activity() {
       WebView.HitTestResult.IMAGE_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
         menu.add(t("menu_saveImage")).setOnMenuItemClickListener {
           saveImage(url)
+          true
+        }
+        menu.add(t("menu_shareImage")).setOnMenuItemClickListener {
+          shareImage(this, webView, url, ::t)
           true
         }
         menu.add(t("menu_openImageInNewTab")).setOnMenuItemClickListener {

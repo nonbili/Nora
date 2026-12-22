@@ -131,6 +131,7 @@
   },
   "native": {
     "menu_saveImage": "Save image",
+    "menu_shareImage": "Share image",
     "menu_copyImageLink": "Copy image link",
     "menu_copyLink": "Copy link",
     "menu_openInProfile": "Open in profile",
