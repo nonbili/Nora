@@ -370,7 +370,7 @@ object NoraShortcuts {
   // unknown path with its whole HTML shell, and there is no point streaming that in only
   // for BitmapFactory to reject it.
   private fun download(iconUrl: String, requireImage: Boolean = false): ByteArray? {
-    val connection = URL(iconUrl).openConnection() as HttpURLConnection
+    val connection = openConnection(URL(iconUrl), NoraProxy.javaProxy)
     return try {
       connection.connectTimeout = ICON_TIMEOUT_MS
       connection.readTimeout = ICON_TIMEOUT_MS

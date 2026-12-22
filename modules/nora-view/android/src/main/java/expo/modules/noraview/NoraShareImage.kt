@@ -128,7 +128,7 @@ private fun fetchSharedImage(
   try {
     if (!folder.mkdirs()) throw IOException("Cannot create share folder")
     val download = File(folder, "download")
-    val contentType = copyDownload(url, userAgent, pageUrl, cookies::getCookie, nouController.browsingProxy) {
+    val contentType = copyDownload(url, userAgent, pageUrl, cookies::getCookie, NoraProxy.javaProxy) {
       LimitedOutputStream(download.outputStream(), SHARED_IMAGE_MAX_BYTES)
     }
     if (download.length() == 0L) throw IOException("Empty image")

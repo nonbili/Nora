@@ -15,8 +15,6 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.webkit.ProfileStore
-import androidx.webkit.ProxyConfig
-import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
@@ -38,10 +36,6 @@ class NoraViewModule : Module() {
     sendEvent("log", mapOf("msg" to msg))
   }
 
-  private var lastProxyKey: String? = null
-  private var proxyEndpoint: ProxyEndpoint? = null
-  private var proxyRelay: ProxyRelay? = null
-
   // "www.example.com" -> www.example.com, .www.example.com, example.com,
   // .example.com. Stops at two labels so we never walk up to a bare TLD, and
   // leaves IP literals alone.
@@ -62,61 +56,6 @@ class NoraViewModule : Module() {
       current = labels.drop(1).joinToString(".")
     }
     return domains
-  }
-
-  private fun applyProxy(settings: NoraSettings) {
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) {
-      val next = if (settings.proxyEnabled && settings.proxyHost.isNotBlank()) {
-        ProxyEndpoint(settings.proxyType, settings.proxyHost.trim(),
-          if (settings.proxyPort.isBlank()) {
-            if (settings.proxyType == "socks") 1080 else 80
-          } else settings.proxyPort.toIntOrNull()?.takeIf { it in 1..65535 }
-            ?: throw IllegalArgumentException("Invalid proxy port"),
-          settings.proxyUsername, settings.proxyPassword)
-      } else null
-      if (next != proxyEndpoint || proxyRelay?.isClosed == true) {
-        val replacement = next?.takeIf { it.username.isNotEmpty() || it.password.isNotEmpty() }?.let {
-          ProxyRelay(it) { log("Proxy relay stopped; reapply proxy settings to retry") }
-        }
-        val previous = proxyRelay
-        proxyRelay = replacement
-        proxyEndpoint = next
-        previous?.close()
-      }
-      nouController.browsingProxy = next?.toJavaProxy(proxyRelay?.port)
-      val rule = proxyRelay?.let { "socks://127.0.0.1:${it.port}" } ?: next?.let {
-        val scheme = if (it.type == "socks") "socks" else "http"
-        val host = if (it.host.contains(':') && !it.host.startsWith('[')) "[${it.host}]" else it.host
-        "$scheme://$host:${it.port}"
-      }
-      val proxyKey = rule ?: ""
-      if (proxyKey == lastProxyKey) {
-        return
-      }
-      val executor = java.util.concurrent.Executor { command -> command.run() }
-      if (rule != null) {
-        val proxyConfig = ProxyConfig.Builder()
-          .addProxyRule(rule)
-          .build()
-        try {
-          ProxyController.getInstance().setProxyOverride(proxyConfig, executor, Runnable {
-            log("proxy override applied")
-          })
-          lastProxyKey = proxyKey
-        } catch (e: Exception) {
-          log("Could not apply proxy settings")
-        }
-      } else {
-        try {
-          ProxyController.getInstance().clearProxyOverride(executor, Runnable {
-            log("proxy override cleared")
-          })
-          lastProxyKey = proxyKey
-        } catch (e: Exception) {
-          log("clearProxyOverride failed: ${e.message}")
-        }
-      }
-    }
   }
 
   init {
@@ -158,12 +97,6 @@ class NoraViewModule : Module() {
     }
 
     OnDestroy {
-      proxyRelay?.close()
-      proxyRelay = null
-      proxyEndpoint = null
-      // browsingProxy is kept: the WebView override outlives this module too, and a request
-      // to a closed relay fails instead of going out directly.
-      lastProxyKey = null
       nouController.downloadPicker.cancelAll()
     }
 
@@ -188,7 +121,7 @@ class NoraViewModule : Module() {
         ?.putBoolean("askDownloadDestination", settings.askDownloadDestination)
         ?.putString("downloadFolder", settings.downloadFolder)
         ?.apply()
-      applyProxy(settings)
+      NoraProxy.configure(appContext.reactContext, settings)
     }
 
     // On the main queue, and awaited by the caller: the per-site switch reloads

@@ -25,6 +25,10 @@ internal fun refererFor(page: String?, target: URL): String? {
   return origin(url) + "/"
 }
 
+/** Goes through `proxy` when there is one, never falling back to a direct connection. */
+internal fun openConnection(url: URL, proxy: Proxy?): HttpURLConnection =
+  (if (proxy == null) url.openConnection() else url.openConnection(proxy)) as HttpURLConnection
+
 /**
  * Streams the response without buffering a video in memory. Cookies and the referer follow each
  * redirect's host. A `proxy` is used for every request, never falling back to a direct one. Returns the Content-Type of the final response.
@@ -40,7 +44,7 @@ internal fun copyDownload(
   var target = URL(url)
   repeat(10) {
     require(target.protocol == "https" || target.protocol == "http") { "Unsupported download URL" }
-    val connection = (if (proxy == null) target.openConnection() else target.openConnection(proxy)) as HttpURLConnection
+    val connection = openConnection(target, proxy)
     try {
       connection.instanceFollowRedirects = false
       connection.connectTimeout = 30000

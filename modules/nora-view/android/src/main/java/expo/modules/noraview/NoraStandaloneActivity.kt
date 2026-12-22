@@ -32,12 +32,14 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.io.ByteArrayInputStream
+import java.io.OutputStream
 import androidx.webkit.ScriptHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import androidx.webkit.WebViewCompat
@@ -114,6 +116,8 @@ class NoraStandaloneActivity : Activity() {
       "menu_openInNewTab" -> "Open in new tab"
       "menu_copyLink" -> "Copy link"
       "toast_downloadStarted" -> "Download started"
+      "toast_savingFile" -> "Saving file…"
+      "toast_proxyUnavailable" -> "Could not apply the proxy. Open Nora to check its settings."
       "toast_downloadSucceeded" -> "Download succeeded"
       "toast_downloadFolderUnavailable" -> "Can't access the download folder, choose it again in Settings"
       else -> "Download failed"
@@ -153,9 +157,16 @@ class NoraStandaloneActivity : Activity() {
     val launchIntent = intent
     blockingScope.launch {
       val scripts = withContext(Dispatchers.IO) {
+        if (!NoraProxy.restore(applicationContext)) return@withContext null
         nouController.restoreBlocking(applicationContext)
         Pair(assets.open("nora-standalone.js").bufferedReader().use { it.readText() },
           assets.open("nora-youtube.js").bufferedReader().use { it.readText() })
+      }
+      if (scripts == null) {
+        // Never load the site without the proxy the user has set.
+        Toast.makeText(applicationContext, t("toast_proxyUnavailable"), Toast.LENGTH_LONG).show()
+        finishAndRemoveTask()
+        return@launch
       }
       contentScript = scripts.first
       youtubeScript = scripts.second
@@ -378,7 +389,12 @@ class NoraStandaloneActivity : Activity() {
       val name = URLUtil.guessFileName(url, null, mimeType)
       val prefs = getSharedPreferences("nora.standalone", Context.MODE_PRIVATE)
       val folder = prefs.getString("downloadFolder", nouController.settings.downloadFolder).orEmpty()
-      if (prefs.getBoolean("askDownloadDestination", nouController.settings.askDownloadDestination)) {
+      // DownloadManager runs in the system and can't use Nora's proxy.
+      val viaProxy = NoraProxy.javaProxy != null
+      if (
+        prefs.getBoolean("askDownloadDestination", nouController.settings.askDownloadDestination) ||
+        (viaProxy && folder.isEmpty() && !NoraDownloadsDirectory.isWritable)
+      ) {
         pendingImageUrl = url
         startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
           addCategory(Intent.CATEGORY_OPENABLE)
@@ -387,6 +403,11 @@ class NoraStandaloneActivity : Activity() {
         }, SAVE_IMAGE_REQUEST)
       } else if (folder.isNotEmpty()) {
         saveImageToFolder(url, folder, name, mimeType)
+      } else if (viaProxy) {
+        val app = applicationContext
+        val fetch = imageFetcher(url)
+        Toast.makeText(this, t("toast_savingFile"), Toast.LENGTH_LONG).show()
+        saveInBackground("toast_downloadSucceeded") { NoraDownloadsDirectory.save(app, name, mimeType, fetch) }
       } else {
         val request = DownloadManager.Request(Uri.parse(url))
           .setMimeType(mimeType)
@@ -418,33 +439,48 @@ class NoraStandaloneActivity : Activity() {
     }.start()
   }
 
+  /**
+   * Fetches as the page would. Reads the WebView, so it has to be called on the main thread, and
+   * the returned function on another one.
+   */
+  private fun imageFetcher(url: String): (() -> OutputStream) -> Unit {
+    val userAgent = webView.settings.userAgentString
+    val page = webView.url
+    val cookies = cookieManagerFor(webView)
+    val app = applicationContext
+    return { open ->
+      // The save dialog can return to a new process that has no proxy yet.
+      check(runBlocking { NoraProxy.restore(app) }) { "Proxy unavailable" }
+      copyDownload(url, userAgent, page, cookies::getCookie, NoraProxy.javaProxy, open)
+    }
+  }
+
   private fun saveImageToDocument(url: String, destination: Uri) {
     val app = applicationContext
-    val userAgent = webView.settings.userAgentString
+    val fetch = imageFetcher(url)
+    saveInBackground("toast_fileSaved") {
+      try {
+        fetch { app.contentResolver.openOutputStream(destination) ?: error("Cannot open destination") }
+      } catch (error: Exception) {
+        runCatching { android.provider.DocumentsContract.deleteDocument(app.contentResolver, destination) }
+        throw error
+      }
+    }
+  }
+
+  private fun saveInBackground(successKey: String, save: () -> Unit) {
+    val app = applicationContext
     Thread {
       val message = try {
-        val connection = java.net.URL(url).openConnection().apply {
-          connectTimeout = 30000
-          readTimeout = 30000
-          setRequestProperty("User-Agent", userAgent)
-        }
-        connection.getInputStream().use { input ->
-          (app.contentResolver.openOutputStream(destination) ?: error("Cannot open destination")).use { output ->
-            input.copyTo(output)
-          }
-        }
-        "toast_fileSaved"
+        save()
+        successKey
       } catch (_: Exception) {
-        try {
-          android.provider.DocumentsContract.deleteDocument(app.contentResolver, destination)
-        } catch (_: Exception) {
-        }
         "toast_downloadFailed"
       }
       android.os.Handler(android.os.Looper.getMainLooper()).post {
         val label = nouController.i18nStrings[message]
           ?: app.getSharedPreferences("nora.locale", Context.MODE_PRIVATE).getString(message, null)
-          ?: if (message == "toast_fileSaved") "File saved" else "Download failed"
+          ?: if (message == successKey) "File saved" else "Download failed"
         Toast.makeText(app, label, Toast.LENGTH_LONG).show()
       }
     }.start()

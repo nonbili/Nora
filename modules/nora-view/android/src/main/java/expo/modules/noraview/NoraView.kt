@@ -1597,8 +1597,13 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       return
     }
 
-    if (nouController.settings.askDownloadDestination || nouController.settings.downloadFolder.isNotEmpty()) {
-      downloadToDocument(activity, url, fileName, mimeType)
+    // DownloadManager runs in the system and can't use Nora's proxy.
+    if (
+      nouController.settings.askDownloadDestination ||
+      nouController.settings.downloadFolder.isNotEmpty() ||
+      NoraProxy.javaProxy != null
+    ) {
+      downloadInApp(activity, url, fileName, mimeType)
       return
     }
 
@@ -1639,7 +1644,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     return nouController.downloadPicker.createDocument(activity, fileName, mimeType)
   }
 
-  private fun downloadToDocument(activity: Activity, url: String, fileName: String?, mimeType: String?) {
+  private fun downloadInApp(activity: Activity, url: String, fileName: String?, mimeType: String?) {
     CoroutineScope(Dispatchers.Main).launch {
       var destination: Uri? = null
       try {
@@ -1649,11 +1654,23 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         val userAgent = webView.settings.userAgentString
         val pageUrl = webView.url
         val cookies = cookieManagerFor(webView)
-        val uri = createDownloadDocument(activity, name, type) ?: return@launch
+        val settings = nouController.settings
+        if (!settings.askDownloadDestination && settings.downloadFolder.isEmpty() && NoraDownloadsDirectory.isWritable) {
+          Toast.makeText(context, nouController.t("toast_savingFile"), Toast.LENGTH_LONG).show()
+          val saved = withContext(Dispatchers.IO) {
+            NoraDownloadsDirectory.save(context, name, type) { open ->
+              copyDownload(url, userAgent, pageUrl, cookies::getCookie, NoraProxy.javaProxy, open)
+            }
+          }
+          Toast.makeText(context, nouController.t("toast_downloadSucceeded"), Toast.LENGTH_LONG).show()
+          notifySaved(saved, name, type)
+          return@launch
+        }
+        val uri = createDownloadDocument(activity, name, type, settings) ?: return@launch
         destination = uri
         Toast.makeText(context, nouController.t("toast_savingFile"), Toast.LENGTH_LONG).show()
         withContext(Dispatchers.IO) {
-          copyDownload(url, userAgent, pageUrl, cookies::getCookie, nouController.browsingProxy) {
+          copyDownload(url, userAgent, pageUrl, cookies::getCookie, NoraProxy.javaProxy) {
             context.contentResolver.openOutputStream(uri, "w")
               ?: throw IOException("Cannot open download destination")
           }
