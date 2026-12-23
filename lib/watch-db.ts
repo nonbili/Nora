@@ -1,5 +1,6 @@
 import { observable } from '@legendapp/state'
 import { openDatabaseSync, type SQLiteDatabase } from '@/lib/sqlite'
+import { keywordMatcher } from '@/lib/watch/keywords'
 import type { WatchPost } from '@/lib/watch'
 
 /**
@@ -118,25 +119,57 @@ const HAS_MEDIA = `(json_array_length(p.data, '$.media') > 0 OR json_extract(p.d
 // its URL was rewritten to `/reel/` is recognized by having a single video item too.
 const NOT_INSTAGRAM_REEL = `NOT (p.profile_key LIKE 'instagram:%' AND (json_extract(p.data, '$.url') LIKE 'https://www.instagram.com/reel/%' OR (COALESCE(json_array_length(p.data, '$.media'), 0) = 1 AND COALESCE(json_extract(p.data, '$.media[0].type'), '') = 'video')))`
 
+let mutedPosts: { version: number; id: string; keys: string } | undefined
+
+/**
+ * The keys of the posts with a muted keyword, as JSON for a query to leave out. Matched here, as
+ * SQLite tells the case of ASCII letters only; found again when the posts or the keywords change.
+ */
+const mutedPostKeys = (keywords: string[]): string => {
+  if (!keywords.length) return '[]'
+  const version = watchPostsVersion$.peek()
+  const id = JSON.stringify(keywords)
+  if (mutedPosts?.version !== version || mutedPosts.id !== id) {
+    const matches = keywordMatcher(keywords)
+    const rows = db().getAllSync<{ key: string; text: string | null; quote: string | null }>(
+      `SELECT key, json_extract(data, '$.text') AS text, json_extract(data, '$.quote.text') AS quote FROM posts`,
+    )
+    const keys = new Set(
+      rows.filter((row) => matches({ text: row.text ?? '', quote: { text: row.quote ?? '' } })).map((row) => row.key),
+    )
+    mutedPosts = { version, id, keys: JSON.stringify([...keys]) }
+  }
+  return mutedPosts.keys
+}
+
 /**
  * The newest posts of these profiles as one list, up to the limit. A post two of them share, as a
  * collaboration on Instagram, is shown once, as the first of them has it.
  */
-export const getFeedPosts = (profileKeys: string[], limit: number, mediaOnly = false, includeInstagramReels = true): WatchPost[] => {
-  const filters = [mediaOnly ? HAS_MEDIA : '', !includeInstagramReels ? NOT_INSTAGRAM_REEL : ''].filter(Boolean)
-  const where = filters.length ? `WHERE ${filters.join(' AND ')}` : ''
+export const getFeedPosts = (
+  profileKeys: string[],
+  limit: number,
+  mediaOnly = false,
+  includeInstagramReels = true,
+  mutedKeywords: string[] = [],
+): WatchPost[] => {
+  const filters = [
+    'p.key NOT IN (SELECT value FROM json_each(?))',
+    mediaOnly ? HAS_MEDIA : '',
+    !includeInstagramReels ? NOT_INSTAGRAM_REEL : '',
+  ].filter(Boolean)
   return parse(
     db().getAllSync(
       `SELECT data FROM (
         SELECT p.data, p.created_at_ms, w.key AS rank,
           ROW_NUMBER() OVER (PARTITION BY p.key ORDER BY w.key) AS copy
         FROM posts p JOIN json_each(?) w ON w.value = p.profile_key
-        ${where}
+        WHERE ${filters.join(' AND ')}
       )
       WHERE copy = 1
       ORDER BY created_at_ms DESC, rank
       LIMIT ?`,
-      [JSON.stringify(profileKeys), limit],
+      [JSON.stringify(profileKeys), mutedPostKeys(mutedKeywords), limit],
     ),
   )
 }
@@ -151,6 +184,7 @@ export const getUnreadPostKeys = (
   defaultSeenAt: number,
   mediaOnly = false,
   includeInstagramReels = true,
+  mutedKeywords: string[] = [],
 ): Set<string> => {
   // Every profile is looked at: a post these share with another was read where that other was shown.
   const rows = db().getAllSync<{ key: string }>(
@@ -158,13 +192,14 @@ export const getUnreadPostKeys = (
     SELECT DISTINCT p.key FROM posts p LEFT JOIN seen s USING (profile_key)
     WHERE p.profile_key IN (SELECT value FROM json_each(?2))
       AND p.first_seen_at > COALESCE(s.seen_at, ?3)
+      AND p.key NOT IN (SELECT value FROM json_each(?4))
       ${mediaOnly ? `AND ${HAS_MEDIA}` : ''}
       ${!includeInstagramReels ? `AND ${NOT_INSTAGRAM_REEL}` : ''}
       AND NOT EXISTS (
         SELECT 1 FROM posts r LEFT JOIN seen rs USING (profile_key)
         WHERE r.key = p.key AND r.first_seen_at <= COALESCE(rs.seen_at, ?3)
       )`,
-    [JSON.stringify(seenAtByProfile), JSON.stringify(profileKeys), defaultSeenAt],
+    [JSON.stringify(seenAtByProfile), JSON.stringify(profileKeys), defaultSeenAt, mutedPostKeys(mutedKeywords)],
   )
   return new Set(rows.map((row) => row.key))
 }
@@ -183,12 +218,18 @@ export const findWatchPosts = (refs: { profileKey: string; key: string }[]): Wat
   )
 
 /** The profiles with a post among these, or first seen after the time, when there is one. */
-export const getProfilesWithPosts = (keys: Iterable<string>, seenAfter: number, includeInstagramReels = true): Set<string> => {
+export const getProfilesWithPosts = (
+  keys: Iterable<string>,
+  seenAfter: number,
+  includeInstagramReels = true,
+  mutedKeywords: string[] = [],
+): Set<string> => {
   const rows = db().getAllSync<{ profile_key: string }>(
     `SELECT DISTINCT p.profile_key FROM posts p
     WHERE (p.key IN (SELECT value FROM json_each(?)) OR (? > 0 AND p.first_seen_at > ?))
+      AND p.key NOT IN (SELECT value FROM json_each(?))
       ${!includeInstagramReels ? `AND ${NOT_INSTAGRAM_REEL}` : ''}`,
-    [JSON.stringify([...keys]), seenAfter, seenAfter],
+    [JSON.stringify([...keys]), seenAfter, seenAfter, mutedPostKeys(mutedKeywords)],
   )
   return new Set(rows.map((row) => row.profile_key))
 }

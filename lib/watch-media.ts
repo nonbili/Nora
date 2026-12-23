@@ -12,6 +12,7 @@ import { watch$ } from '@/states/watch'
 import { settings$ } from '@/states/settings'
 import { downloadFolderLabel } from '@/lib/download-folder'
 import { findWatchPost, getPostsNewestFirst, getWatchPostKeys, updateWatchPost } from '@/lib/watch-db'
+import { keywordMatcher } from '@/lib/watch/keywords'
 import { findSignedInCookies } from '@/lib/watch-account'
 import {
   instagramEmbedUrl,
@@ -368,8 +369,9 @@ const syncPosts = async (start: number, budget: number, signal: AbortSignal) => 
   const includeInstagramReels = watch$.instagramIncludeReels.peek()
   let embedPages = 0
   for (const post of postsNewestFirst()) {
+  const isMuted = keywordMatcher(watch$.mutedKeywords.peek())
     if (signal.aborted || Date.now() - start > budget) break
-    if (!includeInstagramReels && isInstagramReelPost(post)) {
+    if (isMuted(post) || (!includeInstagramReels && isInstagramReelPost(post))) {
       continue
     }
     // When nearly full, a post older than the oldest kept would be the next to go: everything

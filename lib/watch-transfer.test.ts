@@ -12,6 +12,7 @@ const reset = () => {
   watch$.mediaLimitMB.set(1024)
   watch$.postsPerSource.set(100)
   watch$.instagramIncludeReels.set(true)
+  watch$.mutedKeywords.set([])
   watch$.timelineNotify.set({})
   watch$.feedNotify.set(false)
 }
@@ -47,6 +48,15 @@ describe('watch transfer', () => {
     expect(watch$.timelineNotify.get()).toEqual({ [newsHere]: false })
     expect(watch$.feedNotify.get()).toBe(false)
     expect(watchNotifyTimelineIds(backup)).toEqual([undefined, friends])
+  })
+
+  it('carries the muted keywords, added to those muted already', () => {
+    watch$.mutedKeywords.set(['Spoiler', 'world cup'])
+    const backup = normalizeWatchBackup({ ...createWatchBackup(), mutedKeywords: ['Spoiler', 'world cup', 'spoiler', '', 3] })!
+    expect(backup.mutedKeywords).toEqual(['Spoiler', 'world cup'])
+    watch$.mutedKeywords.set(['SPOILER', 'ad'])
+    applyWatchBackup(backup)
+    expect(watch$.mutedKeywords.get()).toEqual(['SPOILER', 'ad', 'world cup'])
   })
 
   it('exports the sources and timelines without what was read from the sites', () => {

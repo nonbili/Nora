@@ -3,6 +3,7 @@
  * links someone else made, an OPML file of an RSS reader or plain links one per line.
  */
 
+import { addKeyword } from '@/lib/watch/keywords'
 import { batch } from '@legendapp/state'
 import { getTimeline, watch$, type WatchedProfile } from '@/states/watch'
 import { cleanEmoji, decodeEntities, getWatchTarget, watchKey, watchProfileUrl, watchSiteLabels, watchSourceLabel, type WatchSite, type WatchTarget } from './watch'
@@ -40,6 +41,7 @@ export interface WatchBackup {
   feedNotify?: true
   // Only there when Instagram reels are skipped.
   instagramIncludeReels?: false
+  mutedKeywords?: string[]
   profiles: WatchSourceBackup[]
   timelines: WatchTimelineBackup[]
 }
@@ -72,6 +74,7 @@ export const createWatchBackup = (): WatchBackup => ({
   ...(watch$.feedEmoji.get() ? { feedEmoji: watch$.feedEmoji.get() } : {}),
   ...(watch$.feedNotify.get() ? { feedNotify: true as const } : {}),
   ...(watch$.instagramIncludeReels.get() ? {} : { instagramIncludeReels: false as const }),
+  ...(watch$.mutedKeywords.get().length ? { mutedKeywords: [...watch$.mutedKeywords.get()] } : {}),
   profiles: watch$.profiles.get().map((profile) => {
     const timeline = getTimeline(profile.timelineId)
     return {
@@ -185,6 +188,9 @@ export const normalizeWatchBackup = (value: unknown): WatchBackup | undefined =>
   const checkIntervalMinutes = positiveNumber(value.checkIntervalMinutes)
   const mediaLimitMB = positiveNumber(value.mediaLimitMB)
   const postsPerSource = positiveNumber(value.postsPerSource)
+  const mutedKeywords = (Array.isArray(value.mutedKeywords) ? value.mutedKeywords : [])
+    .filter((keyword) => typeof keyword === 'string')
+    .reduce<string[]>(addKeyword, [])
   return {
     ...(checkIntervalMinutes ? { checkIntervalMinutes } : {}),
     ...(typeof value.mediaWifiOnly === 'boolean' ? { mediaWifiOnly: value.mediaWifiOnly } : {}),
@@ -194,6 +200,7 @@ export const normalizeWatchBackup = (value: unknown): WatchBackup | undefined =>
     ...(cleanEmoji(value.feedEmoji) ? { feedEmoji: cleanEmoji(value.feedEmoji) } : {}),
     ...(value.feedNotify === true ? { feedNotify: true as const } : {}),
     ...(value.instagramIncludeReels === false ? { instagramIncludeReels: false as const } : {}),
+    ...(mutedKeywords.length ? { mutedKeywords } : {}),
     // A source's timeline is one the backup has, or it is in none.
     profiles: [...profiles.values()].map(({ timeline, ...source }) => {
       const known = timeline && timelines.get(timelineName(timeline))
@@ -219,6 +226,8 @@ export const applyWatchBackup = (backup: WatchBackup): WatchImportResult => {
     if (backup.postsPerSource) watch$.postsPerSource.set(backup.postsPerSource)
     if (backup.feedPinned === false) watch$.feedPinned.set(false)
     if (backup.instagramIncludeReels === false) watch$.instagramIncludeReels.set(false)
+    // Added to those muted here.
+    if (backup.mutedKeywords) watch$.mutedKeywords.set(backup.mutedKeywords.reduce(addKeyword, watch$.mutedKeywords.peek()))
     // What was chosen here stays.
     if (backup.feedEmoji && !watch$.feedEmoji.peek()) watch$.feedEmoji.set(backup.feedEmoji)
 

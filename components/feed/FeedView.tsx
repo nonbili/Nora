@@ -637,11 +637,12 @@ export const FeedView: React.FC<{
   const postProfileKeys = selected ? [selected.key] : profiles.map((profile) => profile.key)
   const feedMediaOnly = useValue(watch$.feedMediaOnly)
   const instagramIncludeReels = useValue(watch$.instagramIncludeReels)
+  const mutedKeywords = useValue(watch$.mutedKeywords)
   const mediaOnly = timeline ? Boolean(timeline.mediaOnly) : feedMediaOnly
-  const view = `${mediaOnly}\n${instagramIncludeReels}\n${postProfileKeys.join('\n')}`
+  const view = `${mediaOnly}\n${instagramIncludeReels}\n${JSON.stringify(mutedKeywords)}\n${postProfileKeys.join('\n')}`
   const [page, setPage] = useState({ view, limit: FEED_PAGE_SIZE })
   const limit = page.view === view ? page.limit : FEED_PAGE_SIZE
-  const posts = useWatchPosts(() => getFeedPosts(postProfileKeys, limit, mediaOnly, instagramIncludeReels), `${limit}\n${view}`)
+  const posts = useWatchPosts(() => getFeedPosts(postProfileKeys, limit, mediaOnly, instagramIncludeReels, mutedKeywords), `${limit}\n${view}`)
   // As many squares across as fit at about the size of a phone's three.
   const [listWidth, setListWidth] = useState(0)
   const columns = Math.max(3, Math.round(listWidth / 180))
@@ -833,8 +834,8 @@ export const FeedView: React.FC<{
 
   const newestPostAt = useWatchPosts(() => getNewestPostTimes(instagramIncludeReels), instagramIncludeReels)
   const unreadSourceKeys = useWatchPosts(
-    () => getProfilesWithPosts(unreadOnShow.keys, unreadOnShow.at, instagramIncludeReels),
-    `${instagramIncludeReels}\n${unreadOnShow.at}`,
+    () => getProfilesWithPosts(unreadOnShow.keys, unreadOnShow.at, instagramIncludeReels, mutedKeywords),
+    `${instagramIncludeReels}\n${JSON.stringify(mutedKeywords)}\n${unreadOnShow.at}`,
   )
   const ago = (at?: number) => (at ? t('feed.ago', { age: formatPostAge(at, detailsAt ?? now) }) : t('feed.never'))
   // The last successful check is told apart only when the last check failed.

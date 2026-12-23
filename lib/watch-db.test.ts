@@ -159,6 +159,23 @@ describe('watch db', () => {
     })
   })
 
+  it('leaves posts with a muted keyword out of the feed and the unread', () => {
+    setProfilePosts('x:a', [
+      { ...post('1', 10, 200), text: 'Élection night' },
+      { ...post('2', 20, 200), quote: { handle: 'b', url: '', text: 'ÉLECTION results' } },
+      { ...post('3', 30, 200), text: 'A photo' },
+    ])
+    const muted = ['élection']
+    // The page is filled past the muted posts.
+    expect(ids(getFeedPosts(['x:a'], 1, false, true, ['photo']))).toEqual(['2'])
+    expect(ids(getFeedPosts(['x:a'], 10, false, true, muted))).toEqual(['3'])
+    expect([...getUnreadPostKeys(['x:a'], {}, 100, false, true, muted)]).toEqual(['x:3'])
+    expect([...getProfilesWithPosts(['x:1'], 0, true, muted)]).toEqual([])
+    // Matched again once the post changes.
+    updateWatchPost('x:a', 'x:1', { text: 'Edited' })
+    expect(ids(getFeedPosts(['x:a'], 10, false, true, muted))).toEqual(['3', '1'])
+  })
+
   it('finds posts in the order asked for, of any profile when not of the one given', () => {
     setProfilePosts('x:a', [post('1', 1), post('2', 2)])
     setProfilePosts('x:b', [post('3', 3)])

@@ -80,6 +80,8 @@ interface Store {
   imginnMode: ImginnMode
   // Whether Instagram reels are included in the feed; photo and carousel posts stay either way.
   instagramIncludeReels: boolean
+  // Posts with one of these are left out of the feed, the unread count and the notifications.
+  mutedKeywords: string[]
   // Whether X profiles are read from the RSS of the Nitter instances below, tried in turn: when X
   // does not show them, or first, and from X when none does.
   nitterMode: NitterMode
@@ -138,6 +140,7 @@ export const watch$: Observable<Store> = observable<Store>({
   accountProfiles: {},
   imginnMode: 'off',
   instagramIncludeReels: true,
+  mutedKeywords: [],
   nitterMode: 'off',
   nitterInstances: [],
   feedMediaOnly: false,
@@ -304,6 +307,7 @@ export const unreadKeys = (timelineId?: string) => {
     feedSeenAt,
     isMediaOnly(timelineId),
     watch$.instagramIncludeReels.get(),
+    watch$.mutedKeywords.get(),
   )
 }
 

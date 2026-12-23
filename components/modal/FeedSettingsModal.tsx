@@ -24,6 +24,7 @@ import {
   normalizeNitterInstance,
   watchSiteLabels,
 } from '@/lib/watch'
+import { addKeyword } from '@/lib/watch/keywords'
 import { isAnonymousProfile } from '@/lib/anonymous'
 import { clearWatchMedia, watchMedia$ } from '@/lib/watch-media'
 import { confirmDestructiveAction } from '@/lib/confirm'
@@ -48,33 +49,37 @@ const nitterModeLabels = {
   first: 'feed.nitterModeFirst',
 } as const
 
-/** The Nitter instances to read X from, tried in this order, and a field to add one. */
-const NitterInstances: React.FC<{ iconColor: string }> = ({ iconColor }) => {
+/** A list of texts, each with a button to remove it, and a field to add one. */
+const TextListEditor: React.FC<{
+  items: string[]
+  format?: (item: string) => string
+  // Whether it was added: what was typed stays to be corrected otherwise.
+  onAdd: (text: string) => boolean
+  onRemove: (item: string) => void
+  placeholder: string
+  addLabel: string
+  removeLabel: (item: string) => string
+  keyboardType?: 'url'
+  iconColor: string
+}> = ({ items, format, onAdd, onRemove, placeholder, addLabel, removeLabel, keyboardType, iconColor }) => {
   const tw = useTwColor()
-  const instances = useValue(watch$.nitterInstances)
   const [draft, setDraft] = useState('')
 
-  const add = () => {
-    const instance = normalizeNitterInstance(draft)
-    if (!instance) {
-      showToast(t('feed.nitterInstanceInvalid'))
-      return
-    }
-    if (!instances.includes(instance)) watch$.nitterInstances.set([...instances, instance])
-    setDraft('')
+  const add = (text: string) => {
+    if (text.trim() && onAdd(text)) setDraft('')
   }
 
   return (
     <View className="mt-2 gap-1">
-      {instances.map((instance) => (
-        <View key={instance} className="flex-row items-center">
+      {items.map((item) => (
+        <View key={item} className="flex-row items-center">
           <NouText className="flex-1 text-sm" numberOfLines={1}>
-            {instance.replace(/^https:\/\//, '')}
+            {format ? format(item) : item}
           </NouText>
           <Pressable
-            onPress={() => watch$.nitterInstances.set(instances.filter((current) => current !== instance))}
+            onPress={() => onRemove(item)}
             accessibilityRole="button"
-            accessibilityLabel={t('feed.nitterInstanceRemove', { instance })}
+            accessibilityLabel={removeLabel(item)}
             hitSlop={androidHitSlop}
             style={iosTouchTarget}
             className="h-9 w-9 items-center justify-center"
@@ -88,19 +93,64 @@ const NitterInstances: React.FC<{ iconColor: string }> = ({ iconColor }) => {
           className="flex-1 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
           value={draft}
           onChangeText={setDraft}
-          onSubmitEditing={add}
-          placeholder={t('feed.nitterInstancePlaceholder')}
+          // What was typed last may not be in the draft yet.
+          onSubmitEditing={(e) => add(e.nativeEvent.text)}
+          placeholder={placeholder}
           placeholderTextColor={tw('#9ca3af')}
           autoCapitalize="none"
           autoCorrect={false}
-          keyboardType="url"
+          keyboardType={keyboardType}
           returnKeyType="done"
         />
-        <NouButton size="1" variant="outline" disabled={!draft.trim()} onPress={add}>
-          {t('feed.nitterInstanceAdd')}
+        <NouButton size="1" variant="outline" disabled={!draft.trim()} onPress={() => add(draft)}>
+          {addLabel}
         </NouButton>
       </View>
     </View>
+  )
+}
+
+/** The Nitter instances to read X from, tried in this order. */
+const NitterInstances: React.FC<{ iconColor: string }> = ({ iconColor }) => {
+  const instances = useValue(watch$.nitterInstances)
+  return (
+    <TextListEditor
+      items={instances}
+      format={(instance) => instance.replace(/^https:\/\//, '')}
+      onAdd={(text) => {
+        const instance = normalizeNitterInstance(text)
+        if (!instance) {
+          showToast(t('feed.nitterInstanceInvalid'))
+          return false
+        }
+        if (!instances.includes(instance)) watch$.nitterInstances.set([...instances, instance])
+        return true
+      }}
+      onRemove={(instance) => watch$.nitterInstances.set(instances.filter((current) => current !== instance))}
+      placeholder={t('feed.nitterInstancePlaceholder')}
+      addLabel={t('feed.nitterInstanceAdd')}
+      removeLabel={(instance) => t('feed.nitterInstanceRemove', { instance })}
+      keyboardType="url"
+      iconColor={iconColor}
+    />
+  )
+}
+
+const MutedKeywords: React.FC<{ iconColor: string }> = ({ iconColor }) => {
+  const keywords = useValue(watch$.mutedKeywords)
+  return (
+    <TextListEditor
+      items={keywords}
+      onAdd={(text) => {
+        watch$.mutedKeywords.set(addKeyword(keywords, text))
+        return true
+      }}
+      onRemove={(keyword) => watch$.mutedKeywords.set(keywords.filter((current) => current !== keyword))}
+      placeholder={t('feed.mutedKeywordPlaceholder')}
+      addLabel={t('feed.mutedKeywordAdd')}
+      removeLabel={(keyword) => t('feed.mutedKeywordRemove', { keyword, interpolation: { escapeValue: false } })}
+      iconColor={iconColor}
+    />
   )
 }
 
@@ -252,6 +302,12 @@ export const FeedSettingsModal = () => {
           value={instagramIncludeReels}
           onPress={() => watch$.instagramIncludeReels.set(!instagramIncludeReels)}
         />
+        <Divider />
+        <View className="py-3">
+          <NouText className="font-medium">{t('feed.mutedKeywords')}</NouText>
+          <Hint>{t('feed.mutedKeywordsHint')}</Hint>
+          <MutedKeywords iconColor={iconColor} />
+        </View>
         <Divider />
         <View className="py-3">
           <ChoicePicker
