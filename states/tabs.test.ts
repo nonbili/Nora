@@ -137,6 +137,54 @@ it('opens a child in the profile of its parent tab, not the last chosen one', as
   }
 })
 
+it('keeps the profile asked for when reusing a tab with one profile per site', async () => {
+  const { settings$ } = await import('./settings')
+  const previousTabs = tabs$.tabs.get()
+  const previousIndex = tabs$.activeTabIndex.get()
+  const previousOneTab = settings$.oneTabPerSite.get()
+  const previousOneProfile = settings$.oneProfilePerSite.get()
+  try {
+    settings$.oneTabPerSite.set(true)
+    settings$.oneProfilePerSite.set(true)
+    tabs$.tabs.set([{ id: 'ig', url: 'https://www.instagram.com/', profile: 'default' }])
+    tabs$.activeTabIndex.set(0)
+    const url = 'https://www.instagram.com/direct/t/1/'
+    expect(tabs$.openTab(url, { profile: 'default', source: 'shared' })).toBe('ig')
+    expect(tabs$.tabs.get()).toHaveLength(1)
+    expect(tabs$.tabs[0].url.get()).toBe(url)
+    expect(tabs$.tabs[0].profile.get()).toBe('default')
+  } finally {
+    tabs$.tabs.set(previousTabs)
+    tabs$.activeTabIndex.set(previousIndex)
+    settings$.oneTabPerSite.set(previousOneTab)
+    settings$.oneProfilePerSite.set(previousOneProfile)
+  }
+})
+
+it("keeps a tab opened in its site's own profile automatic", async () => {
+  const { settings$ } = await import('./settings')
+  const previousTabs = tabs$.tabs.get()
+  const previousIndex = tabs$.activeTabIndex.get()
+  const previousOneTab = settings$.oneTabPerSite.get()
+  const previousOneProfile = settings$.oneProfilePerSite.get()
+  try {
+    settings$.oneTabPerSite.set(false)
+    settings$.oneProfilePerSite.set(true)
+    const open = (url: string, profile: string) => {
+      const id = tabs$.openTab(url, { profile, source: 'shared' })
+      const tab = tabs$.tabs.get().find((t) => t.id === id)
+      return [tab?.profile, tab?.profileMode]
+    }
+    expect(open('https://www.instagram.com/p/auto/', 'site:instagram.com')).toEqual(['site:instagram.com', 'auto'])
+    expect(open('https://www.instagram.com/p/manual/', 'work')).toEqual(['work', 'manual'])
+  } finally {
+    tabs$.tabs.set(previousTabs)
+    tabs$.activeTabIndex.set(previousIndex)
+    settings$.oneTabPerSite.set(previousOneTab)
+    settings$.oneProfilePerSite.set(previousOneProfile)
+  }
+})
+
 it('reopens a tab in another profile in its place', () => {
   const previousTabs = tabs$.tabs.get()
   try {

@@ -5,6 +5,8 @@ import NoraViewModule from '@/modules/nora-view'
 import { isAuthCallbackUrl } from './auth-callback'
 import { isExternalAppUrl } from './url-schemes'
 import { parseTabShortcutUrl } from './tab-shortcut'
+import { parseProfileLink } from './profile-link'
+import { resolveLinkProfile } from './link-profile'
 import { tabGroups$ } from '@/states/tab-groups'
 import { ui$ } from '@/states/ui'
 import { feedTabUrl, getFeedTimelineId, isFeedTabUrl } from './feed-tab'
@@ -73,6 +75,9 @@ export async function openSharedUrl(url: string, replace = false) {
     tabGroups$.setActiveGroup(null)
     url = shortcut.url
   }
+  const profileLink = parseProfileLink(url)
+  if (profileLink) url = profileLink.url
+  const profile = profileLink ? resolveLinkProfile(profileLink) : undefined
   if (isFeedTabUrl(url)) {
     const tabId = openFeedTab(getFeedTimelineId(url))
     // Incoming links show the timeline's new posts even if its tab was narrowed to a source.
@@ -94,7 +99,7 @@ export async function openSharedUrl(url: string, replace = false) {
     if (replace) {
       tabs$.updateTabUrl(newUrl)
     } else {
-      tabs$.openTab(newUrl, { source: 'shared' })
+      tabs$.openTab(newUrl, { source: 'shared', ...(profile ? { profile } : {}) })
     }
   } catch (e) {
     console.error(e)

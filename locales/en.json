@@ -249,7 +249,7 @@
     "feed": "Feed",
     "feedHint": "New posts from the sources you watch",
     "mentionNotifications": "Mentions and messages",
-    "mentionNotificationsSites": "From your X and Facebook accounts",
+    "mentionNotificationsSites": "From your X, Facebook and Instagram accounts",
     "mentionNotificationsHint": "Notifications for new posts in Feed are set in Feed settings. Due to OS background limits, delivery may be delayed and is not guaranteed.",
     "sections": {
       "general": "General",

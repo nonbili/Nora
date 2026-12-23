@@ -300,7 +300,8 @@ const resolveOpenProfile = (url: string, options?: OpenTabOptions): Pick<Tab, 'p
     }
   }
 
-  const profileMode: ProfileMode = requestedProfile && !requestedAuto ? 'manual' : 'auto'
+  // Asking for the profile a site has to itself is no choice against the automatic one.
+  const profileMode: ProfileMode = requestedProfile && requestedProfile !== getSiteProfileId(url) ? 'manual' : 'auto'
   if (profileMode === 'auto') {
     const siteProfile = getSiteProfileId(url)
     if (siteProfile) {
@@ -426,7 +427,14 @@ export const tabs$: Observable<Store> = observable<Store>({
             if (existingTab && options?.source === 'child' && options.parentTabId && options.parentTabId !== existingTab.id) {
               childBackParentByTabId[existingTab.id] = options.parentTabId
             }
-            if (existingTab && options?.source !== 'child' && shouldResolveTabUrlAsAutoProfile(existingTab)) {
+            // A tab matched by the profile asked for stays in it.
+            const matchedProfile = options?.profile && options.profile !== AUTO_PROFILE_ID
+            if (
+              existingTab &&
+              !matchedProfile &&
+              options?.source !== 'child' &&
+              shouldResolveTabUrlAsAutoProfile(existingTab)
+            ) {
               const siteProfile = getSiteProfileId(url)
               if (siteProfile) {
                 recordAutoProfile(siteProfile)

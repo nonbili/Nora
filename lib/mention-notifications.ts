@@ -2,6 +2,8 @@ import { AppState, Platform } from 'react-native'
 import NoraViewModule from '@/modules/nora-view'
 import { createMMKV, type MMKV } from 'react-native-mmkv'
 import { settings$ } from '@/states/settings'
+import { autoProfiles$ } from '@/states/auto-profiles'
+import { getSiteProfileId } from '@/lib/site-profile'
 import {
   buildFacebookNotificationItemInput,
   emptyFacebookNotificationCounts,
@@ -9,6 +11,21 @@ import {
   parseFacebookNotificationCounts,
   type FacebookNotificationCounts,
 } from '@/lib/facebook-notification-poller'
+import {
+  INSTAGRAM_ACTIVITY_URL,
+  INSTAGRAM_DIRECT_PAGE_URL,
+  INSTAGRAM_GRAPHQL_URL,
+  instagramDirectQuery,
+  parseInstagramActivity,
+  parseInstagramDirect,
+  takeNewInstagramItems,
+  type InstagramCursor,
+  type InstagramNotificationItem,
+} from '@/lib/instagram-notification-poller'
+import { buildProfileLink } from '@/lib/profile-link'
+import { watchFetch } from '@/lib/watch-fetch'
+import { getUserAgent } from '@/lib/useragent'
+import { INSTAGRAM_APP_ID } from '@/lib/watch/sites/instagram'
 
 import {
   ensureNotificationChannel as ensureChannel,
@@ -36,6 +53,7 @@ const SEEN_KEY = 'seenIds'
 const LAST_POLL_KEY = 'lastPollMs'
 const LAST_BACKGROUND_POLL_KEY = 'lastBackgroundPollMs'
 const FACEBOOK_COUNTS_KEY = 'facebookCounts'
+const INSTAGRAM_CURSORS_KEY = 'instagramCursors'
 const MAX_SEEN = 200
 const FOREGROUND_POLL_MIN_AGE_MS = 5 * 60 * 1000
 const FOREGROUND_POLL_INTERVAL_MS = 5 * 60 * 1000
@@ -60,6 +78,8 @@ export interface PollResult {
   loggedIn: boolean
   items: PollItem[]
   errors: string[]
+  // Moves on to after these items, once each was shown or failed to; the next poll returns them again without it.
+  commit?: () => void
 }
 
 interface ServicePoller {
@@ -299,11 +319,147 @@ const pollFacebook = async (): Promise<PollResult> => {
   return merged
 }
 
+// --- Instagram poller -------------------------------------------------------
+
+// As the webview the account is signed in with.
+const INSTAGRAM_USER_AGENT = getUserAgent(Platform.OS)
+
+// The user's profiles, and the one the site has to itself with one profile per site.
+const getInstagramPollProfiles = () => {
+  const siteProfile = getSiteProfileId('https://www.instagram.com')
+  const auto = autoProfiles$.profiles.get().filter((p) => p?.id === siteProfile)
+  return Array.from(new Set([...getPollProfiles(), ...auto.map((p) => p.id)]))
+}
+
+const loadInstagramCursors = (): Record<string, InstagramCursor> => {
+  const raw = storage.getString(INSTAGRAM_CURSORS_KEY)
+  if (!raw) return {}
+  try {
+    return JSON.parse(raw) as Record<string, InstagramCursor>
+  } catch {
+    return {}
+  }
+}
+
+const pollInstagramProfile = async (
+  profileId: string,
+  cursors: Record<string, InstagramCursor>,
+  polledAccounts: Set<string>,
+): Promise<PollResult> => {
+  const result: PollResult = { loggedIn: false, items: [], errors: [] }
+  let cookieHeader = ''
+  try {
+    cookieHeader = await NoraViewModule.getCookies('https://www.instagram.com', profileId)
+  } catch (e: any) {
+    result.errors.push(`instagram ${profileId} getCookies: ${e?.message || e}`)
+    return result
+  }
+  const cookies = parseCookieHeader(cookieHeader)
+  const viewerId = cookies.ds_user_id
+  if (!cookies.sessionid || !viewerId) return result
+  result.loggedIn = true
+  // Profiles share one cookie store on systems without support for them: each account is asked for once.
+  if (polledAccounts.has(viewerId)) return result
+  polledAccounts.add(viewerId)
+
+  const request = async (url: string, init: { method?: string; body?: string; headers: Record<string, string> }) => {
+    const res = await watchFetch(url, {
+      ...init,
+      headers: {
+        cookie: cookieHeader,
+        'accept-language': 'en-US,en;q=0.9',
+        'user-agent': INSTAGRAM_USER_AGENT,
+        referer: 'https://www.instagram.com/',
+        ...init.headers,
+      },
+      // Only this profile's cookies, not the ones of the app's own cookie store.
+      credentials: 'omit',
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return res.text()
+  }
+  // Without the sec-fetch headers Instagram answers with a web page instead.
+  const apiHeaders = {
+    accept: '*/*',
+    'sec-fetch-dest': 'empty',
+    'sec-fetch-mode': 'cors',
+    'sec-fetch-site': 'same-origin',
+    'x-ig-app-id': INSTAGRAM_APP_ID,
+    ...(cookies.csrftoken ? { 'x-csrftoken': cookies.csrftoken } : {}),
+  }
+  const fetchActivity = async () =>
+    parseInstagramActivity(
+      JSON.parse(
+        await request(INSTAGRAM_ACTIVITY_URL, { headers: { ...apiHeaders, 'x-requested-with': 'XMLHttpRequest' } }),
+      ),
+    )
+  const fetchDirect = async () => {
+    const page = await request(INSTAGRAM_DIRECT_PAGE_URL, {
+      headers: {
+        accept: 'text/html,application/xhtml+xml',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'none',
+      },
+    })
+    const { lsd, body } = instagramDirectQuery(page)
+    return parseInstagramDirect(
+      await request(INSTAGRAM_GRAPHQL_URL, {
+        method: 'POST',
+        body,
+        headers: {
+          ...apiHeaders,
+          'content-type': 'application/x-www-form-urlencoded',
+          origin: 'https://www.instagram.com',
+          'x-fb-lsd': lsd,
+        },
+      }),
+    )
+  }
+
+  const poll = async (name: string, fetchItems: () => Promise<InstagramNotificationItem[]>) => {
+    try {
+      const key = `${viewerId}:${name}`
+      // From before the request: what arrives during it may be missing from the answer.
+      const startedAt = Date.now()
+      const { items, cursor } = takeNewInstagramItems(await fetchItems(), cursors[key], startedAt)
+      cursors[key] = cursor
+      result.items.push(...items.map((item) => ({ ...item, source: 'instagram', profileId })))
+    } catch (e: any) {
+      result.errors.push(`instagram ${profileId} ${name}: ${e?.message || e}`)
+    }
+  }
+  await Promise.all([poll('activity', fetchActivity), poll('direct', fetchDirect)])
+  return result
+}
+
+const pollInstagram = async (): Promise<PollResult> => {
+  const merged: PollResult = { loggedIn: false, items: [], errors: [] }
+  // Android's fetch does not go through the proxy, and must not reach the account without it.
+  if (Platform.OS === 'android' && settings$.proxyEnabled.get() && settings$.proxyHost.get().trim()) {
+    merged.errors.push('instagram: not checked while a proxy is on')
+    return merged
+  }
+  const cursors = loadInstagramCursors()
+  const polledAccounts = new Set<string>()
+  const results = await Promise.all(
+    getInstagramPollProfiles().map((profileId) => pollInstagramProfile(profileId, cursors, polledAccounts)),
+  )
+  for (const r of results) {
+    merged.loggedIn = merged.loggedIn || r.loggedIn
+    merged.items.push(...r.items)
+    merged.errors.push(...r.errors)
+  }
+  merged.commit = () => storage.set(INSTAGRAM_CURSORS_KEY, JSON.stringify(cursors))
+  return merged
+}
+
 // --- registry & runtime -----------------------------------------------------
 
 const pollers: ServicePoller[] = [
   { id: 'x', poll: pollX },
   { id: 'facebook', poll: pollFacebook },
+  { id: 'instagram', poll: pollInstagram },
 ]
 
 const ensureNotificationChannel = () => ensureChannel(NOTIFICATION_CHANNEL)
@@ -320,6 +476,9 @@ export const pollAll = async (): Promise<PollResult> => {
       merged.errors.push(`${pollers[i].id}: ${r.reason?.message || r.reason}`)
     }
   })
+  merged.commit = () => {
+    for (const r of results) if (r.status === 'fulfilled') r.value.commit?.()
+  }
   merged.items.sort((a, b) => b.createdAtMs - a.createdAtMs)
   return merged
 }
@@ -335,14 +494,17 @@ const loadSeenIds = (): Set<string> => {
 }
 
 const saveSeenIds = (ids: Set<string>) => {
-  const arr = Array.from(ids)
+  // Instagram has cursors of its own, and would push the ids of the others out.
+  const arr = Array.from(ids).filter((id) => !id.startsWith('instagram:'))
   const trimmed = arr.length > MAX_SEEN ? arr.slice(arr.length - MAX_SEEN) : arr
   storage.set(SEEN_KEY, JSON.stringify(trimmed))
 }
 
 const itemKey = (i: PollItem) => `${i.source}:${i.profileId || 'default'}:${i.kind}:${i.id}`
 
-export const runPollAndNotify = async (source: 'foreground' | 'background' | 'manual' = 'manual'): Promise<number> => {
+type PollSource = 'foreground' | 'background' | 'manual'
+
+const pollAndNotify = async (source: PollSource): Promise<number> => {
   if (!settings$.mentionNotificationsEnabled.get()) {
     // The background task can outlive the setting being turned off (unregister
     // failing, or work already enqueued by WorkManager), so re-check here.
@@ -369,7 +531,8 @@ export const runPollAndNotify = async (source: 'foreground' | 'background' | 'ma
     // Each await below is another chance for the setting to be turned off.
     if (!settings$.mentionNotificationsEnabled.get()) break
     try {
-      if (await presentNotification(NOTIFICATION_CHANNEL, { title: item.title, body: item.body || ' ', url: item.url })) {
+      const url = item.profileId ? buildProfileLink({ profileId: item.profileId, url: item.url }) : item.url
+      if (await presentNotification(NOTIFICATION_CHANNEL, { title: item.title, body: item.body || ' ', url })) {
         fired += 1
       }
     } catch (e) {
@@ -378,7 +541,24 @@ export const runPollAndNotify = async (source: 'foreground' | 'background' | 'ma
     seen.add(itemKey(item))
   }
   saveSeenIds(seen)
+  r.commit?.()
   return fired
+}
+
+// A run this old hangs, and no longer holds up the next.
+const POLL_RUN_MAX_MS = 2 * 60 * 1000
+let currentRun: { startedAt: number; result: Promise<number> } | undefined
+
+/** Polls and notifies; joins a run in progress, as two at once would notify of the same items twice. */
+export const runPollAndNotify = (source: PollSource = 'manual'): Promise<number> => {
+  if (currentRun && Date.now() - currentRun.startedAt < POLL_RUN_MAX_MS) return currentRun.result
+  const run = { startedAt: Date.now(), result: pollAndNotify(source) }
+  currentRun = run
+  const clear = () => {
+    if (currentRun === run) currentRun = undefined
+  }
+  run.result.then(clear, clear)
+  return run.result
 }
 
 let foregroundPollTimer: ReturnType<typeof setInterval> | undefined
@@ -467,6 +647,7 @@ export const enableMentionNotifications = async (): Promise<{ ok: boolean; reaso
       const seen = loadSeenIds()
       for (const item of r.items) seen.add(itemKey(item))
       saveSeenIds(seen)
+      r.commit?.()
     }
     if (r.errors.length) {
       console.warn('mention notification seed poll errors', r.errors)
