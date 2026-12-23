@@ -388,7 +388,7 @@ const PostRow: React.FC<{
       const { saved, path } = await saveWatchPostMedia(post)
       // The share sheet tells for itself what became of the files.
       if (!saved) showToast(t('feed.mediaSaveFailed'))
-      else if (savesToDownloads) showMediaSavedToast(saved, path)
+      else if (savesToDownloads) showMediaSavedToast(saved, path, post.site)
     } catch (error) {
       showToast(mediaSaveFailedMessage(error))
     }

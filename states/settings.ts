@@ -67,6 +67,8 @@ export interface Settings {
   hideXHomeTimelineTabs: boolean
   allowHttpWebsite: boolean
   askDownloadDestination: boolean
+  // Android: whether each site's downloads go to a folder of their own.
+  downloadFolderPerSite: boolean
   inspectable: boolean
   videoEdgeLongPressTo2x: boolean
   videoDefaultSpeed: number
@@ -193,6 +195,7 @@ export const getSettingsSnapshot = (value: Partial<Store> | undefined = settings
     hideXHomeTimelineTabs: bool(value?.hideXHomeTimelineTabs),
     allowHttpWebsite: bool(value?.allowHttpWebsite, true),
     askDownloadDestination: bool(value?.askDownloadDestination),
+    downloadFolderPerSite: bool(value?.downloadFolderPerSite),
     inspectable: bool(value?.inspectable),
     videoEdgeLongPressTo2x: bool(value?.videoEdgeLongPressTo2x, true),
     videoDefaultSpeed: normalizeVideoSpeed(value?.videoDefaultSpeed),
@@ -313,6 +316,9 @@ export const normalizeSettings = <T extends Partial<Settings> | undefined>(data:
   if (typeof data.askDownloadDestination !== 'boolean') {
     data.askDownloadDestination = false
   }
+  if (typeof data.downloadFolderPerSite !== 'boolean') {
+    data.downloadFolderPerSite = false
+  }
   const local = data as Partial<Store>
   if ('downloadFolder' in local && typeof local.downloadFolder !== 'string') {
     local.downloadFolder = ''
@@ -379,6 +385,7 @@ export const settings$: Observable<Store> = observable<Store>({
   hideXHomeTimelineTabs: false,
   allowHttpWebsite: true,
   askDownloadDestination: false,
+  downloadFolderPerSite: false,
   inspectable: false,
   videoEdgeLongPressTo2x: true,
   videoDefaultSpeed: 1,

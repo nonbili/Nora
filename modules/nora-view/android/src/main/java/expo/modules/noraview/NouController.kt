@@ -42,6 +42,10 @@ class NoraSettings : Record {
   @Field
   val downloadFolder: String = ""
 
+  // Whether each site's files go to a folder of their own, in the one above or in Downloads/Nora.
+  @Field
+  val downloadFolderPerSite: Boolean = false
+
   @Field
   val internalHosts: List<String> = emptyList()
 

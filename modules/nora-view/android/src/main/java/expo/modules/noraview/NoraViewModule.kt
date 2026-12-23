@@ -120,6 +120,7 @@ class NoraViewModule : Module() {
         ?.edit()
         ?.putBoolean("askDownloadDestination", settings.askDownloadDestination)
         ?.putString("downloadFolder", settings.downloadFolder)
+        ?.putBoolean("downloadFolderPerSite", settings.downloadFolderPerSite)
         ?.apply()
       NoraProxy.configure(appContext.reactContext, settings)
     }
@@ -247,18 +248,19 @@ class NoraViewModule : Module() {
     // Downloads, or the download folder picked in Settings, where the user's other apps can
     // see it, and resolves to its content URI. Android 10 and later only: before that it
     // takes a storage permission, and the app shares the file instead.
-    AsyncFunction("saveFileToDownloads") Coroutine { sourceUri: String, fileName: String, mimeType: String? ->
+    AsyncFunction("saveFileToDownloads") Coroutine { sourceUri: String, fileName: String, mimeType: String?, siteName: String? ->
       val context = appContext.reactContext ?: return@Coroutine null
       withContext(Dispatchers.IO) {
         val source = File(Uri.parse(sourceUri).path ?: return@withContext null)
         if (!source.exists()) return@withContext null
         val type = mimeType ?: "application/octet-stream"
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return@withContext null
+        val site = if (nouController.settings.downloadFolderPerSite) safeFolderName(siteName) else null
         val folder = nouController.settings.downloadFolder
         if (folder.isNotEmpty()) {
           var uri: Uri? = null
           return@withContext try {
-            uri = NoraDownloadFolder.createDocument(context, folder, fileName, type)
+            uri = NoraDownloadFolder.createDocument(context, folder, fileName, type, site)
             context.contentResolver.openOutputStream(uri, "w")?.use { output -> source.inputStream().use { it.copyTo(output) } }
               ?: throw java.io.IOException("Cannot open download destination")
             uri.toString()
@@ -275,7 +277,7 @@ class NoraViewModule : Module() {
           val values = android.content.ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
             put(MediaStore.MediaColumns.MIME_TYPE, type)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, downloadsRelativePath(site))
           }
           val resolver = context.contentResolver
           val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return@withContext null

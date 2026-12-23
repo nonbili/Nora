@@ -10,7 +10,7 @@ import { watchFetch } from '@/lib/watch-fetch'
 import { clearMediaFiles, deleteMediaFile, downloadMediaFile, listMediaFiles, mediaFileExists, mediaFileUri } from '@/lib/watch-media-files'
 import { watch$ } from '@/states/watch'
 import { settings$ } from '@/states/settings'
-import { downloadFolderLabel } from '@/lib/download-folder'
+import { downloadFolderLabel, siteFolderLabel, usesSiteFolders } from '@/lib/download-folder'
 import { findWatchPost, getPostsNewestFirst, getWatchPostKeys, updateWatchPost } from '@/lib/watch-db'
 import { keywordMatcher } from '@/lib/watch/keywords'
 import { findSignedInCookies } from '@/lib/watch-account'
@@ -30,9 +30,11 @@ import {
   tiktokPostPageUrl,
   threadsPostUrl,
   watchKey,
+  watchSiteLabels,
   type KeptMediaEntry,
   type WatchMedia,
   type WatchPost,
+  type WatchSite,
 } from '@/lib/watch'
 
 let Network: typeof import('expo-network') | undefined
@@ -367,9 +369,9 @@ const isInstagramReelPost = (post: WatchPost) =>
 const syncPosts = async (start: number, budget: number, signal: AbortSignal) => {
   const limitBytes = watch$.mediaLimitMB.peek() * 1024 * 1024
   const includeInstagramReels = watch$.instagramIncludeReels.peek()
+  const isMuted = keywordMatcher(watch$.mutedKeywords.peek())
   let embedPages = 0
   for (const post of postsNewestFirst()) {
-  const isMuted = keywordMatcher(watch$.mutedKeywords.peek())
     if (signal.aborted || Date.now() - start > budget) break
     if (isMuted(post) || (!includeInstagramReels && isInstagramReelPost(post))) {
       continue
@@ -429,7 +431,7 @@ export const saveWatchPostMedia = async (post: WatchPost, only?: number): Promis
       const uri = await keepPostMediaItem(post, index)
       if (!uri) continue
       if (savesToDownloads && NoraViewModule.saveFileToDownloads) {
-        const result = await NoraViewModule.saveFileToDownloads(uri, mediaFileName(post, index, item), mediaMimeType(item))
+        const result = await NoraViewModule.saveFileToDownloads(uri, mediaFileName(post, index, item), mediaMimeType(item), watchSiteLabels[post.site])
         if (result) {
           saved += 1
           path = result
@@ -450,10 +452,14 @@ export const saveWatchPostMedia = async (post: WatchPost, only?: number): Promis
  * Tells how many files went to Downloads, with a button to show them: their folder on desktop,
  * and on Android the file itself, when it is just one.
  */
-export const showMediaSavedToast = (saved: number, path?: string) => {
-  const folder = Platform.OS === 'android' ? settings$.downloadFolder.peek() : ''
+export const showMediaSavedToast = (saved: number, path: string | undefined, site: WatchSite) => {
+  const picked = Platform.OS === 'android' ? settings$.downloadFolder.peek() : ''
+  const folder =
+    Platform.OS === 'android' && usesSiteFolders(settings$.peek())
+      ? siteFolderLabel(picked, watchSiteLabels[site])
+      : picked && downloadFolderLabel(picked)
   const msg = folder
-    ? t('feed.mediaSavedToFolder', { count: saved, folder: downloadFolderLabel(folder) })
+    ? t('feed.mediaSavedToFolder', { count: saved, folder, interpolation: { escapeValue: false } })
     : t('feed.mediaSaved', { count: saved })
   if (path && NoraViewModule.showItemInFolder) {
     showButtonToast(msg, t('native.toast_openFolder'), () => void NoraViewModule.showItemInFolder?.(path))

@@ -389,6 +389,8 @@ class NoraStandaloneActivity : Activity() {
       val name = URLUtil.guessFileName(url, null, mimeType)
       val prefs = getSharedPreferences("nora.standalone", Context.MODE_PRIVATE)
       val folder = prefs.getString("downloadFolder", nouController.settings.downloadFolder).orEmpty()
+      val perSite = prefs.getBoolean("downloadFolderPerSite", nouController.settings.downloadFolderPerSite)
+      val site = if (perSite) siteFolderFor(webView.url) ?: siteFolderFor(url) else null
       // DownloadManager runs in the system and can't use Nora's proxy.
       val viaProxy = NoraProxy.javaProxy != null
       if (
@@ -402,16 +404,16 @@ class NoraStandaloneActivity : Activity() {
           putExtra(Intent.EXTRA_TITLE, name)
         }, SAVE_IMAGE_REQUEST)
       } else if (folder.isNotEmpty()) {
-        saveImageToFolder(url, folder, name, mimeType)
+        saveImageToFolder(url, folder, name, mimeType, site)
       } else if (viaProxy) {
         val app = applicationContext
         val fetch = imageFetcher(url)
         Toast.makeText(this, t("toast_savingFile"), Toast.LENGTH_LONG).show()
-        saveInBackground("toast_downloadSucceeded") { NoraDownloadsDirectory.save(app, name, mimeType, fetch) }
+        saveInBackground("toast_downloadSucceeded") { NoraDownloadsDirectory.save(app, name, mimeType, site, fetch) }
       } else {
         val request = DownloadManager.Request(Uri.parse(url))
           .setMimeType(mimeType)
-          .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+          .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, downloadManagerSubPath(site, name))
           .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
           .addRequestHeader("User-Agent", webView.settings.userAgentString)
         (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
@@ -425,11 +427,11 @@ class NoraStandaloneActivity : Activity() {
 
   private fun isWebUrl(url: String): Boolean = Uri.parse(url).scheme?.lowercase() in listOf("http", "https")
 
-  private fun saveImageToFolder(url: String, folder: String, name: String, mimeType: String) {
+  private fun saveImageToFolder(url: String, folder: String, name: String, mimeType: String, site: String?) {
     val app = applicationContext
     Thread {
       val destination = try {
-        NoraDownloadFolder.createDocument(app, folder, name, mimeType)
+        NoraDownloadFolder.createDocument(app, folder, name, mimeType, site)
       } catch (error: Exception) {
         val key = NoraDownloadFolder.failureMessageKey(error)
         runOnUiThread { Toast.makeText(app, t(key), Toast.LENGTH_LONG).show() }

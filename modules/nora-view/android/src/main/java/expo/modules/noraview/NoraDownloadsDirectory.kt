@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
@@ -17,14 +16,14 @@ internal object NoraDownloadsDirectory {
   @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.Q)
   val isWritable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
-  /** `write` is given the function that opens the destination. Nothing is left behind if it throws. */
+  /** `site` names the folder for it, or null for Downloads itself. `write` is given the function that opens the destination. Nothing is left behind if it throws. */
   @RequiresApi(Build.VERSION_CODES.Q)
-  fun save(context: Context, fileName: String, mimeType: String, write: (() -> OutputStream) -> Unit): Uri {
+  fun save(context: Context, fileName: String, mimeType: String, site: String?, write: (() -> OutputStream) -> Unit): Uri {
     val resolver = context.contentResolver
     val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
       put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
       put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-      put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+      put(MediaStore.MediaColumns.RELATIVE_PATH, downloadsRelativePath(site))
       // Hidden from other apps until it is complete.
       put(MediaStore.MediaColumns.IS_PENDING, 1)
     }) ?: throw IOException("Cannot create a file in Downloads")

@@ -14,6 +14,7 @@ import { bookmarks$ } from '@/states/bookmarks'
 import { tabs$ } from '@/states/tabs'
 import { useBlocklistSync } from '@/lib/hooks/useBlocklistSync'
 import { showToast } from '@/lib/toast'
+import { usesSiteFolders } from '@/lib/download-folder'
 import { loadWebRtcGuardScript } from '@/lib/webrtc'
 import { loadYouTubeGuardScript } from '@/lib/youtube-guard'
 import { loadAdGuardScript } from '@/lib/ad-guard'
@@ -59,6 +60,7 @@ const syncNativeSettings = () => {
       allowHttpWebsite: value?.allowHttpWebsite,
       askDownloadDestination: value?.askDownloadDestination,
       downloadFolder: value?.downloadFolder || '',
+      downloadFolderPerSite: usesSiteFolders(value),
       internalHosts: getInternalHosts(),
       proxyEnabled: value?.proxyEnabled,
       proxyType: value?.proxyType,

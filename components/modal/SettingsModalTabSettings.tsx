@@ -47,7 +47,7 @@ import { isDynamicColorAvailable } from '@/lib/dynamic-palette'
 import NoraViewModule from '@/modules/nora-view'
 import { useTwColor } from '@/lib/theme'
 import { videoSpeeds } from '@/lib/video-speed'
-import { downloadFolderLabel, getDownloadDestination, pickDownloadFolder } from '@/lib/download-folder'
+import { downloadFolderLabel, getDownloadDestination, pickDownloadFolder, siteFolderLabel } from '@/lib/download-folder'
 import { headerMenuOptions, normalizeHiddenHeaderMenuActions, type HeaderMenuActionId } from '@/lib/settings/header-menu'
 
 const headerPositions = ['top', 'bottom'] as const
@@ -324,7 +324,7 @@ export const SettingsBrowsingContent: React.FC<{ onFocusInput?: () => void }> = 
         <View className="mt-10">
           <NouText className={subheaderCls}>{t('settings.downloads')}</NouText>
           <SettingsSurface>
-            <SettingsRow isLast className="items-center flex-row justify-between">
+            <SettingsRow isLast={downloadDestination === 'ask'} className="items-center flex-row justify-between">
               <View className="flex-1 pr-3">
                 <NouText>{t('settings.downloadDestination')}</NouText>
               </View>
@@ -360,6 +360,25 @@ export const SettingsBrowsingContent: React.FC<{ onFocusInput?: () => void }> = 
                 />
               </View>
             </SettingsRow>
+            {downloadDestination === 'ask' ? null : (
+              <SettingsRow isLast>
+                <NouSwitch
+                  label={
+                    <View>
+                      <NouText>{t('settings.downloadFolderPerSite')}</NouText>
+                      <NouText className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                        {t('settings.downloadFolderPerSiteHint', {
+                          folder: siteFolderLabel(settings.downloadFolder, 'Instagram'),
+                          interpolation: { escapeValue: false },
+                        })}
+                      </NouText>
+                    </View>
+                  }
+                  value={settings.downloadFolderPerSite}
+                  onPress={() => settings$.downloadFolderPerSite.toggle()}
+                />
+              </SettingsRow>
+            )}
           </SettingsSurface>
         </View>
       ) : null}

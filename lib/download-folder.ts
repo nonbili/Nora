@@ -1,5 +1,12 @@
 import { pickDirectory } from './pick-directory'
 
+/** Whether each site's files go to a folder of their own: not while asking, when the setting is not shown either. */
+export const usesSiteFolders = (settings: { askDownloadDestination?: boolean; downloadFolderPerSite?: boolean }) =>
+  Boolean(settings.downloadFolderPerSite) && !settings.askDownloadDestination
+
+/** Where a site's files go: its folder in the picked one, or in Downloads/Nora, when each site has one. */
+export const siteFolderLabel = (folder: string, site: string) => `${folder ? downloadFolderLabel(folder) : 'Downloads/Nora'}/${site}`
+
 export type DownloadDestination = 'downloads' | 'ask' | 'folder'
 
 /** Where Android saves downloads: asking wins over a picked folder, which wins over Downloads. */

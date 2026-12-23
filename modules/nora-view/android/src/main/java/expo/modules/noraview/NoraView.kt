@@ -1580,6 +1580,10 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     }
   }
 
+  // Read on the main thread, before a download moves off it.
+  private fun downloadSite(settings: NoraSettings = nouController.settings, url: String? = null): String? =
+    if (settings.downloadFolderPerSite) siteFolderFor(webView.url) ?: siteFolderFor(url) else null
+
   fun download(url: String, fileName: String?, mimeType: String?) {
     val activity = currentActivity
     if (activity == null) {
@@ -1607,13 +1611,14 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       return
     }
 
+    val site = downloadSite(url = url)
     CoroutineScope(Dispatchers.IO).launch {
       try {
         val uri = Uri.parse(url)
         val request = DownloadManager.Request(uri)
         // A name from Content-Disposition is the server's own, leave it alone.
         val name = fileName ?: normalizeFileName(uri.getLastPathSegment() ?: "download", mimeType)
-        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, downloadManagerSubPath(site, name))
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         val downloadManager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         downloadManager.enqueue(request)
@@ -1634,11 +1639,12 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     activity: Activity,
     fileName: String,
     mimeType: String,
-    settings: NoraSettings = nouController.settings,
+    settings: NoraSettings,
+    site: String?,
   ): Uri? {
     if (!settings.askDownloadDestination && settings.downloadFolder.isNotEmpty()) {
       return withContext(Dispatchers.IO) {
-        NoraDownloadFolder.createDocument(context, settings.downloadFolder, fileName, mimeType)
+        NoraDownloadFolder.createDocument(context, settings.downloadFolder, fileName, mimeType, site)
       }
     }
     return nouController.downloadPicker.createDocument(activity, fileName, mimeType)
@@ -1655,10 +1661,11 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         val pageUrl = webView.url
         val cookies = cookieManagerFor(webView)
         val settings = nouController.settings
+        val site = downloadSite(settings, url)
         if (!settings.askDownloadDestination && settings.downloadFolder.isEmpty() && NoraDownloadsDirectory.isWritable) {
           Toast.makeText(context, nouController.t("toast_savingFile"), Toast.LENGTH_LONG).show()
           val saved = withContext(Dispatchers.IO) {
-            NoraDownloadsDirectory.save(context, name, type) { open ->
+            NoraDownloadsDirectory.save(context, name, type, site) { open ->
               copyDownload(url, userAgent, pageUrl, cookies::getCookie, NoraProxy.javaProxy, open)
             }
           }
@@ -1666,7 +1673,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
           notifySaved(saved, name, type)
           return@launch
         }
-        val uri = createDownloadDocument(activity, name, type, settings) ?: return@launch
+        val uri = createDownloadDocument(activity, name, type, settings, site) ?: return@launch
         destination = uri
         Toast.makeText(context, nouController.t("toast_savingFile"), Toast.LENGTH_LONG).show()
         withContext(Dispatchers.IO) {
@@ -1747,6 +1754,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
 
     val settings = nouController.settings
     val toDocument = settings.askDownloadDestination || settings.downloadFolder.isNotEmpty()
+    val site = downloadSite(settings)
     CoroutineScope(Dispatchers.IO).launch {
       val resolver = context.contentResolver
       var uri: Uri? = null
@@ -1768,7 +1776,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         val fileName = normalizeFileName(_fileName, mimeType, detected)
         if (toDocument) {
           val destination = createDownloadDocument(
-            activity, fileName, mimeType ?: "application/octet-stream", settings
+            activity, fileName, mimeType ?: "application/octet-stream", settings, site
           ) ?: return@launch
           uri = destination
           val output = resolver.openOutputStream(destination, "w")
@@ -1783,7 +1791,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         val contentValues = ContentValues().apply {
           put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
           put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-          put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+          put(MediaStore.MediaColumns.RELATIVE_PATH, downloadsRelativePath(site))
         }
 
         uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
