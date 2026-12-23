@@ -1,4 +1,4 @@
-import { Modal, Pressable, View } from 'react-native'
+import { Modal, Pressable, ScrollView, View } from 'react-native'
 import { NouText } from '../NouText'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { clsx, isIos } from '@/lib/utils'
@@ -9,6 +9,7 @@ import { NouButton } from '../button/NouButton'
 import { NoraView } from '@/modules/nora-view'
 import { webRtcGuardScript$ } from '@/lib/webrtc'
 import { composeDocumentStartScript, youTubeGuardScript$ } from '@/lib/youtube-guard'
+import { adGuardScript$ } from '@/lib/ad-guard'
 import { settings$ } from '@/states/settings'
 import { delay } from 'es-toolkit'
 import { getUserAgent } from '@/lib/useragent'
@@ -18,10 +19,17 @@ import { ensureDownloadNotificationPermission } from '@/lib/download-notificatio
 
 const userAgent = getUserAgent(isIos ? 'ios' : 'android')
 
-type DownloadOption = {
-  description: string
-  label: string
+type DownloadItem = {
   url: string
+  fileName?: string
+}
+
+type DownloadOption = {
+  description?: string
+  label: string
+  // Either one file, named as the message says, or several with names of their own.
+  url?: string
+  items?: DownloadItem[]
 }
 
 type DownloadWebview = {
@@ -37,6 +45,8 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
   const protectWebRtcIp = useValue(settings$.protectWebRtcIp)
   const webRtcGuardScript = useValue(webRtcGuardScript$)
   const youTubeGuardScript = useValue(youTubeGuardScript$)
+  // It is also what sees X's answer about a post, which can come before the main script is in.
+  const adGuardScript = useValue(adGuardScript$)
   // Parsed with the cookies of the tab it is opened from, as a page may need its login.
   const profile = useValue(tabs$.currentTab)?.profile || 'default'
   const onClose = () => ui$.downloadVideoModalUrl.set('')
@@ -187,7 +197,7 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
         clearTimeout(parsingTimerRef.current)
         setFileName(data.fileName || '')
         setDownloadOptions(data.options || [])
-        setTitle('Choose download quality')
+        setTitle(data.options?.some((option: DownloadOption) => option.items) ? 'Choose what to download' : 'Choose download quality')
         break
       case 'redirect':
         clearTimeout(parsingTimerRef.current)
@@ -205,7 +215,7 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
           break
         }
         clearTimeout(parsingTimerRef.current)
-        setTitle('Failed to find video url')
+        setTitle(data?.reason === 'no-media' ? 'No photos or videos in this post' : 'Failed to find video url')
         break
     }
   }
@@ -214,7 +224,7 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
     <Modal transparent visible onRequestClose={onClose}>
       <View className={clsx('flex-1 items-center justify-center')}>
         <Pressable className="absolute inset-0 bg-gray-600/80" onPress={onClose} />
-        <View className="rounded-lg bg-gray-950 py-6 px-4 w-screen h-[75%]">
+        <View className="rounded-lg bg-white py-6 dark:bg-gray-950 px-4 w-screen h-[75%]">
           <NouText className="text-lg font-semibold mb-4">{title}</NouText>
           <View className="flex-1">
             <View className={clsx('flex-1', downloadOptions.length && 'hidden')}>
@@ -223,7 +233,7 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
                 className="bg-white"
                 style={{ flex: 1 }}
                 scriptOnStart={contentJs}
-                scriptOnDocumentStart={composeDocumentStartScript(protectWebRtcIp && webRtcGuardScript, youTubeGuardScript)}
+                scriptOnDocumentStart={composeDocumentStartScript(protectWebRtcIp && webRtcGuardScript, youTubeGuardScript, adGuardScript)}
                 useragent={userAgent}
                 onLoad={onLoad}
                 onMessage={onMessage}
@@ -237,17 +247,18 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
               </View>
             </View>
             {downloadOptions.length ? (
-              <View className="gap-3">
+              <ScrollView contentContainerClassName="gap-3">
                 {downloadOptions.map((option) => (
-                  <View key={option.label} className="rounded-xl border border-zinc-700 bg-zinc-900 p-4 gap-3">
+                  <View key={option.label} className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900 gap-3">
                     <View className="gap-1">
                       <NouText className="font-semibold">{option.label}</NouText>
-                      <NouText className="text-sm text-zinc-400">{option.description}</NouText>
+                      {option.description ? <NouText className="text-sm text-zinc-600 dark:text-zinc-400">{option.description}</NouText> : null}
                     </View>
                     <NouButton
                       onPress={async () => {
                         setTitle('Downloading...')
-                        nativeRef.current?.download(option.url, fileName || undefined)
+                        const items = option.items ?? (option.url ? [{ url: option.url, fileName: fileName || undefined }] : [])
+                        for (const item of items) nativeRef.current?.download(item.url, item.fileName)
                         await delay(500)
                         onClose()
                       }}
@@ -256,7 +267,7 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
                     </NouButton>
                   </View>
                 ))}
-              </View>
+              </ScrollView>
             ) : null}
           </View>
         </View>

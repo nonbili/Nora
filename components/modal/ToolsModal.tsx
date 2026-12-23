@@ -7,8 +7,8 @@ import { Keyboard, Pressable, TextInput, View, useColorScheme } from 'react-nati
 import { gray } from '@radix-ui/colors'
 import { NouButton } from '../button/NouButton'
 import { t } from 'i18next'
-import { isDownloadable, normalizeDownloadUrl } from '@/content/download'
-import { mainClient } from '@/desktop/src/renderer/ipc/main'
+import { isDownloadable } from '@/content/download'
+import { openVideoDownload } from '@/lib/download-video'
 import { clsx, isIos, isWeb } from '@/lib/utils'
 import { tabs$ } from '@/states/tabs'
 import { isServiceEnabled, settings$ } from '@/states/settings'
@@ -95,17 +95,7 @@ export const ToolsModal = () => {
     setSelectedTab(isIos ? 'cookies' : 'download')
   }, [toolsModalOpen])
 
-  const onDownload = () => {
-    const normalizedUrl = normalizeDownloadUrl(url.trim())
-    if (!normalizedUrl) {
-      return
-    }
-    if (isWeb) {
-      mainClient.downloadVideo(normalizedUrl)
-      return
-    }
-    ui$.downloadVideoModalUrl.set(normalizedUrl)
-  }
+  const onDownload = () => openVideoDownload(url.trim())
 
   const onOpenCobalt = () => {
     const trimmed = cobaltUrl.trim()

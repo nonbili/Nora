@@ -1,5 +1,6 @@
 import { BaseService, type InterceptedRequest, type TransformOptions } from './base'
-import { Instruction, Tweet, TweetEntry, TwitterResponse } from './twitter/types'
+import { Instruction, TwitterResponse } from './twitter/types'
+import { getPostId, getPostMedia } from './twitter/media'
 import { filterXWebResponse, isXWebTimelineRequest } from './twitter/x-web'
 
 function transformInstructions(instructions: Instruction[], blockAds = true) {
@@ -96,6 +97,19 @@ export class TwitterService extends BaseService {
     return re1.test(url)
   }
 
+  /** Keeps the photos and videos of the post a page is of, for downloading them. */
+  observeResponse(res: string) {
+    const id = getPostId(document.location.pathname)
+    if (!id || window.__noraPostMedia?.[id]) {
+      return
+    }
+    const media = getPostMedia(res, id)
+    if (media) {
+      // On the window: the ad guard and the main script are separate bundles, and either may see the response.
+      window.__noraPostMedia = { [id]: media }
+    }
+  }
+
   shouldFilterFetch(url: string) {
     return isXWebTimelineRequest(url)
   }
@@ -110,7 +124,7 @@ export class TwitterService extends BaseService {
       return res
     }
     const data = JSON.parse(res) as TwitterResponse
-    const { home, search_by_raw_query, threaded_conversation_with_injections_v2, user, tweetResult } = data.data
+    const { home, search_by_raw_query, threaded_conversation_with_injections_v2, user } = data.data
     if (home) {
       home.home_timeline_urt.instructions = this.homeDeduper.apply(
         transformInstructions(home.home_timeline_urt.instructions, blockAds),
@@ -129,30 +143,8 @@ export class TwitterService extends BaseService {
     } else if (threaded_conversation_with_injections_v2) {
       const { instructions } = threaded_conversation_with_injections_v2
       threaded_conversation_with_injections_v2.instructions = transformInstructions(instructions)
-      // if (url.includes('TweetDetail') && url.includes('focalTweetId')) {
-      //   for (const instruction of instructions) {
-      //     if (instruction.type == 'TimelineAddEntries') {
-      //       const entry = instruction.entries[0] as TweetEntry
-      //       const { itemContent } = entry.content
-      //       const result = itemContent?.tweet_results.result as Tweet
-      //       const media = result?.legacy.entities.media || []
-      //       for (const entity of media) {
-      //         const variants = entity.video_info?.variants || []
-      //         this.videoUrl = variants.at(-1)?.url
-      //         break
-      //       }
-      //     }
-      //   }
-      // }
     } else if (user) {
       user.result.timeline.timeline.instructions = transformInstructions(user.result.timeline.timeline.instructions)
-    } else if (tweetResult) {
-      const media = tweetResult.result.legacy.entities.media || []
-      for (const entity of media) {
-        const variants = entity.video_info?.variants || []
-        this.videoUrl = variants.at(-1)?.url
-        break
-      }
     }
 
     return JSON.stringify(data)

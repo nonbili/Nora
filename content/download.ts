@@ -1,3 +1,5 @@
+import { getPostId } from './services/twitter/media'
+
 function getFacebookVideoId(slugs: string[], searchParams: URLSearchParams) {
   if (slugs[1] === 'reel' && slugs[2]) {
     return slugs[2]
@@ -230,6 +232,10 @@ export function normalizeDownloadUrl(url: string) {
     if (parsed.hostname === 'www.instagram.com' && slugs[1] === 'reels' && slugs[2]) {
       parsed.pathname = `/reel/${slugs[2]}/`
     }
+    // The address of one of a post's photos is of the post too.
+    if (parsed.hostname === 'x.com' && getPostId(parsed.pathname)) {
+      parsed.pathname = parsed.pathname.split('/').slice(0, 4).join('/')
+    }
     return parsed.href
   } catch (e) {
     return url
@@ -275,6 +281,8 @@ export function isDirectlyDownloadable(url: string) {
       return ['reel', 'reels'].includes(slugs[1]) || slugs[2] == 'reel'
     case 'www.tiktok.com':
       return isTikTokDownloadPath(slugs)
+    case 'x.com':
+      return Boolean(getPostId(pathname))
   }
   return false
 }

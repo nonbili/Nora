@@ -6,41 +6,29 @@ import contentJs from '@/assets/scripts/main.bjs?raw'
 import { attachWebRtcProtection } from './webrtc.js'
 import { uiClient } from 'main/ipc/ui'
 import { normalizeDownloadUrl } from '@/content/download'
+import { getPostId, getPostMedia, type PostMedia } from '@/content/services/twitter/media'
 import { sanitizeDownloadName } from '@/content/blob-download'
 import { isDownloadPageUrl } from './download-hosts'
 import { isHttpUrl } from './link-handling'
 
-async function handleProtocolRequest(req: Request, callback: (url: string) => void): Promise<Response> {
-  const url = req.url
-  const ses = session.defaultSession
-
-  try {
-    const res = await ses.fetch(req, {
-      bypassCustomProtocolHandlers: true,
-    })
-    if (req.url.startsWith('https://api.x.com/graphql/') && req.url.includes('TweetResultByRestId')) {
-      const body = await res.text()
-      const data = JSON.parse(body)
-      const media = data.data.tweetResult.result.legacy.entities.media || []
-      for (const entity of media) {
-        const variants = entity.video_info?.variants || []
-        const videoUrl = variants.at(-1)?.url
-        callback(videoUrl)
-        break
-      }
-
-      return new Response(body, {
-        status: res.status,
-        statusText: res.statusText,
-        headers: res.headers,
+/** Loads X's page as usual, handing over the photos and videos of the post once a response has them. */
+async function handleProtocolRequest(
+  req: Request,
+  postId: string,
+  callback: (media: PostMedia[]) => void,
+): Promise<Response> {
+  const res = await session.defaultSession.fetch(req, { bypassCustomProtocolHandlers: true })
+  if (req.url.startsWith('https://api.x.com/graphql/') || req.url.startsWith('https://x.com/i/api/graphql/')) {
+    void res
+      .clone()
+      .text()
+      .then((body) => {
+        const media = getPostMedia(body, postId)
+        if (media) callback(media)
       })
-    }
-
-    return res
-  } catch (error) {
-    console.error('Protocol handling error:', error)
-    return new Response('Error handling request', { status: 500 })
+      .catch((error) => console.error('Failed to read post media:', error))
   }
+  return res
 }
 
 export async function openDownloadWindow(url: string) {
@@ -51,6 +39,15 @@ export async function openDownloadWindow(url: string) {
     sandbox: true,
     // The window shows a web page: the preload gives it no more than it gives a tab.
     additionalArguments: ['--nora-tab-guest'],
+  }
+
+  const ses = session.defaultSession
+  const downloadPostMedia = (media: PostMedia[]) => {
+    if (!win) return
+    if (media.length) for (const item of media) ses.downloadURL(item.url)
+    else uiClient.showToast('No photos or videos in this post')
+    win.close()
+    win = undefined
   }
 
   const download = (videoUrl: string) => {
@@ -70,12 +67,11 @@ export async function openDownloadWindow(url: string) {
       webPreferences.preload = path.join(__dirname, '../preload/index.js')
       break
     case 'x.com':
-      const ses = session.defaultSession
-      ses.protocol.handle('https', (req) =>
-        handleProtocolRequest(req, (videoUrl: string) => {
-          download(videoUrl)
-        }),
-      )
+      const postId = getPostId(new URL(url).pathname)
+      if (!postId) return
+      // Another post's window may still be open: the newest one takes over.
+      if (ses.protocol.isProtocolHandled('https')) ses.protocol.unhandle('https')
+      ses.protocol.handle('https', (req) => handleProtocolRequest(req, postId, downloadPostMedia))
       break
   }
 
@@ -89,7 +85,6 @@ export async function openDownloadWindow(url: string) {
   attachWebRtcProtection(win.webContents)
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.loadURL(url)
-  const ses = session.defaultSession
 
   const saveFile = async (content: string, fileName?: string) => {
     const name = sanitizeDownloadName(fileName || 'download')

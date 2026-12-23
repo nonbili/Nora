@@ -10,9 +10,10 @@ export interface TransformOptions {
 }
 
 export abstract class BaseService {
-  videoUrl: string | undefined
-
   abstract shouldIntercept(url: string): boolean
+
+  /** Shown each response as the site sent it, whether or not ads are blocked. */
+  observeResponse?(res: string): void
 
   abstract transformResponse(res: string, request: InterceptedRequest, options: TransformOptions): string
 

@@ -42,15 +42,26 @@ function filterPinterestInitialProps() {
 const requestUrl = (input: RequestInfo | URL) =>
   new URL(input instanceof Request ? input.url : String(input), document.location.href).href
 
+// Whatever goes wrong here, the page still gets its response filtered.
+function observeResponse(service: BaseService, res: string) {
+  try {
+    service.observeResponse?.(res)
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 /** Filters ads out of `fetch` responses, for services that opt in. */
 export function filterFetch(service: BaseService, isEnabled: () => boolean, originalFetch: typeof fetch): typeof fetch {
   return async function (this: unknown, ...args: Parameters<typeof fetch>) {
     const response = await originalFetch.apply(this ?? globalThis, args)
     try {
-      if (!response.ok || !service.shouldFilterFetch?.(requestUrl(args[0])) || !isEnabled()) {
+      if (!response.ok || !service.shouldFilterFetch?.(requestUrl(args[0])) || !(isEnabled() || service.observeResponse)) {
         return response
       }
-      const filtered = service.filterFetchResponse?.(await response.clone().text())
+      const text = await response.clone().text()
+      observeResponse(service, text)
+      const filtered = isEnabled() ? service.filterFetchResponse?.(text) : null
       if (filtered == null) {
         return response
       }
@@ -84,6 +95,7 @@ export function blockAds() {
     try {
       const service = getService(document.location.href)
       if (service?.shouldIntercept(url)) {
+        observeResponse(service, response)
         // Services decide what still applies with ads allowed (X's feed de-duplication does).
         response = service.transformResponse(response, { url, body }, { blockAds: adBlockingEnabled() })
       }

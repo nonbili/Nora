@@ -1,4 +1,5 @@
 import type { ElectronAPI } from '@electron-toolkit/preload'
+import type { PostMedia } from './services/twitter/media'
 
 interface NoraI {
   onMessage: (payload: string) => void
@@ -23,6 +24,8 @@ declare global {
     __noraAnonymousDisabledHosts?: string[]
     /** Set once the XHR response filter is installed, so a second bundle does not stack another. */
     __noraAdXhrInstalled?: boolean
+    /** The photos and videos of the X post the page is of, by its id. */
+    __noraPostMedia?: Record<string, PostMedia[]>
     electron: ElectronAPI
   }
 }

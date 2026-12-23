@@ -20,6 +20,7 @@ import NoraViewModule from '@/modules/nora-view'
 import { share } from '@/lib/share'
 import { canPinTabToHomeScreen, pinTabToHomeScreen } from '@/lib/home-shortcut'
 import { isDirectlyDownloadable } from '@/content/download'
+import { openVideoDownload } from '@/lib/download-video'
 import { t } from 'i18next'
 import { bookmarks$ } from '@/states/bookmarks'
 import { showToast } from '@/lib/toast'
@@ -433,7 +434,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
         {nIf(
           !isIos && canDownload,
           (() => {
-            const downloadButton = <MaterialButton name="download" color={headerControlColor} onPress={() => ui$.downloadVideoModalUrl.set(currentTab?.url || '')} style={headerButtonStyle} />
+            const downloadButton = <MaterialButton name="download" color={headerControlColor} onPress={() => openVideoDownload(currentTab?.url || '')} style={headerButtonStyle} />
             return <Tooltip title={t('modals.downloadVideo')}>{downloadButton}</Tooltip>
           })(),
         )}

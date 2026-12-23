@@ -70,7 +70,7 @@ test('leaves responses without ads alone', () => {
 test('fetch responses are filtered unless ad blocking is off', async () => {
   const g = globalThis as any
   const previous = g.document
-  g.document = { location: { href: 'https://x.com/home' } }
+  g.document = { location: { href: 'https://x.com/home', pathname: '/home' } }
   try {
     const body = home(add(tweet('tweet-1'), tweet('promoted-tweet-2')))
     const original = Response.json(JSON.parse(body), { headers: { 'x-test': '1' } })

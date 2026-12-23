@@ -17,6 +17,9 @@ describe('isDirectlyDownloadable', () => {
   for (const [url, expected] of [
     ['https://www.facebook.com/reel/404248063485974', true],
     ['https://m.facebook.com/RTLplay/videos/la-france-a-un-incroyable-talent-nouveau-sur-plug-rtl-rtlplay/404248063485974/', false],
+    ['https://x.com/nasa/status/2113776971603689874', true],
+    ['https://x.com/nasa/status/2113776971603689874/photo/1', true],
+    ['https://x.com/nasa', false],
     ['https://www.tiktok.com/@nora/video/7490557630970389780', true],
   ] as const) {
     it(`${url} => ${expected}`, () => {
@@ -34,6 +37,7 @@ describe('normalizeDownloadUrl', () => {
     ],
     ['https://www.instagram.com/reels/De2bNIWSZdB/', 'https://www.instagram.com/reel/De2bNIWSZdB/'],
     ['https://www.instagram.com/reels/', 'https://www.instagram.com/reels/'],
+    ['https://x.com/nasa/status/2113776971603689874/photo/1', 'https://x.com/nasa/status/2113776971603689874'],
     ['https://www.instagram.com/reel/De2bNIWSZdB/', 'https://www.instagram.com/reel/De2bNIWSZdB/'],
   ] as const) {
     it(`${url} => ${expected}`, () => {

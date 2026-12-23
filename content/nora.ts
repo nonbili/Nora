@@ -2,7 +2,7 @@ import { emit, waitUntil } from './utils'
 import { getFacebookDownloadInfo, getTikTokDownloadUrl } from './download'
 import { sanitizeDownloadName, trackBlobDownloadNames } from './blob-download'
 import { decodeDataDownload } from './data-download'
-import { getService } from './services/manager'
+import { getPostId, type PostMedia } from './services/twitter/media'
 import { getEmbedUrlForPage } from '../lib/instagram'
 import {
   createDefaultUserStylesSnapshot,
@@ -111,8 +111,32 @@ async function downloadBlob(url: string, fileName?: string, mimeType?: string, i
   }
 }
 
+async function downloadPostMedia(id: string) {
+  const media = await waitUntil(() => window.__noraPostMedia?.[id], 60)
+  if (!media?.length) {
+    emit('video-not-found', media ? { reason: 'no-media' } : {})
+    return
+  }
+  if (media.length === 1) {
+    emit('download', media[0])
+    return
+  }
+  const labels = { photo: 'Photo', video: 'Video' }
+  emit('download-options', {
+    options: [
+      { label: `All ${media.length} files`, items: media },
+      ...media.map((item: PostMedia, index: number) => ({ label: `${labels[item.type]} ${index + 1}`, items: [item] })),
+    ],
+  })
+}
+
 async function getVideoUrl() {
   const { hostname, pathname } = document.location
+  const postId = hostname === 'x.com' && getPostId(pathname)
+  if (postId) {
+    await downloadPostMedia(postId)
+    return
+  }
   const slugs = pathname.split('/')
   const src = await waitUntil(() => {
     const video = document.querySelector('video')
@@ -194,13 +218,6 @@ async function getVideoUrl() {
       const embedUrl = getEmbedUrlForPage(hostname, pathname)
       if (embedUrl) {
         emit('redirect', { url: embedUrl })
-        return
-      }
-      break
-    case 'x.com':
-      const service = getService(document.location.href)
-      if (service?.videoUrl) {
-        emit('download', { url: service.videoUrl })
         return
       }
       break
