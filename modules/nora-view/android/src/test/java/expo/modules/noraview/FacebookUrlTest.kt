@@ -2,6 +2,7 @@ package expo.modules.noraview
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -61,5 +62,38 @@ class FacebookUrlTest {
         desktopMode = false,
       ),
     )
+  }
+
+  @Test
+  fun sendsReferrerOnlyForMobilePostLinks() {
+    listOf(
+      "https://m.facebook.com/share/19z2nkSTjZ/",
+      "https://m.facebook.com/share/p/1CdWgAVvFw/?mibextid=abc",
+      "https://m.facebook.com/story.php?story_fbid=1&id=2",
+      "https://m.facebook.com/permalink.php?story_fbid=1&id=2",
+      "https://m.facebook.com/someone/posts/some-title/123/",
+      "https://m.facebook.com/groups/123/permalink/456/",
+      "https://m.facebook.com/story.php?story_fbid=1&id=2&__cft__[0]=AZX",
+    ).forEach { assertEquals(it, "https://www.google.com/", facebookPostReferrer(it)) }
+
+    listOf(
+      "https://m.facebook.com/",
+      "https://m.facebook.com/someone",
+      "https://m.facebook.com/groups/123/",
+      "https://m.facebook.com/share/r/abc/",
+      "https://m.facebook.com/share/v/abc/",
+      "https://www.facebook.com/share/19z2nkSTjZ/",
+      "https://example.com/share/19z2nkSTjZ/",
+    ).forEach { assertNull(it, facebookPostReferrer(it)) }
+  }
+
+  @Test
+  fun loadsPostLinksReachedFromOtherSitesAgain() {
+    val post = "https://m.facebook.com/share/p/1CdWgAVvFw/"
+    assertTrue(shouldLoadFacebookPost("https://x.com/home", post))
+    assertTrue(shouldLoadFacebookPost("https://facebook.com/share/p/1CdWgAVvFw/", post))
+    assertTrue(shouldLoadFacebookPost("https://www.facebook.com/share/p/1CdWgAVvFw/", post))
+    assertFalse(shouldLoadFacebookPost(post, "https://m.facebook.com/story.php?story_fbid=1&id=2"))
+    assertFalse(shouldLoadFacebookPost("https://x.com/home", "https://m.facebook.com/"))
   }
 }

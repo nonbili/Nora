@@ -233,6 +233,24 @@ fun shouldRedirectFacebookToMobile(currentUrl: String, targetUrl: String, deskto
   return true
 }
 
+private val FACEBOOK_POST_PATH = Regex("^/(share/(p/)?[^/]+|story\\.php|permalink\\.php|[^/]+/posts/.+|groups/[^/]+/(posts|permalink)/.+)/?$")
+
+/**
+ * The mobile site opens a post link as the home feed with the post put in below the stories, moves the
+ * url to `/` and only then scrolls to the post, so a touch or a reload leaves the reader on the home
+ * page. A visitor coming from a search engine gets the post on a page of its own, which keeps its url.
+ */
+fun facebookPostReferrer(url: String): String? {
+  // Facebook's own parameters, `__cft__[0]` among them, are not valid in a java.net.URI.
+  val uri = runCatching { java.net.URI(url.substringBefore('#').substringBefore('?')) }.getOrNull() ?: return null
+  if (uri.scheme != "https" || uri.host != "m.facebook.com") return null
+  return if (FACEBOOK_POST_PATH.matches(uri.path ?: "")) "https://www.google.com/" else null
+}
+
+/** A post link reached from another site, by a tap or a redirect, carries that site's referrer and has to be loaded again. */
+fun shouldLoadFacebookPost(currentUrl: String, targetUrl: String): Boolean =
+  facebookPostReferrer(targetUrl) != null && !currentUrl.startsWith("https://m.facebook.com/")
+
 val INTERNAL_SCHEMES = setOf("about", "blob", "data", "file", "http", "https", "javascript", "nora")
 
 const val SAVED_FILE_CHANNEL_ID = "nora-saved-files"
@@ -1060,6 +1078,10 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
             // Not a frame of the page, which a page can send anywhere without being asked, and not without
             // a tap. Without the anonymous mode an app link is handled as it always was.
             val allowInApp = request.isForMainFrame && request.hasGesture() && openAppLinksInTab
+            if (request.isForMainFrame && shouldLoadFacebookPost(pageUrl, request.url.toString())) {
+              load(request.url.toString())
+              return true
+            }
             return overrideUrlLoading(view, request.url.toString(), allowInApp, request.hasGesture())
           }
 
@@ -1458,7 +1480,12 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       ua = uaAndroid
     }
     webView.settings.setUserAgentString(ua)
-    webView.loadUrl(url)
+    val referrer = facebookPostReferrer(url)
+    if (referrer != null) {
+      webView.loadUrl(url, mapOf("Referer" to referrer))
+    } else {
+      webView.loadUrl(url)
+    }
   }
 
   private fun showHttpBlockedPage(url: String) {
