@@ -1,6 +1,15 @@
 import type { WatchPost } from './types'
 
-const normalize = (text: string) => text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
+const normalize = (text: string) =>
+  text
+    .normalize('NFC')
+    .toLowerCase()
+    // Lowercasing the Turkish İ leaves its dot behind as a mark of its own.
+    .replace(/i\u0307/g, 'i')
+    // What NFC leaves apart from a Cyrillic letter is a stress mark, not another letter as in й or ќ.
+    .replace(/(\p{Script=Cyrillic})[\u0300\u0301]/gu, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 /** A keyword as it is kept: as typed, but for the space around and inside it. */
 export const cleanKeyword = (value: string) => value.replace(/\s+/g, ' ').trim()
@@ -14,8 +23,10 @@ export const addKeyword = (keywords: string[], value: string) => {
 
 // Letters with a case, as Latin, Greek and Cyrillic ones, and digits make words set apart by
 // spaces. Others, as in Chinese, Japanese or Thai, are written on without them.
-const wordChar = /[\p{Cased}\d_]/u
-const mark = /\p{M}/u
+// Symbols made of letters, as 🅱 and ℹ, are not part of a word.
+const wordChar = /(?![\p{So}ℹ])[\p{Cased}\d_]/u
+// Variation selectors and the keycap mark end an emoji or a symbol, and do not change a letter.
+const mark = /(?![\ufe0e\ufe0f\u20e3])\p{M}/u
 
 const charAt = (text: string, offset: number) => {
   const point = text.codePointAt(offset)
