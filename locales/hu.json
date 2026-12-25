@@ -139,7 +139,12 @@
     "toast_fileSaved": "Fájl mentve",
     "toast_open": "Megnyitás",
     "toast_openFolder": "Mappa megnyitása",
-    "toast_downloadFolderUnavailable": "Nem lehet hozzáférni a letöltési mappához; válassza ki újra a Beállítások menüben"
+    "toast_downloadFolderUnavailable": "Nem lehet hozzáférni a letöltési mappához; válassza ki újra a Beállítások menüben",
+    "menu_shareImage": "Kép megosztása",
+    "toast_proxyUnavailable": "Nem sikerült alkalmazni a proxyt. Nyissa meg a Nora alkalmazást a beállítások ellenőrzéséhez.",
+    "microphone_request": "A(z) %s használni szeretné a mikrofont",
+    "microphone_allow": "Engedélyezés",
+    "microphone_deny": "Ne engedélyezze"
   },
   "profiles": {
     "label": "Profilok",
@@ -444,7 +449,7 @@
     },
     "feed": "Hírfolyam",
     "feedHint": "Új bejegyzések a figyelt forrásokból",
-    "mentionNotificationsSites": "Az X- és Facebook-fiókjából",
+    "mentionNotificationsSites": "A saját X-, Facebook- és Instagram-fiókjaiból",
     "downloads": "Letöltések",
     "askDownloadDestination": "Kérdezzen rá, hogy hova mentse az egyes letöltéseket",
     "xDefaultSearchLatest": "Alapértelmezett keresési rendezés: Legújabb",
@@ -459,7 +464,9 @@
       "watch": "Profil figyelése",
       "reset": "Menü alapértelmezett beállításainak visszaállítása"
     },
-    "oneHandModeHint": "Az új lap oldalának tartalmát alulra helyezi, hogy hüvelykujjal is elérhető legyen."
+    "oneHandModeHint": "Az új lap oldalának tartalmát alulra helyezi, hogy hüvelykujjal is elérhető legyen.",
+    "downloadFolderPerSite": "Külön mappa minden egyes webhelyhez",
+    "downloadFolderPerSiteHint": "A webhely nevével megegyező nevű mappába menti, például: {{folder}}."
   },
   "sync": {
     "label": "Szinkronizálás",
@@ -801,6 +808,11 @@
     "showLess": "Kevesebb megjelenítése",
     "mediaSavedToFolder_one": "{{count}} fájl elmentve a(z) {{folder}} mappába",
     "mediaSavedToFolder_other": "{{count}} fájl mentve a(z) {{folder}} mappába",
-    "instagramIncludeReels": "Instagram Reels hozzáadása"
+    "instagramIncludeReels": "Instagram Reels hozzáadása",
+    "mutedKeywords": "Némított kulcsszavak",
+    "mutedKeywordsHint": "Az ezek közül valamelyik szót vagy kifejezést tartalmazó bejegyzések kimaradnak a hírfolyamból és az azokhoz kapcsolódó értesítésekből.",
+    "mutedKeywordPlaceholder": "Szó vagy kifejezés",
+    "mutedKeywordAdd": "Hozzáadás",
+    "mutedKeywordRemove": "A(z) {{keyword}} némításának feloldása"
   }
 }

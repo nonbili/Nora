@@ -87,7 +87,12 @@
     "toast_openFolder": "Öppna mapp",
     "menu_openInProfile": "Öppna i profil",
     "menu_openInNewTab": "Öppna i ny flik",
-    "menu_openImageInNewTab": "Öppna bild i ny flik"
+    "menu_openImageInNewTab": "Öppna bild i ny flik",
+    "menu_shareImage": "Dela bild",
+    "toast_proxyUnavailable": "Kunde inte tillämpa proxy. Öppna Nora för att kontrollera dess inställningar.",
+    "microphone_request": "%s vill använda din mikrofon",
+    "microphone_allow": "Tillåt",
+    "microphone_deny": "Tillåt inte"
   },
   "profiles": {
     "label": "Profiler",
@@ -121,7 +126,7 @@
     "redirectToOldReddit": "Omdirigera till Old Reddit",
     "allowHttpWebsite": "Tillåt HTTP-websidor",
     "inspectable": "Gör webbvyn inspekterbar",
-    "hideHeader": "Göm verktygsraden vid scrollning",
+    "hideHeader": "Dölj och visa verktygsraden beroende på åt vilket håll du rullar",
     "headerPosition": {
       "label": "Verktygsradens position",
       "top": "Toppen",
@@ -138,7 +143,7 @@
       "system": "System",
       "dark": "Mörkt",
       "light": "Ljust",
-      "hint": "Starta om manuellt om ändringen inte syns i webbvyn."
+      "hint": "Tema för appen och webbvisningen. Om en sida inte uppdateras direkt, läs in fliken på nytt."
     },
     "injectCookie": "Lägg till kakor",
     "downloads": "Nedladdningar",
@@ -172,7 +177,7 @@
     "xDefaultSearchLatest": "Öppna sökningar i ”Senaste”",
     "feed": "Flöde",
     "feedHint": "Nya inlägg från källorna du bevakar",
-    "mentionNotificationsSites": "Från dina konton på X och Facebook",
+    "mentionNotificationsSites": "Från dina X, Facebook och Instagram-konton",
     "pages": {
       "backup": "Säkerhetskopiering",
       "browsing": "Preferenser",
@@ -404,11 +409,13 @@
       "label": "Språk",
       "system": "System",
       "hint": "Välj ett språk eller följ systemets språk."
-    }
+    },
+    "downloadFolderPerSite": "Separat mapp för varje webbplats",
+    "downloadFolderPerSiteHint": "Sparar i en mapp som är uppkallad efter webbplatsen, till exempel {{folder}}."
   },
   "sync": {
     "label": "Synkronisera",
-    "hint": "Synkronisera bokmärken och inställningar mellan dina telefoner och datorer som premiumanvändare.",
+    "hint": "Bokmärken och inställningar synkroniseras mellan enheter.",
     "currentPlan": "Nuvarande plan",
     "managePlan": "Hantera plan",
     "accountChoiceTitle": "Data från ett annat konto",
@@ -700,7 +707,12 @@
     "lastPost": "Senaste inlägg: {{age}}",
     "noPostsYet": "Inga inlägg ännu",
     "syncedAgo": "synkroniserad: {{age}}",
-    "neverSynced": "aldrig synkroniserad"
+    "neverSynced": "aldrig synkroniserad",
+    "mutedKeywords": "Dämpade sökord",
+    "mutedKeywordsHint": "Inlägg som innehåller ett av dessa ord eller fraser exkluderas från flödet och dess aviseringar.",
+    "mutedKeywordPlaceholder": "Ord eller fras",
+    "mutedKeywordAdd": "Lägg till",
+    "mutedKeywordRemove": "Sluta dämpa {{keyword}}"
   },
   "changelog": {
     "label": "Ändringslogg",
