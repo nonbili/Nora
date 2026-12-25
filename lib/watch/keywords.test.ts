@@ -12,6 +12,46 @@ describe('keywordMatcher', () => {
     expect(matches('кот', 'который')).toBe(false)
   })
 
+  it('does not match part of a letter with a combining mark', () => {
+    expect(matches('a', 'a\u0338')).toBe(false)
+    expect(matches('cat', 'a\u0338cat')).toBe(false)
+    expect(matches('a', 'a\u0338 and a')).toBe(true)
+  })
+
+  it('matches whole words in alphabets outside the basic multilingual plane', () => {
+    const word = '𐐀𐐁'
+    expect(matches(word, `(${word.toLowerCase()})`)).toBe(true)
+    expect(matches(word, `𐐂${word}`)).toBe(false)
+    expect(matches(word, `${word}𐐂`)).toBe(false)
+  })
+
+  it('matches Turkish capitals with a dotted İ', () => {
+    expect(matches('taksi', 'TAKSİ durağı')).toBe(true)
+    expect(matches('VERGİ', 'yeni vergi')).toBe(true)
+    expect(matches('taksi', 'TAKSİLER')).toBe(false)
+  })
+
+  it('matches a word next to an emoji or a symbol made of letters or digits', () => {
+    expect(matches('spoiler', '1\ufe0f\u20e3Spoiler ahead')).toBe(true)
+    expect(matches('spoiler', '\u2139\ufe0fSpoiler')).toBe(true)
+    expect(matches('spoiler', '\u2139Spoiler')).toBe(true)
+    expect(matches('trump', '🅱trump rally')).toBe(true)
+    expect(matches('trump', 'trump🅱')).toBe(true)
+  })
+
+  it('matches a word followed by a variation selector', () => {
+    expect(matches('trump', 'trump\ufe0f')).toBe(true)
+    expect(matches('trump', 'trump\ufe0e rally')).toBe(true)
+  })
+
+  it('ignores stress marks on Cyrillic letters', () => {
+    expect(matches('вода', 'вода\u0301')).toBe(true)
+    expect(matches('вода', 'во\u0301да')).toBe(true)
+    expect(matches('вода\u0301', 'чистая вода')).toBe(true)
+    expect(matches('вода', 'вода\u0301ми')).toBe(false)
+    expect(matches('и', 'и\u0306')).toBe(false)
+  })
+
   it('goes on past a part of another word', () => {
     expect(matches('ai', 'He said AI')).toBe(true)
   })
