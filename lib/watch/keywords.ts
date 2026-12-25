@@ -14,15 +14,32 @@ export const addKeyword = (keywords: string[], value: string) => {
 
 // Letters with a case, as Latin, Greek and Cyrillic ones, and digits make words set apart by
 // spaces. Others, as in Chinese, Japanese or Thai, are written on without them.
-const isWordChar = (char: string | undefined) =>
-  char !== undefined && (/[\d_]/.test(char) || char.toLowerCase() !== char.toUpperCase())
+const wordChar = /[\p{Cased}\d_]/u
+const mark = /\p{M}/u
+
+const charAt = (text: string, offset: number) => {
+  const point = text.codePointAt(offset)
+  return point === undefined ? '' : String.fromCodePoint(point)
+}
+
+const wordBefore = (text: string, end: number) => {
+  while (end > 0) {
+    const last = text.charCodeAt(--end)
+    const first = text.charCodeAt(end - 1)
+    if (last >= 0xdc00 && last <= 0xdfff && first >= 0xd800 && first <= 0xdbff) end--
+    const char = charAt(text, end)
+    if (!mark.test(char)) return wordChar.test(char)
+  }
+  return false
+}
 
 const includesKeyword = (text: string, keyword: string) => {
-  const boundBefore = isWordChar(keyword[0])
-  const boundAfter = isWordChar(keyword[keyword.length - 1])
+  const boundBefore = wordChar.test(charAt(keyword, 0))
+  const boundAfter = wordBefore(keyword, keyword.length)
   for (let at = text.indexOf(keyword); at !== -1; at = text.indexOf(keyword, at + 1)) {
-    if (boundBefore && isWordChar(text[at - 1])) continue
-    if (boundAfter && isWordChar(text[at + keyword.length])) continue
+    if (boundBefore && wordBefore(text, at)) continue
+    const next = charAt(text, at + keyword.length)
+    if (boundAfter && (wordChar.test(next) || mark.test(next))) continue
     return true
   }
   return false

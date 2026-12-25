@@ -12,6 +12,19 @@ describe('keywordMatcher', () => {
     expect(matches('кот', 'который')).toBe(false)
   })
 
+  it('does not match part of a letter with a combining mark', () => {
+    expect(matches('a', 'a\u0338')).toBe(false)
+    expect(matches('cat', 'a\u0338cat')).toBe(false)
+    expect(matches('a', 'a\u0338 and a')).toBe(true)
+  })
+
+  it('matches whole words in alphabets outside the basic multilingual plane', () => {
+    const word = '𐐀𐐁'
+    expect(matches(word, `(${word.toLowerCase()})`)).toBe(true)
+    expect(matches(word, `𐐂${word}`)).toBe(false)
+    expect(matches(word, `${word}𐐂`)).toBe(false)
+  })
+
   it('goes on past a part of another word', () => {
     expect(matches('ai', 'He said AI')).toBe(true)
   })
