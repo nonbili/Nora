@@ -97,4 +97,18 @@ describe('NoraTab dormancy (native)', () => {
     expect(noraViewLoads()).toEqual([])
     await view.unmount()
   })
+
+  it('wakes when it is shown, in a group without being the active tab too', async () => {
+    const tab: Tab = { id: 'tab-1', url: TAB_URL, isDormant: true }
+    seed(tab)
+    let renderer!: TestRenderer.ReactTestRenderer
+    const show = (desktopVisible: boolean) => <NoraTab tab={tab} index={0} isActive={false} desktopChrome desktopVisible={desktopVisible} />
+    await act(async () => {
+      renderer = TestRenderer.create(show(false))
+    })
+    expect(tabs$.tabs[0].isDormant.get()).toBe(true)
+    await act(async () => renderer.update(show(true)))
+    expect(tabs$.tabs[0].isDormant.get()).toBe(false)
+    await act(async () => renderer.unmount())
+  })
 })

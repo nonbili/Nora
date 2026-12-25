@@ -101,6 +101,11 @@ describe('shouldTabStartDormant', () => {
     expect(withBlankActive.map((_, index) => shouldTabStartDormant(withBlankActive, 0, index))).toEqual([false, false])
   })
 
+  it('holds the rest back even then when they wait until shown', () => {
+    const withBlankActive = [{ url: '' }, { url: 'https://b.test' }]
+    expect(withBlankActive.map((_, index) => shouldTabStartDormant(withBlankActive, 0, index, true))).toEqual([false, true])
+  })
+
   it('holds nothing back when the active tab is paused', () => {
     const withPausedActive = [{ url: 'https://a.test', isPaused: true }, { url: 'https://b.test' }]
     expect(withPausedActive.map((_, index) => shouldTabStartDormant(withPausedActive, 0, index))).toEqual([

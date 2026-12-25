@@ -119,11 +119,17 @@ type DormantTabInput = {
 /**
  * Deferred cold-start restore: decides which restored tabs should stay unloaded so the
  * active tab gets the network and renderer to itself. A blank or paused active tab never
- * loads anything, so there is nothing to prioritise and no tab is held back.
+ * loads anything, so there is nothing to prioritise and no tab is held back, unless each
+ * is to wait `untilShown`.
  */
-export function shouldTabStartDormant(tabs: DormantTabInput[], activeTabIndex: number, index: number) {
+export function shouldTabStartDormant(
+  tabs: DormantTabInput[],
+  activeTabIndex: number,
+  index: number,
+  untilShown = false,
+) {
   const activeTab = tabs[activeTabIndex]
-  if (!activeTab?.url || activeTab.isPaused) {
+  if (!untilShown && (!activeTab?.url || activeTab.isPaused)) {
     return false
   }
   const tab = tabs[index]

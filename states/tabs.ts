@@ -1,7 +1,7 @@
 import { batch, observable, type Observable } from '@legendapp/state'
 import { syncObservable } from '@legendapp/state/sync'
 import { ObservablePersistMMKV } from '@legendapp/state/persist-plugins/mmkv'
-import { genId } from '@/lib/utils'
+import { genId, isWeb } from '@/lib/utils'
 import { ui$ } from './ui'
 import { settings$ } from './settings'
 import { DECK_VIEW_ID, savedViews$ } from './saved-views'
@@ -43,7 +43,7 @@ export interface Tab {
   isPaused?: boolean
   // Set on cold start for every restored tab except the active one: the webview is not
   // mounted, so the active tab gets the network and renderer to itself. Cleared when the
-  // tab is activated, or by wakeDormantTabs() once the active tab has finished loading.
+  // tab is shown or, on desktop, by wakeDormantTabs() once the active tab has finished loading.
   isDormant?: boolean
   desktopMode?: boolean
   profile?: string
@@ -871,6 +871,9 @@ export const tabs$: Observable<Store> = observable<Store>({
   },
 
   wakeDormantTabs: () => {
+    // Desktop loads them all, as sites notify from tabs in the background. A phone pauses those
+    // anyway, so there each one waits, at no cost, until it is shown.
+    if (!isWeb) return
     if (dormantWakeTimer) {
       clearTimeout(dormantWakeTimer)
       dormantWakeTimer = null
@@ -985,13 +988,13 @@ export const restoreTabsState = <T extends PersistedTabs>(data: T): T => {
       data.activeTabIndex = data.tabs.length - 1
     }
 
-    // Restore lazily: only the active tab mounts a webview now, the rest wait for
-    // wakeDormantTabs() (or for the user to switch to them). The flag is recomputed
+    // Restore lazily: only the active tab mounts a webview now, the rest wait to be
+    // shown (or, on desktop, for wakeDormantTabs()). The flag is recomputed
     // from scratch on every hydrate, so a persisted value never leaks across starts.
     data.tabs.forEach((tab, index) => {
-      tab.isDormant = shouldTabStartDormant(data.tabs, data.activeTabIndex, index)
+      tab.isDormant = shouldTabStartDormant(data.tabs, data.activeTabIndex, index, !isWeb)
     })
-    if (data.tabs.some((tab) => tab.isDormant)) {
+    if (isWeb && data.tabs.some((tab) => tab.isDormant)) {
       if (dormantWakeTimer) {
         clearTimeout(dormantWakeTimer)
       }

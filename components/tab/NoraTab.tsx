@@ -309,8 +309,16 @@ const WebTab: React.FC<NoraTabProps> = ({
   const viewKey = getProfileViewKey(tab)
   const viewInstanceKey = `${viewKey}:${tab.url ? 'page' : 'blank'}`
   // Deferred cold-start restore: no webview is mounted while dormant, so the tab costs
-  // nothing until the active tab has loaded (or the user switches to it).
+  // nothing until it is shown (or, on desktop, until the active tab has loaded).
   const isDormant = Boolean(tab.isDormant) && !tab.isPaused
+  const isShown = desktopChrome ? desktopVisible : isActive
+
+  // Not only the active tab: the others of a group are shown next to it.
+  useEffect(() => {
+    if (isWeb || !isDormant || !isShown) return
+    const tabIndex = tabs$.tabs.peek().findIndex((current) => current?.id === tab.id)
+    if (tabIndex !== -1) tabs$.tabs[tabIndex].isDormant.set(false)
+  }, [isDormant, isShown, tab.id])
 
   useEffect(() => {
     contentJsRef.current = contentJs

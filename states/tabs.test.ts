@@ -1,5 +1,10 @@
-import { afterAll, beforeAll, describe, expect, it, jest } from 'bun:test'
-import { restoreTabsState, tabs$ } from './tabs'
+import { afterAll, beforeAll, describe, expect, it, jest, mock } from 'bun:test'
+
+// Desktop wakes the restored tabs by itself; phones wait until each is shown.
+const utils = { ...(await import('@/lib/utils')) }
+const setDesktop = (isWeb: boolean) => mock.module('@/lib/utils', () => ({ ...utils, isWeb }))
+setDesktop(true)
+const { restoreTabsState, tabs$ } = await import('./tabs')
 
 // bun shares one module registry across test files, so this module may already have
 // hydrated (and been mutated) by the time this file runs. Drive the cold-start restore
@@ -27,6 +32,7 @@ beforeAll(() => {
 
 afterAll(() => {
   jest.useRealTimers()
+  setDesktop(utils.isWeb)
 })
 
 describe('cold-start restore', () => {
@@ -62,6 +68,19 @@ describe('cold-start restore', () => {
     tabs$.wakeDormantTabs()
 
     expect(dormancy()).toEqual([false, false, false])
+  })
+
+  it('leaves the tabs of a phone alone until they are shown', () => {
+    setDesktop(false)
+    try {
+      tabs$.tabs[0].isDormant.set(true)
+      tabs$.wakeDormantTabs()
+      expect(dormancy()).toEqual([true, false, false])
+      tabs$.setActiveTabById('tab-a')
+      expect(dormancy()).toEqual([false, false, false])
+    } finally {
+      setDesktop(true)
+    }
   })
 
   it('keeps a woken tab loaded across a navigation and a pause round trip', () => {
