@@ -43,6 +43,21 @@ describe('buildWatchPageScript', () => {
   })
 })
 
+describe('buildWatchPageScript ahead of the bridge', () => {
+  it('waits for the bridge instead of dropping what it read', () => {
+    const sent: string[] = []
+    const timers: (() => void)[] = []
+    const document = { readyState: 'complete', querySelectorAll: () => [] }
+    const window = { _cf_chl_opt: {} } as any
+    new Function('window', 'document', 'setTimeout', buildWatchPageScript(9))(window, document, (callback: () => void) => timers.push(callback))
+    timers.shift()!()
+    window.NoraI = { onMessage: (payload: string) => sent.push(payload) }
+    timers.shift()!()
+    expect(sent.map((payload) => JSON.parse(payload).data)).toEqual([{ id: 9, html: '', rateLimited: false, challenge: true }])
+    expect(timers).toHaveLength(0)
+  })
+})
+
 describe('buildWatchPageScript in a frame', () => {
   it('does nothing in a frame of the page, as it runs at the start of every document', () => {
     const sent: string[] = []

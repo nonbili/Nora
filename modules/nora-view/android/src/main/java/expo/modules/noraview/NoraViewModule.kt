@@ -438,7 +438,7 @@ class NoraViewModule : Module() {
 
       AsyncFunction("executeJavaScript") Coroutine
         { view: NoraView, script: String ->
-          return@Coroutine view.webView.eval(script)
+          return@Coroutine view.runScript(script)
         }
 
       AsyncFunction("goBack") { view: NoraView ->

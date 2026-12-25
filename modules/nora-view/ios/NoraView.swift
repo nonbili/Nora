@@ -535,7 +535,8 @@ class NoraView: ExpoView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHan
 
   // MARK: - WKScriptMessageHandler
   func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-      if message.name == "NoraI" {
+      // The bridge is in every frame, but only the page itself may open tabs or save files, not an ad in it.
+      if message.name == "NoraI" && message.frameInfo.isMainFrame {
           if let payload = message.body as? String {
                // Emit as a dictionary with payload key to match Android structure
                onMessage([

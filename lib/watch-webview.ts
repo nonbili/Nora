@@ -154,7 +154,12 @@ export const buildWatchPageScript = (id: number, marker = INSTAGRAM_POSTS_MARKER
       });
     };
   }
-  function send(html, challenge) {
+  function send(html, challenge, waited) {
+    // Android gives the page its bridge just after it starts, which a small page can be ahead of.
+    if (!window.NoraI && !window.electron) {
+      if ((waited || 0) < 100) setTimeout(function () { send(html, challenge, (waited || 0) + 1); }, 100);
+      return;
+    }
     var data = { id: ${id}, html: html, rateLimited: rateLimited, challenge: Boolean(challenge) };
     if (window.NoraI) window.NoraI.onMessage(JSON.stringify({ type: 'watch-page', data: data }));
     // On desktop, the webview's host hears it.

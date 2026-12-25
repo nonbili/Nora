@@ -578,6 +578,14 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
   /** Set by the app while the anonymous mode is on for the site this tab shows. */
   internal var openAppLinksInTab = false
 
+  private val jsInterface = NouJsInterface(this)
+
+  /** Runs a script of the app in the main frame, where it can send messages. */
+  internal suspend fun runScript(script: String): String? {
+    webView.evaluateJavascript(jsInterface.mainFrameScript, null)
+    return webView.eval(script)
+  }
+
   private val sitePermissions = NoraSitePermissions(nouController::t) { onResult ->
     val permissions = appContext.permissions
     if (permissions == null) {
@@ -1036,6 +1044,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
             if (documentStartScriptHandler == null) {
               evaluateJavascript(documentStartSource(), null)
             }
+            evaluateJavascript(jsInterface.mainFrameScript, null)
             evaluateJavascript(scriptOnStart, null)
           }
 
@@ -1435,7 +1444,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     val activity = currentActivity
     activity?.registerForContextMenu(webView)
 
-    webView.addJavascriptInterface(NouJsInterface(context, this), "NoraI")
+    webView.addJavascriptInterface(jsInterface, NouJsInterface.NAME)
     installGoogleOAuthShim(webView)
     webView.setFindListener { active, total, isDone ->
       if (isDone) {
@@ -1565,7 +1574,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     documentStartScriptHandler?.remove()
     documentStartScriptHandler = null
     webView.stopLoading()
-    webView.removeJavascriptInterface("NoraI")
+    webView.removeJavascriptInterface(NouJsInterface.NAME)
     swipeRefresh.removeView(webView)
     webView.destroy()
   }

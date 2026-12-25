@@ -1,11 +1,26 @@
 package expo.modules.noraview
 
-import android.content.Context
 import android.webkit.JavascriptInterface
+import java.util.UUID
 
-class NouJsInterface(private val context: Context, private val noraView: NoraView) {
+/**
+ * What pages call Nora through. Android adds a JavaScript interface to every frame of a page, ads
+ * included, and does not tell which one called, so each call has to bring a token that only the
+ * main frame is given: `mainFrameScript` is to be run with evaluateJavascript, which no other
+ * frame sees.
+ */
+class NouJsInterface(private val noraView: NoraView) {
+  private val token = UUID.randomUUID().toString()
+
+  /** Sets up `window.NoraI`, which the content scripts use, in the main frame. Can be run again. */
+  internal val mainFrameScript = bridgeScript(token)
+
+  private inline fun fromMainFrame(token: String?, block: () -> Unit) {
+    if (token == this.token) block()
+  }
+
   @JavascriptInterface
-  fun onMessage(payload: String) {
+  fun onMessage(token: String?, payload: String) = fromMainFrame(token) {
     noraView.onMessage(mapOf("payload" to payload))
   }
 
@@ -13,14 +28,14 @@ class NouJsInterface(private val context: Context, private val noraView: NoraVie
   // inner scrollers changes, so pull to refresh can ignore drags that start
   // inside a scrolled feed.
   @JavascriptInterface
-  fun setScrolledRegions(rects: String) {
+  fun setScrolledRegions(token: String?, rects: String) = fromMainFrame(token) {
     noraView.setScrolledRegions(rects)
   }
 
   // Called from the page while it holds a video to speed it up, so sliding to pick
   // a speed can't turn into a pull to refresh.
   @JavascriptInterface
-  fun setPullToRefreshSuspended(suspended: Boolean) {
+  fun setPullToRefreshSuspended(token: String?, suspended: Boolean) = fromMainFrame(token) {
     noraView.setPullToRefreshSuspended(suspended)
   }
 
@@ -28,7 +43,18 @@ class NouJsInterface(private val context: Context, private val noraView: NoraVie
   // long-press action (e.g. Facebook reaction picker), so Android's context menu
   // does not open on top of it.
   @JavascriptInterface
-  fun setContextMenuSuppressed(suppressed: Boolean) {
+  fun setContextMenuSuppressed(token: String?, suppressed: Boolean) = fromMainFrame(token) {
     noraView.setContextMenuSuppressed(suppressed)
+  }
+
+  companion object {
+    /** The name of the interface itself; pages use `window.NoraI`. */
+    const val NAME = "NoraBridge"
+
+    internal fun bridgeScript(token: String): String {
+      val methods = listOf("onMessage", "setScrolledRegions", "setPullToRefreshSuspended", "setContextMenuSuppressed")
+        .joinToString(",") { "$it:function(v){b.$it(t,v)}" }
+      return "(function(){var b=window.$NAME,t=${'"'}$token${'"'};if(!b||window.NoraI)return;window.NoraI={$methods}})();"
+    }
   }
 }
