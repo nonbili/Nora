@@ -437,11 +437,15 @@ export function applyBlocklistExclusions() {
 async function fetchSource(id: BlocklistSourceId, now: number): Promise<BlocklistFetchSourceResult> {
   const source = blocklist$.sources[id].get()
   const headers: Record<string, string> = {}
-  if (source.etag) {
-    headers['If-None-Match'] = source.etag
-  }
-  if (source.lastModified) {
-    headers['If-Modified-Since'] = source.lastModified
+  // Without the file, as after restoring an Android backup, which leaves it out, "not modified"
+  // would be of no use.
+  if (await hasBlocklistSourceFiles([id])) {
+    if (source.etag) {
+      headers['If-None-Match'] = source.etag
+    }
+    if (source.lastModified) {
+      headers['If-Modified-Since'] = source.lastModified
+    }
   }
 
   const response = await fetchRemoteText(source.url, headers)
@@ -523,6 +527,10 @@ async function runRefresh(manual: boolean) {
   await waitForBlocklistPersist()
 
   const current = blocklist$.get()
+  // Turning it on asks again.
+  if (!manual && !current.enabled) {
+    return false
+  }
   const storedFilesReady = await hasBlocklistSourceFiles(BLOCKLIST_SOURCE_IDS)
   if (!manual && !shouldAutoRefresh(current)) {
     if (current.hasSnapshot && storedFilesReady) {

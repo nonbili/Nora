@@ -172,8 +172,15 @@ export const clearPersistedState = () => {
   mmkvStore.clear()
 }
 
+// Apart from the others, as the app clears one of the two while it keeps a copy in the other.
+const mmkvSecretsStore = new Map<string, string>()
+
 class MMKVStub {
-  private map = mmkvStore
+  private map: Map<string, string>
+
+  constructor(config?: { id: string }) {
+    this.map = config?.id === 'device-secrets' ? mmkvSecretsStore : mmkvStore
+  }
 
   getString(key: string) {
     return this.map.get(key)
@@ -191,12 +198,20 @@ class MMKVStub {
     return [...this.map.keys()]
   }
 
+  remove(key: string) {
+    return this.map.delete(key)
+  }
+
+  clearAll() {
+    this.map.clear()
+  }
+
   contains(key: string) {
     return this.map.has(key)
   }
 }
 
-mock.module('react-native-mmkv', () => ({ MMKV: MMKVStub, createMMKV: () => new MMKVStub() }))
+mock.module('react-native-mmkv', () => ({ MMKV: MMKVStub, createMMKV: (config?: { id: string }) => new MMKVStub(config) }))
 
 // expo-sqlite runs on bun's own SQLite, in memory, so the queries are tested as they are.
 mock.module('expo-sqlite', () => {

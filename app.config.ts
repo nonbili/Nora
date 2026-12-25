@@ -96,6 +96,7 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
         },
       ],
       './plugins/withAndroidPlugin.ts',
+      './plugins/withAndroidBackupRules.ts',
       './plugins/withIosPlugin.ts',
       'expo-router',
       [

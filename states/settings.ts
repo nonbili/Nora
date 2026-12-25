@@ -15,6 +15,12 @@ import {
 import { toBlocklistSiteKey, updateBlocklistExclusions } from '@/lib/blocklist/policy'
 import { ANONYMOUS_PROFILE_COLOR, ANONYMOUS_PROFILE_ID, ANONYMOUS_PROFILE_NAME } from '@/lib/anonymous'
 import { DEFAULT_PUBLIC_SEARCH_SERVICE_ID, normalizePublicSearchServiceId } from '@/lib/public-search'
+import {
+  loadProxyCredentials,
+  migrateProxyCredentials,
+  saveProxyCredentials,
+  withoutProxyCredentials,
+} from '@/lib/proxy-credentials'
 import { normalizeVideoSpeed } from '@/lib/video-speed'
 import { normalizeHiddenHeaderMenuActions, type HeaderMenuActionId } from '@/lib/settings/header-menu'
 
@@ -584,17 +590,25 @@ export const settings$: Observable<Store> = observable<Store>({
   },
 })
 
+migrateProxyCredentials('settings')
+
 syncObservable(settings$, {
   persist: {
     name: 'settings',
     plugin: ObservablePersistMMKV,
     transform: {
       load: (data: Store) => {
-        return normalizeSettings(data)
+        return normalizeSettings({ ...data, ...loadProxyCredentials() })
       },
+      save: withoutProxyCredentials,
     },
   },
 })
+
+const saveCredentials = () =>
+  saveProxyCredentials({ proxyUsername: settings$.proxyUsername.peek(), proxyPassword: settings$.proxyPassword.peek() })
+settings$.proxyUsername.onChange(saveCredentials)
+settings$.proxyPassword.onChange(saveCredentials)
 
 export const ZOOM_PRESETS = [50, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300]
 

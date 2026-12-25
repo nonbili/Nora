@@ -76,6 +76,13 @@ export function useBlocklistSync() {
     void applyBlocklistExclusions()
   })
 
+  // Nothing is downloaded while it is off, so the lists can be missing or old by now.
+  useObserveEffect(blocklist$.enabled, ({ value, previous }) => {
+    if (value && previous === false && supportsRuntimeBlocklist()) {
+      void refreshBlocklistIfDue()
+    }
+  })
+
   // New profiles mean new Electron partitions that need the request handler.
   useObserveEffect(settings$.profiles, () => {
     void applyBlocklist()
