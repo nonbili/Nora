@@ -578,6 +578,18 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
   /** Set by the app while the anonymous mode is on for the site this tab shows. */
   internal var openAppLinksInTab = false
 
+  private val sitePermissions = NoraSitePermissions(nouController::t) { onResult ->
+    val permissions = appContext.permissions
+    if (permissions == null) {
+      onResult(false)
+    } else {
+      permissions.askForPermissions(
+        { onResult(permissions.hasGrantedPermissions(android.Manifest.permission.RECORD_AUDIO)) },
+        android.Manifest.permission.RECORD_AUDIO
+      )
+    }
+  }
+
   private var popupContainer: FrameLayout? = null
   private var popupWebView: WebView? = null
 
@@ -1014,6 +1026,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
 
           override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             pageUrl = url
+            sitePermissions.onPageStarted()
             scrolledRegions = emptyList()
             if (Uri.parse(url).host in GOOGLE_AUTH_HOSTS) {
               evaluateJavascript(OAUTH_SHIM_SCRIPT, null)
@@ -1113,32 +1126,11 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         }
 
         override fun onPermissionRequest(request: PermissionRequest) {
-          val activity = currentActivity
-          if (activity == null) {
-            request.deny()
-            return
-          }
+          sitePermissions.onRequest(currentActivity, request, profileName)
+        }
 
-          val resources = request.resources
-          val permissionsToRequest = mutableListOf<String>()
-
-          if (resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) {
-            permissionsToRequest.add(android.Manifest.permission.RECORD_AUDIO)
-          }
-          if (resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
-            permissionsToRequest.add(android.Manifest.permission.CAMERA)
-          }
-
-          if (permissionsToRequest.isEmpty()) {
-            request.grant(resources)
-            return
-          }
-
-          // In a real production app, we should handle the result of the permission request.
-          // For now, we request them and grant the WebView request.
-          // Note: If the user denies, the WebView will just fail to get the stream.
-          activity.requestPermissions(permissionsToRequest.toTypedArray(), 101)
-          request.grant(resources)
+        override fun onPermissionRequestCanceled(request: PermissionRequest) {
+          sitePermissions.onRequestCanceled(request)
         }
 
         override fun onJsBeforeUnload(view: WebView, url: String, message: String, result: JsResult): Boolean {
@@ -1568,6 +1560,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     cancelContextMenuPrewarm()
     hideCustomView()
     dismissPopup()
+    sitePermissions.dismiss()
     nouController.unregister(this)
     documentStartScriptHandler?.remove()
     documentStartScriptHandler = null

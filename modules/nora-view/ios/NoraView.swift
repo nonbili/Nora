@@ -885,7 +885,8 @@ class NoraView: ExpoView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHan
 
   @available(iOS 15.0, *)
   func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
-      decisionHandler(.grant)
+      // The app's own permission says nothing of the site that wants to listen: WebKit asks, naming it.
+      decisionHandler(.prompt)
   }
 
   @available(iOS 13.0, *)

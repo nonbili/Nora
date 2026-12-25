@@ -57,6 +57,7 @@ class NoraStandaloneActivity : Activity() {
     const val EXTRA_USER_AGENT = "nora.standalone.userAgent"
     private const val FILE_CHOOSER_REQUEST = 8104
     private const val SAVE_IMAGE_REQUEST = 8105
+    private const val MICROPHONE_REQUEST = 8106
   }
 
   private lateinit var webView: NouWebView
@@ -66,6 +67,15 @@ class NoraStandaloneActivity : Activity() {
   private var customViewCallback: WebChromeClient.CustomViewCallback? = null
   private var pendingImageUrl: String? = null
   private var blockingScriptHandler: ScriptHandler? = null
+  private var onMicrophoneResult: ((Boolean) -> Unit)? = null
+  private val sitePermissions = NoraSitePermissions(::t) { onResult ->
+    if (hasMicrophonePermission()) {
+      onResult(true)
+    } else {
+      onMicrophoneResult = onResult
+      requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), MICROPHONE_REQUEST)
+    }
+  }
   private lateinit var contentScript: String
   private lateinit var youtubeScript: String
   private val blockingScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -115,6 +125,9 @@ class NoraStandaloneActivity : Activity() {
       "menu_copyImageLink" -> "Copy image link"
       "menu_openInNewTab" -> "Open in new tab"
       "menu_copyLink" -> "Copy link"
+      "microphone_request" -> "%s wants to use your microphone"
+      "microphone_allow" -> "Allow"
+      "microphone_deny" -> "Don't allow"
       "toast_downloadStarted" -> "Download started"
       "toast_savingFile" -> "Saving file…"
       "toast_proxyUnavailable" -> "Could not apply the proxy. Open Nora to check its settings."
@@ -210,6 +223,7 @@ class NoraStandaloneActivity : Activity() {
     webView.webViewClient = object : WebViewClient() {
       override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
         pageUrl = url
+        sitePermissions.onPageStarted()
         if (blockingScriptHandler == null) view.evaluateJavascript(blockingScript(), null)
         applyCosmeticCss(url)
       }
@@ -256,22 +270,11 @@ class NoraStandaloneActivity : Activity() {
       }
 
       override fun onPermissionRequest(request: PermissionRequest) {
-        val allowed = request.resources.filter { resource ->
-          when (resource) {
-            PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
-              ContextCompat.checkSelfPermission(
-                this@NoraStandaloneActivity,
-                android.Manifest.permission.RECORD_AUDIO,
-              ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
-              ContextCompat.checkSelfPermission(
-                this@NoraStandaloneActivity,
-                android.Manifest.permission.CAMERA,
-              ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            else -> true
-          }
-        }
-        if (allowed.isEmpty()) request.deny() else request.grant(allowed.toTypedArray())
+        sitePermissions.onRequest(this@NoraStandaloneActivity, request, intent.getStringExtra(EXTRA_PROFILE) ?: "default")
+      }
+
+      override fun onPermissionRequestCanceled(request: PermissionRequest) {
+        sitePermissions.onRequestCanceled(request)
       }
 
       override fun onShowFileChooser(
@@ -539,6 +542,17 @@ class NoraStandaloneActivity : Activity() {
     fileChooserCallback = null
   }
 
+  private fun hasMicrophonePermission() =
+    ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) ==
+      android.content.pm.PackageManager.PERMISSION_GRANTED
+
+  override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    if (requestCode != MICROPHONE_REQUEST) return
+    onMicrophoneResult?.invoke(hasMicrophonePermission())
+    onMicrophoneResult = null
+  }
+
   override fun onSaveInstanceState(outState: Bundle) {
     outState.putString("pendingImageUrl", pendingImageUrl)
     webView.saveState(outState)
@@ -556,6 +570,7 @@ class NoraStandaloneActivity : Activity() {
   }
 
   override fun onDestroy() {
+    sitePermissions.dismiss()
     blockingScope.cancel()
     fileChooserCallback?.onReceiveValue(null)
     fileChooserCallback = null
