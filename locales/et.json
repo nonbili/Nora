@@ -130,7 +130,12 @@
     "toast_fileSaved": "Fail on salvestatud",
     "toast_downloadFolderUnavailable": "Allalaadimiste kaustale puudub ligipääs, vali see seadistustes uuesti",
     "toast_open": "Ava",
-    "toast_openFolder": "Ava kaust"
+    "toast_openFolder": "Ava kaust",
+    "menu_shareImage": "Jaga pilti",
+    "toast_proxyUnavailable": "Proksi kasutuselevõtmine ei õnnestunud. Ava Nora ja kontrolli selle seadistusi.",
+    "microphone_request": "%s soovib kasutada sinu seadme mikrofoni",
+    "microphone_allow": "Luba",
+    "microphone_deny": "Keela"
   },
   "profiles": {
     "add": "Lisa",
@@ -385,7 +390,7 @@
       "following": "Järgitavad",
       "label": "Avalehe vaikimisi ajajoon"
     },
-    "mentionNotifications": "Teavitused sotsiaalvõrgust",
+    "mentionNotifications": "Mainimised ja sõnumid",
     "browsing": {
       "descriptionNative": "Funktsionaalsuse sisse/välja lülitamine.",
       "descriptionWeb": "Võrguühenduste blokeerimine ja sirvimise täiendavad seadistused.",
@@ -397,7 +402,7 @@
       "injectCookie": "Sisesta küpsis",
       "injectCookieHint": "Sessiooni käsitsi taastamiseks aseta siia teisest brauserist pärit Cookie-päis."
     },
-    "mentionNotificationsHint": "Operatsioonisüsteemi poolt taustateenuste piirangute tõttu võib kohaletoimetamine viibida ja pole tagatud.",
+    "mentionNotificationsHint": "Uute uudisvoo postituste teavitusi saad määratleda uudisvoo seadistustest. Operatsioonisüsteemi poolt taustateenustele seatud piirangute tõttu võib kohaletoimetamine viibida ja pole tagatud.",
     "doubleBackToExitApp": "Rakendusest väljumiseks klõpsa tagasivõtuklahvi kaks korda",
     "enterInsertsNewline": "Sisestusklahv lisab uue rea (Shift+Enter)",
     "videoEdgeLongPressTo2x": "Kahekordse taasesituskiiruse jaoks vajuta äärel pikalt",
@@ -442,7 +447,7 @@
     "zoom": {
       "usingDefault": "Kasuta vaikimisi suumi",
       "siteZoomLabel": "Saidikohane suum",
-      "defaultHint": "Sisesta vaikimisi suum kõikide veebilehtede jaoks.",
+      "defaultHint": "Sisesta vaikimisi suum kõikide veebilehtede jaoks ja uudisvoogude teksti suurus.",
       "defaultLabel": "Vaikimisi suum",
       "label": "Lehe suum"
     },
@@ -479,7 +484,7 @@
     "doubleTapToToggleHeader": "Tööriistariba peitmiseks või näitamiseks topeltpuuduta lehte",
     "feed": "Voog",
     "feedHint": "Uued postitused sinu jälgitavatest allikatest",
-    "mentionNotificationsSites": "Sinu X-i ja Facebooki kontodelt",
+    "mentionNotificationsSites": "Sinu X-i, Facebooki ja Instagrami kontodelt",
     "anonymous": {
       "title": "Anonüümne režiim",
       "enable": "Peida sisselogimisviibad",
@@ -508,7 +513,9 @@
       "label": "Dünaamilised värvid",
       "hint": "Kasuta süsteemi värvipaletti."
     },
-    "injectCookie": "Sisesta küpsis"
+    "injectCookie": "Sisesta küpsis",
+    "downloadFolderPerSite": "Eraldi kaust iga saidi jaoks",
+    "downloadFolderPerSiteHint": "Salvestab sisu saidi järgi nimetatud kausta, nt {{folder}}."
   },
   "sync": {
     "label": "Sünkrooni",
@@ -784,6 +791,11 @@
     "lastPost": "Viimane postitus: {{age}}",
     "noPostsYet": "Postitusi veel pole",
     "syncedAgo": "sünkroonitud: {{age}}",
-    "neverSynced": "pole sünkroonitud"
+    "neverSynced": "pole sünkroonitud",
+    "mutedKeywords": "Summutatud märksõnad",
+    "mutedKeywordsHint": "Nende märksõnadega või fraasidega postitused jäävad sinu uudisvoost ja teavitustest välja.",
+    "mutedKeywordPlaceholder": "Sõna või fraas",
+    "mutedKeywordAdd": "Lisa",
+    "mutedKeywordRemove": "Lõpeta märksõna summutamine: {{keyword}}"
   }
 }

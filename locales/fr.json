@@ -334,7 +334,7 @@
     },
     "feed": "Flux",
     "feedHint": "Nouvelles publications des sources que vous suivez",
-    "mentionNotificationsSites": "Depuis vos comptes X et Facebook",
+    "mentionNotificationsSites": "Depuis vos comptes X, Facebook et Instagram",
     "downloads": "Téléchargements",
     "askDownloadDestination": "Demandez où enregistrer chaque téléchargement",
     "xDefaultSearchLatest": "Recherche par défaut : « Plus récents »",
@@ -349,7 +349,9 @@
       "watch": "Surveiller le profil",
       "reset": "Rétablir les paramètres par défaut du menu"
     },
-    "oneHandModeHint": "Déplace le contenu de la page Nouvel onglet vers le bas, à portée de votre pouce."
+    "oneHandModeHint": "Déplace le contenu de la page Nouvel onglet vers le bas, à portée de votre pouce.",
+    "downloadFolderPerSite": "Dossier séparé pour chaque site",
+    "downloadFolderPerSiteHint": "Enregistre dans un dossier portant le nom du site, par exemple {{folder}}."
   },
   "changelog": {
     "label": "Journal des modifs",
@@ -438,7 +440,9 @@
     "toast_fileSaved": "Fichier enregistré",
     "toast_open": "Ouvrir",
     "toast_openFolder": "Ouvrir le dossier",
-    "toast_downloadFolderUnavailable": "Impossible d'accéder au dossier de téléchargement, choisissez-le à nouveau dans les paramètres"
+    "toast_downloadFolderUnavailable": "Impossible d'accéder au dossier de téléchargement, choisissez-le à nouveau dans les paramètres",
+    "menu_shareImage": "Partager l’image",
+    "toast_proxyUnavailable": "Impossible d’appliquer le proxy. Ouvrez Nora pour vérifier ses paramètres."
   },
   "profiles": {
     "label": "Profils",
@@ -806,6 +810,11 @@
     "showLess": "Afficher moins",
     "mediaSavedToFolder_one": "{{count}} fichier enregistré dans {{folder}}",
     "mediaSavedToFolder_other": "{{count}} fichiers enregistrés dans {{folder}}",
-    "instagramIncludeReels": "Inclure les Reels Instagram"
+    "instagramIncludeReels": "Inclure les Reels Instagram",
+    "mutedKeywords": "Mots-clés masqués",
+    "mutedKeywordsHint": "Les publications contenant l’un de ces mots ou expressions sont exclues du fil d’actualité et de ses notifications.",
+    "mutedKeywordPlaceholder": "Mot ou expression",
+    "mutedKeywordAdd": "Ajouter",
+    "mutedKeywordRemove": "Arrêter de masquer {{keyword}}"
   }
 }
