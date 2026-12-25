@@ -2,6 +2,8 @@ import { mock } from 'bun:test'
 import { useState } from 'react'
 
 export const testVideoPlayers: TestVideoPlayer[] = []
+/** What each player was given to play. */
+export const testVideoSources: unknown[] = []
 export class TestVideoPlayer {
   playing = false
   loop = false
@@ -18,9 +20,10 @@ export class TestVideoPlayer {
 // boundary. Each hook still owns an independent player and its playback state.
 mock.module('expo-video', () => ({
   VideoView: 'VideoView',
-  useVideoPlayer: (_source: unknown, setup: (value: TestVideoPlayer) => void) => useState(() => {
+  useVideoPlayer: (source: unknown, setup: (value: TestVideoPlayer) => void) => useState(() => {
     const player = new TestVideoPlayer()
     testVideoPlayers.push(player)
+    testVideoSources.push(source)
     setup(player)
     return player
   })[0],

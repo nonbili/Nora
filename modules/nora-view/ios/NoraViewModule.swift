@@ -95,6 +95,7 @@ public class NoraViewModule: Module {
     Events("log", "windowControls")
 
     OnCreate {
+      NoraImageLoader.register()
       // The probe reads this on the main thread, so it is only touched there.
       // JS subscribes before asking for the current value, so a change that
       // lands in between is never lost.
@@ -140,6 +141,22 @@ public class NoraViewModule: Module {
         }
       } catch {
         promise.reject("feed_request_failed", "Could not complete the feed request.")
+      }
+    }.runOnQueue(.main)
+
+    AsyncFunction("watchDownload") {
+      (id: String, url: String, headers: [String: String], destination: String, proxy: NoraSettings, promise: Promise) in
+      do {
+        NoraProxy.shared.update(proxy.proxySnapshot)
+        guard let file = URL(string: destination), file.isFileURL else { throw URLError(.cannotCreateFile) }
+        try NoraFeedRequests.shared.download(id: id, url: url, headers: headers, destination: file) { result in
+          switch result {
+          case .success(let size): promise.resolve(size)
+          case .failure: promise.reject("feed_request_failed", "Could not complete the feed download.")
+          }
+        }
+      } catch {
+        promise.reject("feed_request_failed", "Could not complete the feed download.")
       }
     }.runOnQueue(.main)
 

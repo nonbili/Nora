@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system'
+import { nativeWatchDownload, usesProxy } from '@/lib/native-watch-fetch'
 
 /** Where the feed keeps its photos and videos, by name; on desktop the main process keeps them. */
 
@@ -26,6 +27,9 @@ export const downloadMediaFile = async (
 ): Promise<{ uri: string; bytes: number }> => {
   const destination = new File(mediaDirectory(), name)
   try {
+    if (usesProxy()) {
+      return { uri: destination.uri, bytes: await nativeWatchDownload(url, destination.uri, headers, signal) }
+    }
     const file = await File.downloadFileAsync(url, destination, { idempotent: true, headers, signal })
     return { uri: file.uri, bytes: file.size || 0 }
   } catch (e) {

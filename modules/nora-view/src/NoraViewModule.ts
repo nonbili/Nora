@@ -1,18 +1,37 @@
 import { NativeModule, requireNativeModule } from 'expo'
 import type { ProfileCookie } from '@/lib/cookies'
 
+export interface ProxySettings {
+  proxyEnabled: boolean
+  proxyType: 'http' | 'socks'
+  proxyHost: string
+  proxyPort: string
+  proxyUsername: string
+  proxyPassword: string
+}
+
 declare class NoraViewModule extends NativeModule {
   clearProfileData(profile: string): Promise<void>
   clearHostData(profile: string, host: string): Promise<void>
   getCookies(url: string, profile?: string | null): Promise<string>
   getProfileCookies(profile: string): Promise<ProfileCookie[]>
-  // iOS feed traffic uses the same proxy settings as WebKit.
-  watchFetch?(id: string, url: string, method: string, headers: Record<string, string>, body: string | null, proxy: {
-    proxyEnabled: boolean; proxyType: 'http' | 'socks'; proxyHost: string; proxyPort: string
-    proxyUsername: string; proxyPassword: string
-  }): Promise<{
-    status: number; url: string; headers: Record<string, string>; body: string
-  }>
+  // Feed traffic uses the same proxy settings as the webviews.
+  watchFetch?(
+    id: string,
+    url: string,
+    method: string,
+    headers: Record<string, string>,
+    body: string | null,
+    proxy: ProxySettings,
+  ): Promise<{ status: number; url: string; headers: Record<string, string>; body: string }>
+  // Downloads to a file URI through the proxy, and resolves to the file's size.
+  watchDownload?(
+    id: string,
+    url: string,
+    headers: Record<string, string>,
+    destination: string,
+    proxy: ProxySettings,
+  ): Promise<number>
   abortWatchFetch?(id: string): Promise<void>
   openExternalUrl(url: string): Promise<boolean>
   // Android only: the iOS module has no equivalent, so both are optional.

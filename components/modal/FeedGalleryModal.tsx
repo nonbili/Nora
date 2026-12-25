@@ -19,6 +19,7 @@ import { mediaKey, refreshesMedia, watchKey, watchSiteLabels, watchSourceLabel, 
 import { findWatchPosts } from '@/lib/watch-db'
 import { useWatchPosts } from '@/lib/use-watch-posts'
 import { ensurePostMedia, holdMedia, keepPostMediaItem, keptMediaUri, mediaSaveFailedMessage, saveWatchPostMedia, savesToDownloads, showMediaSavedToast, touchMedia, watchMedia$ } from '@/lib/watch-media'
+import { usesProxy } from '@/lib/native-watch-fetch'
 import { showToast } from '@/lib/toast'
 import { share } from '@/lib/share'
 import { isWeb } from '@/lib/utils'
@@ -27,7 +28,7 @@ import { isWeb } from '@/lib/utils'
 const VIDEO_CONTROLS_HEIGHT = 112
 
 /** One photo or video. Only the one in sight plays; the others show their cover. */
-const GalleryItem: React.FC<{
+export const GalleryItem: React.FC<{
   post: WatchPost
   index: number
   item: WatchMedia
@@ -39,12 +40,25 @@ const GalleryItem: React.FC<{
 }> = ({ post, index, item, active, width, height, onZoomChange, onOpenOriginal }) => {
   const key = mediaKey(post.key, index)
   const kept = useValue(watchMedia$.files[key])
-  const [failed, setFailed] = useState(false)
   const keptUri = keptMediaUri(kept)
   // On desktop the window can't send the headers a video is asked for with, as TikTok's need: it
-  // is kept before it plays, as a photo is.
-  const keptFirst = item.type === 'image' || (isWeb && Boolean(item.headers))
+  // is kept before it plays, as a photo is. On a phone the player would connect directly, so with
+  // a proxy on, a video is kept first too: that download goes through the proxy.
+  const viaProxy = useValue(() => !isWeb && usesProxy())
+  // A failure only counts for the way it was asked for: with the proxy turned on or off, it is
+  // tried again, and what was still out before that has no say any more.
+  const [failure, setFailure] = useState<{ viaProxy: boolean } | null>(null)
+  const failed = failure?.viaProxy === viaProxy
+  const onFailed = useCallback(() => setFailure({ viaProxy }), [viaProxy])
+  const keptFirst = item.type === 'image' || viaProxy || (isWeb && Boolean(item.headers))
   const waiting = item.type === 'video' && keptFirst && !keptUri && !failed
+
+  // Keeping an item can read its post again, which gives a new one here: that is no reason to
+  // start over, or a download that keeps failing would never be done.
+  const latestPost = useRef(post)
+  useEffect(() => {
+    latestPost.current = post
+  }, [post])
 
   // A photo in sight is kept as it is shown; a video plays from the site until it is kept, so
   // it is not loaded twice.
@@ -52,26 +66,38 @@ const GalleryItem: React.FC<{
     if (!active) return
     // Not pruned away while it is on screen.
     const release = holdMedia(key)
+    let current = true
     if (keptUri) {
       touchMedia(key)
     } else if (keptFirst) {
-      keepPostMediaItem(post, index).catch(() => setFailed(true))
+      keepPostMediaItem(latestPost.current, index)
+        .catch(() => undefined)
+        .then((uri) => {
+          if (current && !uri) onFailed()
+        })
     }
-    return release
-  }, [active, keptUri, keptFirst, key, post, index, item])
+    return () => {
+      current = false
+      release()
+    }
+  }, [active, keptUri, keptFirst, key, index, onFailed])
 
   // A video that will not play from the site may have an address that expired: the post is read
   // again, which gives the item a new one and so a new player.
   // Only once: a video that fails with a fresh address has some other problem.
   const retried = useRef(false)
+  useEffect(() => {
+    retried.current = false
+    setFailure(null)
+  }, [viaProxy])
   const onVideoError = useCallback(() => {
     if (refreshesMedia(post.site) && !retried.current) {
       retried.current = true
-      ensurePostMedia(post, { force: true }).catch(() => setFailed(true))
+      ensurePostMedia(post, { force: true }).catch(onFailed)
     } else {
-      setFailed(true)
+      onFailed()
     }
-  }, [post])
+  }, [post, onFailed])
 
   if (item.type === 'video' && active && !failed && !waiting) {
     return (
@@ -85,7 +111,8 @@ const GalleryItem: React.FC<{
       />
     )
   }
-  const source = item.type === 'video' ? item.thumb || item.url : keptUri || item.url
+  // A video without a cover has none to show: its own address is not that of an image.
+  const source = item.type === 'video' ? item.thumb : keptUri || item.url
   if (item.type === 'video' && failed && !keptUri) {
     // A video the site won't give, as a reel whose account turned off embedding: its cover, and
     // the way to watch it there. Not zoomable, as the zoom's gestures would take the button's tap.
@@ -104,7 +131,7 @@ const GalleryItem: React.FC<{
   return (
     <ZoomableMedia enabled={active} onZoomChange={active ? onZoomChange : undefined} style={{ width, height }}>
       <View style={{ width, height }} className="items-center justify-center">
-        <Image source={source} style={{ width, height }} contentFit="contain" onError={() => setFailed(true)} />
+        <Image source={source} style={{ width, height }} contentFit="contain" onError={item.type === 'image' ? onFailed : undefined} />
         {item.type === 'video' ? (
           <View className="absolute h-16 w-16 items-center justify-center rounded-full bg-black/50">
             {waiting && active ? <ActivityIndicator color="#fff" /> : <MaterialIcons name="play-arrow" size={40} color="#fff" />}

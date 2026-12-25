@@ -89,11 +89,19 @@ class NoraViewModule : Module() {
     }
   }
 
+  private fun requireProxy(settings: NoraSettings): java.net.Proxy {
+    NoraProxy.configure(appContext.reactContext, settings)
+    return NoraProxy.javaProxy ?: throw CodedException("ERR_PROXY_UNAVAILABLE", "No proxy to send the request through", null)
+  }
+
   override fun definition() = ModuleDefinition {
     Name("NoraView")
 
     OnCreate {
-      appContext.reactContext?.let { nouController.initializeBlocking(it) }
+      appContext.reactContext?.let {
+        nouController.initializeBlocking(it)
+        loadImagesThroughProxy(it)
+      }
     }
 
     OnDestroy {
@@ -123,6 +131,26 @@ class NoraViewModule : Module() {
         ?.putBoolean("downloadFolderPerSite", settings.downloadFolderPerSite)
         ?.apply()
       NoraProxy.configure(appContext.reactContext, settings)
+    }
+
+    // The feed's requests, and the notification checks, while a proxy is on: React Native's own
+    // fetch would connect directly. The settings come along because a background task can run
+    // before the app has passed them on.
+    AsyncFunction("watchFetch") Coroutine {
+      id: String, url: String, method: String, headers: Map<String, String>, body: String?, proxy: NoraSettings ->
+      val through = requireProxy(proxy)
+      NoraFeedRequests.run(id) { fetchFeed(it, url, method, headers, body, through) }
+    }
+
+    AsyncFunction("watchDownload") Coroutine {
+      id: String, url: String, headers: Map<String, String>, destination: String, proxy: NoraSettings ->
+      val through = requireProxy(proxy)
+      val file = File(requireNotNull(Uri.parse(destination).path))
+      NoraFeedRequests.run(id) { downloadFeedFile(it, url, headers, file, through) }
+    }
+
+    AsyncFunction("abortWatchFetch") { id: String ->
+      NoraFeedRequests.cancel(id)
     }
 
     // On the main queue, and awaited by the caller: the per-site switch reloads

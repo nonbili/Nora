@@ -122,7 +122,8 @@ const xHeaders = (cookieHeader: string, csrf: string) => ({
 const fetchXMentions = async (headers: Record<string, string>, profileId: string): Promise<PollItem[]> => {
   const url =
     'https://x.com/i/api/2/notifications/mentions.json?include_profile_interstitial_type=1&include_blocking=1&include_blocked_by=1&include_followed_by=1&include_want_retweets=1&include_mute_edge=1&include_can_dm=1&include_can_media_tag=1&include_ext_is_blue_verified=1&skip_status=1&cards_platform=Web-12&include_cards=1&include_ext_alt_text=true&include_quote_count=true&include_reply_count=1&tweet_mode=extended&include_ext_views=true&include_entities=true&include_user_entities=true&count=20&ext=mediaStats%2ChighlightedLabel'
-  const res = await fetch(url, { headers })
+  // Only this profile's cookies, not the ones of the app's own cookie store.
+  const res = await watchFetch(url, { headers, credentials: 'omit' })
   if (!res.ok) throw new Error(`mentions HTTP ${res.status}`)
   const json: any = await res.json()
   const tweets = json?.globalObjects?.tweets || {}
@@ -148,7 +149,8 @@ const fetchXMentions = async (headers: Record<string, string>, profileId: string
 const fetchXDms = async (headers: Record<string, string>, profileId: string): Promise<PollItem[]> => {
   const url =
     'https://x.com/i/api/1.1/dm/inbox_initial_state.json?nsfw_filtering_enabled=false&filter_low_quality=true&include_quality=all&include_profile_interstitial_type=1&include_blocking=1&include_blocked_by=1&include_followed_by=1&include_want_retweets=1&include_mute_edge=1&include_can_dm=1&include_can_media_tag=1&include_ext_is_blue_verified=1&skip_status=1&dm_secret_conversations_enabled=false&krs_registration_enabled=true&cards_platform=Web-12&include_cards=1&include_ext_alt_text=true&include_quote_count=true&include_reply_count=1&tweet_mode=extended&include_ext_views=true&dm_users=true&include_groups=true&include_inbox_timelines=true&include_ext_media_color=true&supports_reactions=true&ext=mediaColor%2CaltText%2CmediaStats%2ChighlightedLabel%2CvoiceInfo'
-  const res = await fetch(url, { headers })
+  // Only this profile's cookies, not the ones of the app's own cookie store.
+  const res = await watchFetch(url, { headers, credentials: 'omit' })
   if (!res.ok) throw new Error(`dms HTTP ${res.status}`)
   const json: any = await res.json()
   const entries = json?.inbox_initial_state?.entries || []
@@ -269,7 +271,8 @@ const pollFacebookProfile = async (
   result.loggedIn = true
 
   try {
-    const res = await fetch(FACEBOOK_BOOKMARKS_URL, {
+    const res = await watchFetch(FACEBOOK_BOOKMARKS_URL, {
+      credentials: 'omit',
       headers: {
         cookie: cookieHeader,
         accept: 'text/html,application/xhtml+xml',
@@ -435,11 +438,6 @@ const pollInstagramProfile = async (
 
 const pollInstagram = async (): Promise<PollResult> => {
   const merged: PollResult = { loggedIn: false, items: [], errors: [] }
-  // Android's fetch does not go through the proxy, and must not reach the account without it.
-  if (Platform.OS === 'android' && settings$.proxyEnabled.get() && settings$.proxyHost.get().trim()) {
-    merged.errors.push('instagram: not checked while a proxy is on')
-    return merged
-  }
   const cursors = loadInstagramCursors()
   const polledAccounts = new Set<string>()
   const results = await Promise.all(
