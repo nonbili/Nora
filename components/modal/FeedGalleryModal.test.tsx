@@ -38,6 +38,7 @@ const mount = () =>
 
 beforeEach(() => {
   post = newPost()
+  settings$.assign({ proxyEnabled: false, proxyHost: '' })
   testVideoSources.length = 0
   watchMedia$.files.set({})
 })

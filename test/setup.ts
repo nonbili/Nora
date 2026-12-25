@@ -23,6 +23,12 @@ Bun.plugin({
 // Lets React's act() flush effects and state updates instead of warning.
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
+// React Native's own global, which expo uses at import time.
+;(globalThis as { ErrorUtils?: unknown }).ErrorUtils = {
+  getGlobalHandler: () => () => {},
+  setGlobalHandler: () => {},
+}
+
 // expo-modules-core reads its native runtime off this global at import time.
 class ExpoEventEmitterStub {
   addListener() {
