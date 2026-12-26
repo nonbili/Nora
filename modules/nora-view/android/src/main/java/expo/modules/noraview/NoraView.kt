@@ -108,10 +108,6 @@ fun isPinterestHost(host: String?): Boolean = host != null && PINTEREST_HOST.mat
 // Xueqiu spreads its pages over subdomains (broker.xueqiu.com, ...).
 fun isXueqiuHost(host: String?): Boolean = host != null && (host == "xueqiu.com" || host.endsWith(".xueqiu.com"))
 
-// https://www.whatismybrowser.com/guides/the-latest-user-agent/chrome
-val uaAndroid = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36"
-val uaLinux = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
-
 class NouWebView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0) :
   WebView(context, attrs, defStyleAttr) {
 
@@ -1215,7 +1211,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
           // A popup starts out as its own realm the opener can run scripts in,
           // so it needs the guard as much as a tab does.
           installDocumentStartScript(newWebView)
-          newWebView.settings.userAgentString = view.settings.userAgentString
+          newWebView.settings.applyUserAgent(view.settings.userAgentString)
           var decided = false
 
           // A web link the person left to the system browser: the popup is of no use, whether it is
@@ -1480,7 +1476,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     } else if (ua == null) {
       ua = uaAndroid
     }
-    webView.settings.setUserAgentString(ua)
+    webView.settings.applyUserAgent(ua)
     val referrer = facebookPostReferrer(url)
     if (referrer != null) {
       webView.loadUrl(url, mapOf("Referer" to referrer))

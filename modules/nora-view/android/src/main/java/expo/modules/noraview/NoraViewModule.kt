@@ -97,6 +97,8 @@ class NoraViewModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("NoraView")
 
+    Constant("chromeVersion") { webViewMajorVersion.toInt() }
+
     OnCreate {
       appContext.reactContext?.let {
         nouController.initializeBlocking(it)
@@ -427,7 +429,7 @@ class NoraViewModule : Module() {
 
       Prop("useragent") { view: NoraView, ua: String ->
         view.userAgent = ua
-        view.webView.settings.setUserAgentString(ua)
+        view.webView.settings.applyUserAgent(ua)
       }
 
       Prop("profile") { view: NoraView, profile: String ->

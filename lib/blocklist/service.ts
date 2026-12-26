@@ -2,6 +2,7 @@ import { buildCosmeticCss } from './cosmetic'
 import { observable, syncState, when } from '@legendapp/state'
 import NoraViewModule from '@/modules/nora-view'
 import { isWeb, isIos, isAndroid } from '@/lib/utils'
+import { watchFetch } from '@/lib/watch-fetch'
 import { settings$ } from '@/states/settings'
 import { autoProfiles$ } from '@/states/auto-profiles'
 import { blocklist$ } from '@/states/blocklist'
@@ -82,7 +83,7 @@ async function fetchRemoteText(url: string, headers: Record<string, string> = {}
         return (await window.electron.ipcRenderer.invoke(MAIN_CHANNEL, 'fetchText', url, headers)) as RemoteTextResponse
       }
 
-      const res = await fetch(url, { headers, signal: controller.signal })
+      const res = await watchFetch(url, { headers, signal: controller.signal })
       if (!res.ok && res.status !== 304) {
         throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`)
       }

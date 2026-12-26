@@ -32,4 +32,18 @@ class NoraImageProxyTest {
       assertEquals(1, site.requests.size)
     }
   }
+
+  @Test fun connectsDirectlyOnlyToTheDevServer() {
+    val closed = Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", ServerSocket(0).use { it.localPort }))
+    TestProxy { response("direct") }.use { metro ->
+      TestProxy { response("direct") }.use { site ->
+        val hosts = listOf(metro, site).map { "127.0.0.1:${(it.proxy.address() as InetSocketAddress).port}" }
+        val client = imageClient(base, closed, hosts[0])
+        val get = { host: String -> client.newCall(Request.Builder().url("http://$host/a.jpg").build()).execute().use { it.body!!.string() } }
+        assertEquals("direct", get(hosts[0]))
+        assertThrows(IOException::class.java) { get(hosts[1]) }
+        assertEquals(0, site.requests.size)
+      }
+    }
+  }
 }

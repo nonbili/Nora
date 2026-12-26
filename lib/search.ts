@@ -178,6 +178,7 @@ export function isValidSearchTemplate(templateUrl: string) {
   }
 }
 
+/** From the site itself, so that no one else learns which sites are searched. */
 export function getFaviconUrl(templateUrl: string) {
   if (!isValidSearchTemplate(templateUrl)) {
     return undefined
@@ -185,7 +186,7 @@ export function getFaviconUrl(templateUrl: string) {
 
   try {
     const parsed = new URL(templateUrl.replaceAll('%s', encodedPlaceholder))
-    return `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(parsed.origin)}&sz=64`
+    return `${parsed.origin}/favicon.ico`
   } catch {
     return undefined
   }

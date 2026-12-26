@@ -24,6 +24,7 @@ mock.module('@/components/service/Services', () => ({
   siteIcon: () => null,
   getService: () => undefined,
 }))
+mock.module('@/components/icons/Icons', () => ({ IconDuckDuckGo: () => null, IconGoogle: () => null }))
 mock.module('@/components/menu/NouContextMenu', () => ({
   NouContextMenu: ({ children }: { children: React.ReactNode }) => children,
 }))

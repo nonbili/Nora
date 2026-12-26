@@ -146,7 +146,7 @@ class NoraStandaloneActivity : Activity() {
     webView = NouWebView(this).apply {
       layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
       settings.setSupportMultipleWindows(false)
-      settings.userAgentString = intent.getStringExtra(EXTRA_USER_AGENT) ?: uaAndroid
+      settings.applyUserAgent(intent.getStringExtra(EXTRA_USER_AGENT) ?: uaAndroid)
     }
     rootView = FrameLayout(this).apply {
       setBackgroundColor(Color.BLACK)
@@ -201,7 +201,7 @@ class NoraStandaloneActivity : Activity() {
     updateTaskLabel(intent.getStringExtra(EXTRA_LABEL))
     val userAgent = intent.getStringExtra(EXTRA_USER_AGENT)
     if (!userAgent.isNullOrEmpty()) {
-      webView.settings.userAgentString = userAgent
+      webView.settings.applyUserAgent(userAgent)
     }
     if (blockingReady) loadIntent(intent)
   }

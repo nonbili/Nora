@@ -1,11 +1,12 @@
 import * as cheerio from 'cheerio/slim'
 import { t } from 'i18next'
 import { showToast } from './toast'
+import { watchFetch } from './watch-fetch'
 import { Bookmark, bookmarks$ } from '@/states/bookmarks'
 import { Tab } from '@/states/tabs'
 
 export async function getMeta(url: string) {
-  const res = await fetch(url)
+  const res = await watchFetch(url)
   const html = await res.text()
   const $ = cheerio.load(html)
   const title = $('title').text()

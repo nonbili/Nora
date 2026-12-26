@@ -11,6 +11,8 @@ export interface ProxySettings {
 }
 
 declare class NoraViewModule extends NativeModule {
+  // Android only: the major version of the installed web view.
+  readonly chromeVersion?: number
   clearProfileData(profile: string): Promise<void>
   clearHostData(profile: string, host: string): Promise<void>
   getCookies(url: string, profile?: string | null): Promise<string>

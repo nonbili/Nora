@@ -1,11 +1,10 @@
 import { BackHandler } from 'react-native'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useObserveEffect } from '@legendapp/state/react'
 import { homeUrls, openSharedUrl } from '@/lib/page'
 import { Asset } from 'expo-asset'
 import { settings$ } from '@/states/settings'
-import { useIncomingShare } from 'expo-sharing'
-import { parseSharedUrl } from '@/lib/share-intent'
+import { isShareAnnouncement, useIncomingShare } from '@/lib/hooks/useIncomingShare'
 import { addEventListener as addLinkingListener, getLinkingURL } from 'expo-linking'
 import { MainPage } from '@/components/page/MainPage'
 import { nIf } from '@/lib/utils'
@@ -78,48 +77,17 @@ const EXIT_DOUBLE_BACK_WINDOW_MS = 2000
 
 export default function HomeScreen() {
   const [scriptOnStart, setScriptOnStart] = useState('')
-  const { resolvedSharedPayloads, clearSharedPayloads, isResolving } = useIncomingShare()
-  const handledPayloadKeyRef = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (isResolving) {
-      return
-    }
-    if (resolvedSharedPayloads.length === 0) {
-      handledPayloadKeyRef.current = null
-      return
-    }
-
-    const payload = resolvedSharedPayloads[0]
-    const key = `${payload.contentType ?? 'text'}:${payload.contentUri ?? ''}:${payload.value}`
-    if (handledPayloadKeyRef.current === key) {
-      return
-    }
-    handledPayloadKeyRef.current = key
-
-    let url: string | null = null
-    if (payload.contentType === 'website' && payload.contentUri) {
-      url = payload.contentUri
-    } else {
-      url = parseSharedUrl({ webUrl: payload.contentUri ?? undefined, text: payload.value ?? undefined })
-    }
-
-    if (url) {
-      openSharedUrl(url)
-    }
-
-    clearSharedPayloads()
-  }, [resolvedSharedPayloads, isResolving, clearSharedPayloads])
+  useIncomingShare(openSharedUrl)
 
   // Every link that arrives is opened, also one the same as the last: two notifications of
   // Nora's own module can open the same profile.
   useEffect(() => {
     const initialUrl = getLinkingURL()
-    if (initialUrl) {
+    if (initialUrl && !isShareAnnouncement(initialUrl)) {
       openSharedUrl(initialUrl)
     }
     const sub = addLinkingListener('url', ({ url }) => {
-      if (url) openSharedUrl(url)
+      if (url && !isShareAnnouncement(url)) openSharedUrl(url)
     })
     return () => sub.remove()
   }, [])
