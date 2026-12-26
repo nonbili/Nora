@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import {
   IconBluesky,
   IconFacebook,

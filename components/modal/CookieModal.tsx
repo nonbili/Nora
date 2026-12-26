@@ -1,3 +1,4 @@
+import { t } from 'i18next'
 import { NoraView } from '@/modules/nora-view'
 import { mainClient } from '@/desktop/src/renderer/ipc/main'
 import { getUserAgent } from '@/lib/useragent'
@@ -191,7 +192,7 @@ export const CookieModal = () => {
         if (requestRef.current?.id !== request.id) {
           return
         }
-        showToast('Failed to open the target website')
+        showToast(t('cookies.openFailed'))
         setSubmitting(false)
         setRequest(null)
         requestRef.current = null
@@ -222,11 +223,11 @@ export const CookieModal = () => {
       }
 
       const profileName =
-        settings$.profiles.get().find((profile) => profile.id === activeRequest.profileId)?.name || 'selected profile'
-      showToast(`Injected ${activeRequest.entries.length} cookies into ${profileName}`)
+        settings$.profiles.get().find((profile) => profile.id === activeRequest.profileId)?.name || t('cookies.selectedProfile')
+      showToast(t('cookies.injected', { number: activeRequest.entries.length, profile: profileName, interpolation: { escapeValue: false } }))
       onClose()
     } catch {
-      showToast('Failed to inject cookie')
+      showToast(t('cookies.injectFailed'))
       setSubmitting(false)
       setRequest(null)
       requestRef.current = null
@@ -266,19 +267,19 @@ export const CookieModal = () => {
 
       input.click()
     } catch {
-      showToast('Failed to import cookies.txt')
+      showToast(t('cookies.importFailed'))
     }
   }, [])
 
   const onSubmit = useCallback(() => {
     const entries = getCookieEntries(text.trim())
     if (!entries.length) {
-      showToast('Invalid cookie or cookies.txt content')
+      showToast(t('cookies.invalid'))
       return
     }
 
     if (!injectionContext?.url) {
-      showToast('Open any page before injecting cookies')
+      showToast(t('cookies.openPageFirst'))
       return
     }
 
@@ -296,12 +297,12 @@ export const CookieModal = () => {
           }
 
           const profileName =
-            settings$.profiles.get().find((profile) => profile.id === effectiveProfileId)?.name || 'selected profile'
-          showToast(`Injected ${entries.length} cookies into ${profileName}`)
+            settings$.profiles.get().find((profile) => profile.id === effectiveProfileId)?.name || t('cookies.selectedProfile')
+          showToast(t('cookies.injected', { number: entries.length, profile: profileName, interpolation: { escapeValue: false } }))
           onClose()
         })
         .catch(() => {
-          showToast('Failed to inject cookie')
+          showToast(t('cookies.injectFailed'))
           setSubmitting(false)
         })
       return
@@ -332,14 +333,13 @@ export const CookieModal = () => {
         contentContainerStyle={{ padding: 20 }}
         keyboardShouldPersistTaps="handled"
       >
-        <NouText className="text-lg font-semibold">Inject cookies into the webview</NouText>
+        <NouText className="text-lg font-semibold">{t('cookies.title')}</NouText>
         <NouText className="mt-2 text-sm leading-6 text-gray-400">
-          Paste a Cookie header from your desktop browser, or import a `cookies.txt` export. This is a workaround when
-          sign-in inside the webview does not work.
+          {t('cookies.description')}
         </NouText>
 
         <View className="mt-5">
-          <NouText className="mb-3 text-sm font-medium text-gray-200">Target profile</NouText>
+          <NouText className="mb-3 text-sm font-medium text-gray-200">{t('cookies.targetProfile')}</NouText>
           <ProfileSelectorChips
             profiles={profiles}
             selectedProfileId={selectedProfileId}
@@ -349,7 +349,7 @@ export const CookieModal = () => {
         </View>
 
         <View className="mt-5">
-          <NouText className="mb-3 text-sm font-medium text-gray-200">Cookie header or cookies.txt export</NouText>
+          <NouText className="mb-3 text-sm font-medium text-gray-200">{t('cookies.input')}</NouText>
           <TextInput
             autoCapitalize="none"
             autoCorrect={false}
@@ -357,14 +357,14 @@ export const CookieModal = () => {
             editable={!submitting}
             multiline
             onChangeText={setText}
-            placeholder={'cookie_name=value; other_cookie=value\nor\ncookies.txt export'}
+            placeholder={t('cookies.placeholder')}
             placeholderTextColor={tw('#71717a')}
             style={{ textAlignVertical: 'top' }}
             value={text}
           />
           {!injectionContext?.url ? (
             <NouText className="mt-2 text-xs leading-5 text-amber-300">
-              Open any page in the app once before injecting cookies.
+              {t('cookies.openPageFirst')}
             </NouText>
           ) : null}
         </View>
@@ -372,14 +372,14 @@ export const CookieModal = () => {
         <View className="mt-6 flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
             <NouButton variant="outline" size="1" onPress={onClose} disabled={submitting}>
-              Close
+              {t('menus.close')}
             </NouButton>
             <NouButton variant="soft" size="1" onPress={onPickFile} disabled={submitting}>
-              Import
+              {t('cookies.import')}
             </NouButton>
           </View>
           <NouButton size="1" onPress={onSubmit} disabled={submitting} loading={submitting}>
-            Inject
+            {t('cookies.inject')}
           </NouButton>
         </View>
 

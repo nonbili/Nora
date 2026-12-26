@@ -1,9 +1,10 @@
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useColorScheme } from 'react-native'
 import { t } from 'i18next'
 import { colors } from '@/lib/colors'
 import { type ContextItem } from '@/components/menu/NouContextMenu'
 import { type Tab, tabs$ } from '@/states/tabs'
+import { closeAllTabs } from '@/lib/close-all-tabs'
 import { createDesktopTabGroupFromTab, tabGroups$ } from '@/states/tab-groups'
 import { ui$ } from '@/states/ui'
 import { addBookmark } from '@/lib/bookmark'
@@ -254,7 +255,7 @@ export const useTabContextMenuItems = (tab: Tab, options: TabContextMenuOptions)
     {
       label: t('buttons.closeAll'),
       icon: <MaterialIcons name="tab-unselected" size={16} color={menuIconColor} />,
-      handler: () => tabs$.closeAll(),
+      handler: closeAllTabs,
     },
   ]
 

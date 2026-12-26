@@ -1,5 +1,6 @@
 import { Modal, Pressable, ScrollView, View } from 'react-native'
 import { NouText } from '../NouText'
+import { t } from 'i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { clsx, isIos } from '@/lib/utils'
 import { useValue } from '@legendapp/state/react'
@@ -24,11 +25,28 @@ type DownloadItem = {
 }
 
 type DownloadOption = {
-  description?: string
-  label: string
+  kind: 'all' | 'photo' | 'video' | 'hd-without-audio' | 'standard-with-audio'
+  // How many files, or which one of them.
+  count?: number
   // Either one file, named as the message says, or several with names of their own.
   url?: string
   items?: DownloadItem[]
+}
+
+// The page knows nothing of the app's language, so it only tells what an option is.
+const describeOption = ({ kind, count }: DownloadOption): { label: string; description?: string } => {
+  switch (kind) {
+    case 'all':
+      return { label: t('downloadVideo.allFiles', { total: count }) }
+    case 'photo':
+      return { label: t('downloadVideo.photo', { number: count }) }
+    case 'video':
+      return { label: t('downloadVideo.video', { number: count }) }
+    case 'hd-without-audio':
+      return { label: t('downloadVideo.hdWithoutAudio'), description: t('downloadVideo.hdWithoutAudioHint') }
+    case 'standard-with-audio':
+      return { label: t('downloadVideo.standardWithAudio'), description: t('downloadVideo.standardWithAudioHint') }
+  }
 }
 
 type DownloadWebview = {
@@ -68,10 +86,10 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
     }
 
     parsingStartedRef.current = true
-    setTitle('Parsing...')
+    setTitle(t('downloadVideo.parsing'))
     clearTimeout(parsingTimerRef.current)
     parsingTimerRef.current = setTimeout(() => {
-      setTitle('Failed to find video url')
+      setTitle(t('downloadVideo.notFound'))
       parsingStartedRef.current = false
     }, 20000)
     void executeWebviewJavaScriptQuietly(
@@ -128,7 +146,7 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
       clearTimeout(parsingTimerRef.current)
       loadRequestRef.current += 1
       nativeRef.current = null
-      setTitle('Loading...')
+      setTitle(t('downloadVideo.loading'))
       loadedUrlRef.current = ''
       setFileName('')
       setDownloadOptions([])
@@ -180,14 +198,14 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
         break
       case 'download':
         clearTimeout(parsingTimerRef.current)
-        setTitle('Downloading...')
+        setTitle(t('downloadVideo.downloading'))
         nativeRef.current?.download(data.url, data.fileName)
         await delay(500)
         onClose()
         break
       case 'save-file':
         clearTimeout(parsingTimerRef.current)
-        setTitle('Downloading...')
+        setTitle(t('downloadVideo.downloading'))
         savePageFile(nativeRef.current, { ...data, mimeType: data.mimeType || 'video/mp4' })
         await delay(500)
         onClose()
@@ -196,13 +214,13 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
         clearTimeout(parsingTimerRef.current)
         setFileName(data.fileName || '')
         setDownloadOptions(data.options || [])
-        setTitle(data.options?.some((option: DownloadOption) => option.items) ? 'Choose what to download' : 'Choose download quality')
+        setTitle(data.options?.some((option: DownloadOption) => option.items) ? t('downloadVideo.chooseFiles') : t('downloadVideo.chooseQuality'))
         break
       case 'redirect':
         clearTimeout(parsingTimerRef.current)
         // The page had no video, parsing starts over on the page it points to.
         parsingStartedRef.current = false
-        setTitle('Loading...')
+        setTitle(t('downloadVideo.loading'))
         nativeRef.current?.loadUrl(data.url)
         break
       case 'video-not-found':
@@ -210,11 +228,11 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
         // later content-script onload event when Nora wasn't available yet.
         if (data?.reason === 'nora-not-ready') {
           parsingStartedRef.current = false
-          setTitle('Loading...')
+          setTitle(t('downloadVideo.loading'))
           break
         }
         clearTimeout(parsingTimerRef.current)
-        setTitle(data?.reason === 'no-media' ? 'No photos or videos in this post' : 'Failed to find video url')
+        setTitle(data?.reason === 'no-media' ? t('downloadVideo.noMedia') : t('downloadVideo.notFound'))
         break
     }
   }
@@ -241,31 +259,34 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
               />
               <View className="mt-3 flex-row justify-end">
                 <NouButton variant="outline" size="1" onPress={() => parseVideoUrl(true)}>
-                  Retry parsing
+                  {t('downloadVideo.retry')}
                 </NouButton>
               </View>
             </View>
             {downloadOptions.length ? (
               <ScrollView contentContainerClassName="gap-3">
-                {downloadOptions.map((option) => (
-                  <View key={option.label} className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900 gap-3">
-                    <View className="gap-1">
-                      <NouText className="font-semibold">{option.label}</NouText>
-                      {option.description ? <NouText className="text-sm text-zinc-600 dark:text-zinc-400">{option.description}</NouText> : null}
+                {downloadOptions.map((option) => {
+                  const { label, description } = describeOption(option)
+                  return (
+                    <View key={label} className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900 gap-3">
+                      <View className="gap-1">
+                        <NouText className="font-semibold">{label}</NouText>
+                        {description ? <NouText className="text-sm text-zinc-600 dark:text-zinc-400">{description}</NouText> : null}
+                      </View>
+                      <NouButton
+                        onPress={async () => {
+                          setTitle(t('downloadVideo.downloading'))
+                          const items = option.items ?? (option.url ? [{ url: option.url, fileName: fileName || undefined }] : [])
+                          for (const item of items) nativeRef.current?.download(item.url, item.fileName)
+                          await delay(500)
+                          onClose()
+                        }}
+                      >
+                        {t('modals.downloadTab')}
+                      </NouButton>
                     </View>
-                    <NouButton
-                      onPress={async () => {
-                        setTitle('Downloading...')
-                        const items = option.items ?? (option.url ? [{ url: option.url, fileName: fileName || undefined }] : [])
-                        for (const item of items) nativeRef.current?.download(item.url, item.fileName)
-                        await delay(500)
-                        onClose()
-                      }}
-                    >
-                      Download
-                    </NouButton>
-                  </View>
-                ))}
+                  )
+                })}
               </ScrollView>
             ) : null}
           </View>

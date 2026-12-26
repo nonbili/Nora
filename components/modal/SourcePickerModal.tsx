@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, View } from 'react-native'
 import { useValue } from '@legendapp/state/react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { t } from 'i18next'
 import { BaseCenterModal } from './BaseCenterModal'
 import { NouButton } from '../button/NouButton'

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useValue } from '@legendapp/state/react'
 import { t } from 'i18next'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { NouText } from '../NouText'
 import { NouButton } from '../button/NouButton'
 import { NouSwitch } from '../switch/NouSwitch'
@@ -538,6 +538,8 @@ export const SettingsUsageLimitsContent: React.FC = () => {
           </NouText>
           <Pressable
             onPress={openAdd}
+            accessibilityRole="button"
+            accessibilityLabel={t('usageLimits.editor.addTitle')}
             className="h-8 w-8 items-center justify-center rounded-full border border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 active:bg-zinc-200 dark:active:bg-zinc-800"
           >
             <MaterialIcons name="add" size={18} color={tw('#6366f1')} />

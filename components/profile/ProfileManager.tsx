@@ -8,7 +8,7 @@ import { autoProfiles$ } from '@/states/auto-profiles'
 import { NouMenu } from '../menu/NouMenu'
 import { t } from 'i18next'
 import { MaterialButton } from '../button/IconButtons'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { ui$ } from '@/states/ui'
 import { BaseCenterModal } from '../modal/BaseCenterModal'
 import { NouButton } from '../button/NouButton'
@@ -62,6 +62,7 @@ const AutoProfilesModal = () => {
           <View className="flex-row items-center">
             {autoProfiles.length ? (
               <NouMenu
+                triggerLabel={t('menus.more')}
                 trigger={
                   isWeb ? (
                     <View className="h-10 w-10 items-center justify-center rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800">
@@ -94,7 +95,7 @@ const AutoProfilesModal = () => {
                 ]}
               />
             ) : null}
-            <MaterialButton name="close" onPress={onClose} />
+            <MaterialButton name="close" accessibilityLabel={t('menus.close')} onPress={onClose} />
           </View>
         </View>
         {autoProfiles.length ? (
@@ -124,6 +125,7 @@ const AutoProfilesModal = () => {
                 </View>
                 <MaterialButton
                   name="delete-outline"
+                  accessibilityLabel={`${t('menus.delete')} ${profile.site}`}
                   size={20}
                   color="#ef4444"
                   onPress={() =>

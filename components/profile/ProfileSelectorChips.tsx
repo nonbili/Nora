@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native'
 import { NouText } from '../NouText'
 import { t } from 'i18next'
 import { AUTO_PROFILE_ID } from '@/lib/site-profile'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useTwColor } from '@/lib/theme'
 
 type ProfileSelectorChipsProps = {
@@ -39,6 +39,8 @@ export const ProfileSelectorChips: React.FC<ProfileSelectorChipsProps> = ({
             key={profile.id}
             onPress={() => onSelectProfile(profile.id)}
             disabled={disabled}
+            accessibilityRole="button"
+            accessibilityState={{ selected, disabled }}
             className={clsx(disabled && 'opacity-60')}
           >
             <View
@@ -69,7 +71,7 @@ export const ProfileSelectorChips: React.FC<ProfileSelectorChipsProps> = ({
         )
       })}
       {onAddProfile ? (
-        <Pressable onPress={onAddProfile} disabled={disabled} className={clsx(disabled && 'opacity-60')}>
+        <Pressable accessibilityRole="button" onPress={onAddProfile} disabled={disabled} className={clsx(disabled && 'opacity-60')}>
           <View className="flex-row items-center gap-2 rounded-full px-4 py-2 border border-dashed border-zinc-300 dark:border-zinc-700/60 bg-white/80 dark:bg-white/5">
             <MaterialIcons name="add" size={14} color={tw('#71717a')} />
             <NouText className="text-sm text-zinc-500 dark:text-gray-400">{t('profiles.add')}</NouText>

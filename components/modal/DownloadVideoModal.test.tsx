@@ -87,7 +87,7 @@ describe('download parsing lifecycle', () => {
     expect(executions).toBe(2)
     await message('download-options', {
       fileName: '123.mp4',
-      options: [{ label: 'Standard', description: 'With audio', url: 'https://example.com/video.mp4' }],
+      options: [{ kind: 'standard-with-audio', url: 'https://example.com/video.mp4' }],
     })
     await act(async () => {
       await props.onLoad({ nativeEvent: { url: 'https://m.facebook.com/reel/123/?history=2' } })

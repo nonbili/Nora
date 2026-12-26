@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { DndContext, DragOverlay, PointerSensor, rectIntersection, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { batch } from '@legendapp/state'
@@ -22,6 +22,7 @@ import {
 import { getGroupedTabIds, getTabGroupsKey } from '@/lib/tab-groups'
 import { createDesktopTabGroup, tabGroups$, type TabGroup, type TabGroupLayout } from '@/states/tab-groups'
 import { sortTabsByOrder, tabs$, type Tab } from '@/states/tabs'
+import { closeAllTabs } from '@/lib/close-all-tabs'
 import {
   GroupSectionPreview,
   ItemGapDropZone,
@@ -378,7 +379,7 @@ export const DesktopTabsSidebar: React.FC<{ collapsed?: boolean }> = ({ collapse
       label: t('buttons.closeAll'),
       icon: <MaterialIcons name="tab-unselected" size={14} color="#f87171" />,
       color: 'red',
-      handler: () => tabs$.closeAll(),
+      handler: closeAllTabs,
     },
   ]
 

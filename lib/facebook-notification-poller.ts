@@ -1,3 +1,5 @@
+import { t } from 'i18next'
+
 export type FacebookNotificationCategory = 'friends' | 'messages' | 'groups' | 'notifications'
 
 export type FacebookNotificationCounts = Record<FacebookNotificationCategory, number>
@@ -22,20 +24,6 @@ const categoryUrls: Record<FacebookNotificationCategory, string> = {
   messages: 'https://m.facebook.com/messages/',
   groups: 'https://m.facebook.com/groups/',
   notifications: 'https://m.facebook.com/notifications.php',
-}
-
-const categoryTitles: Record<FacebookNotificationCategory, string> = {
-  friends: 'Facebook friend requests',
-  messages: 'Facebook messages',
-  groups: 'Facebook group updates',
-  notifications: 'Facebook notifications',
-}
-
-const categoryLabels: Record<FacebookNotificationCategory, string> = {
-  friends: 'friend requests',
-  messages: 'messages',
-  groups: 'group updates',
-  notifications: 'notifications',
 }
 
 const decodeHtml = (value: string) =>
@@ -101,6 +89,6 @@ export const buildFacebookNotificationItemInput = (
 export const facebookNotificationItemDetails = ({ profileId, category, count }: FacebookNotificationItemInput) => ({
   id: `${profileId}:${category}:${count}`,
   url: categoryUrls[category],
-  title: categoryTitles[category],
-  body: `You have ${count} new ${categoryLabels[category]}.`,
+  title: t(`notifications.facebook.${category}.title`),
+  body: t(`notifications.facebook.${category}.body`, { number: count }),
 })

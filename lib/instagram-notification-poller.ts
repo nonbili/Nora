@@ -1,3 +1,5 @@
+import { t } from 'i18next'
+
 export interface InstagramNotificationItem {
   kind: 'mention' | 'dm'
   id: string
@@ -121,8 +123,11 @@ export const parseInstagramDirect = (text: string): InstagramNotificationItem[] 
       kind: 'dm',
       id: String(latest.id),
       url: thread.thread_key ? `${ORIGIN}/direct/t/${thread.thread_key}/` : INSTAGRAM_DIRECT_PAGE_URL,
-      title: `DM from ${sender?.full_name || sender?.username || thread.thread_title || 'Instagram'}`,
-      body: latest.text_body || latest.igd_snippet || 'Sent you a message',
+      title: t('notifications.messageFrom', {
+        name: sender?.full_name || sender?.username || thread.thread_title || 'Instagram',
+        interpolation: { escapeValue: false },
+      }),
+      body: latest.text_body || latest.igd_snippet || t('notifications.sentMessage'),
       createdAtMs,
     })
   }

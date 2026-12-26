@@ -1,5 +1,5 @@
 import { Platform, Pressable, Switch, View } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useValue } from '@legendapp/state/react'
 import { t } from 'i18next'
 import { NouText } from '../NouText'
@@ -105,6 +105,7 @@ export const SettingsUserStylesContent = () => {
                 </View>
               </View>
               <Switch
+                accessibilityLabel={style.name}
                 value={style.enabled}
                 onValueChange={() => userStyles$.toggleCustomStyle(style.id)}
                 trackColor={switchColors.trackColor}
@@ -163,6 +164,7 @@ export const SettingsUserStylesContent = () => {
                 </View>
               </View>
               <Switch
+                accessibilityLabel={script.name}
                 value={script.enabled}
                 onValueChange={() => userStyles$.toggleCustomScript(script.id)}
                 trackColor={switchColors.trackColor}

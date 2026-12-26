@@ -1,10 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it, jest, mock } from 'bun:test'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, jest, mock } from 'bun:test'
 
 // Desktop wakes the restored tabs by itself; phones wait until each is shown.
 const utils = { ...(await import('@/lib/utils')) }
 const setDesktop = (isWeb: boolean) => mock.module('@/lib/utils', () => ({ ...utils, isWeb }))
 setDesktop(true)
-const { restoreTabsState, tabs$ } = await import('./tabs')
+const { getOrderedTabIds, restoreTabsState, tabs$ } = await import('./tabs')
+const { tabGroups$ } = await import('./tab-groups')
 
 // bun shares one module registry across test files, so this module may already have
 // hydrated (and been mutated) by the time this file runs. Drive the cold-start restore
@@ -281,4 +282,64 @@ it('moves tabs in the saved order without changing the active tab or tab instanc
     tabs$.orders.set(previousOrders)
     tabs$.activeTabIndex.set(previousIndex)
   }
+})
+
+describe('undoing Close All on a phone', () => {
+  const previous = {
+    tabs: tabs$.tabs.get(),
+    orders: tabs$.orders.get(),
+    activeTabIndex: tabs$.activeTabIndex.get(),
+    recentlyClosedTabs: tabs$.recentlyClosedTabs.get(),
+  }
+  afterEach(() => {
+    setDesktop(true)
+    tabs$.assign(previous)
+    tabs$.orders.set(previous.orders)
+  })
+  beforeEach(() => {
+    setDesktop(false)
+    tabGroups$.groups.set([])
+    tabs$.recentlyClosedTabs.set([])
+    tabs$.orders.set({})
+  })
+
+  const urls = () => {
+    const tabs = tabs$.tabs.get()
+    return getOrderedTabIds(tabs, tabs$.orders.get()).map((id) => tabs.find((tab) => tab.id === id)!.url)
+  }
+  const activeUrl = () => tabs$.tabs.get()[tabs$.activeTabIndex.get()].url
+
+  it('brings back all tabs in their order, more than the history keeps, and loads only the active one', () => {
+    const tabs = Array.from({ length: 25 }, (_, index) => ({ id: `t${index}`, url: `https://${index}.test` }))
+    tabs$.tabs.set(tabs)
+    // Shown in another order than they were opened in.
+    tabs$.orders.set(Object.fromEntries(tabs.map((tab, index) => [tab.id, 24 - index])))
+    tabs$.activeTabIndex.set(7)
+    const before = urls()
+
+    const undo = tabs$.closeAll()
+    expect(urls()).toEqual([''])
+    undo!()
+
+    expect(urls()).toEqual(before)
+    expect(activeUrl()).toBe('https://7.test')
+    expect(tabs$.tabs.get().filter((tab) => !tab.isDormant).map((tab) => tab.url)).toEqual(['https://7.test'])
+    expect(tabs$.recentlyClosedTabs.get()).toEqual([])
+  })
+
+  it('keeps a page opened before the undo', () => {
+    tabs$.tabs.set([{ id: 'a', url: 'https://a.test' }])
+    tabs$.activeTabIndex.set(0)
+    const undo = tabs$.closeAll()
+    tabs$.updateTabUrl('https://new.test', 0)
+    undo!()
+    expect(urls().toSorted()).toEqual(['https://a.test', 'https://new.test'])
+    expect(activeUrl()).toBe('https://a.test')
+  })
+
+  it('has nothing to undo when only blank tabs were closed', () => {
+    tabs$.tabs.set([{ id: 'blank', url: '' }])
+    tabs$.activeTabIndex.set(0)
+    expect(tabs$.closeAll()).toBeUndefined()
+  })
 })

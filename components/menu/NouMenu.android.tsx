@@ -29,7 +29,7 @@ export const NouMenu = forwardRef<
   const [imperativeItems, setImperativeItems] = useState<Item[] | null>(null)
   const colorScheme = useColorScheme()
   const isDark = colorScheme !== 'light'
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions()
+  const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const origin = useContext(WindowOriginContext)
   const triggerRef = useRef<ViewInstance>(null)
@@ -44,13 +44,14 @@ export const NouMenu = forwardRef<
     const textLength = Math.max(item.label?.length || 0, item.description?.length || 0)
     const iconWidth = item.icon ? 28 : 0
     const metaWidth = item.meta || item.metaLabel ? 40 : 0
-    return Math.max(maxWidth, textLength * 8 + iconWidth + metaWidth + 40)
+    return Math.max(maxWidth, textLength * 8 * fontScale + iconWidth + metaWidth + 40)
   }, 0)
-  const menuWidth = Math.min(Math.max(176, estimatedContentWidth), Math.min(280, screenWidth - horizontalPadding * 2))
+  const menuWidth = Math.min(Math.max(176, estimatedContentWidth), Math.min(280 * Math.max(1, fontScale), screenWidth - horizontalPadding * 2))
   const getRowHeight = (item: Item) => {
     if (item.kind === 'separator') return 9
-    if (item.kind === 'label') return 32
-    return item.description ? 56 : 48
+    if (item.kind === 'label') return Math.max(32, 16 * fontScale + 12)
+    // The lines of text, with the padding around them.
+    return item.description ? Math.max(56, 36 * fontScale + 16) : Math.max(48, 20 * fontScale + 16)
   }
   const menuHeight = visibleItems.reduce((total, item) => total + getRowHeight(item), 16)
 
@@ -141,7 +142,10 @@ export const NouMenu = forwardRef<
                   : undefined
               }
             >
-              <View pointerEvents="none">{trigger}</View>
+              {/* The label names it all, so a button drawn as the trigger is not a second one to a screen reader. */}
+              <View pointerEvents="none" importantForAccessibility={triggerLabel ? 'no-hide-descendants' : 'auto'}>
+                {trigger}
+              </View>
             </Pressable>
           ) : (
             <MaterialButton
@@ -161,7 +165,7 @@ export const NouMenu = forwardRef<
         onRequestClose={closeMenu}
       >
         <View className="flex-1" pointerEvents="box-none">
-          <Pressable className="absolute inset-0" onPress={closeMenu} />
+          <Pressable className="absolute inset-0" accessibilityRole="button" accessibilityLabel={t('menus.close')} onPress={closeMenu} />
           <View
             className="absolute rounded-xl py-2 border border-zinc-300 dark:border-zinc-700"
             style={{
@@ -200,6 +204,8 @@ export const NouMenu = forwardRef<
                     style={{ minHeight: getRowHeight(item) }}
                     android_ripple={{ color: isDark ? tw(colors.underlay) : tw('#e5e7eb') }}
                     disabled={item.disabled}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ disabled: !!item.disabled }}
                     onPress={() => {
                       closeMenu()
                       item.handler()

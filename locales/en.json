@@ -83,7 +83,8 @@
     "reopenLastClosedTab": "Reopen last closed tab",
     "restoreTabs": "Recently closed tabs",
     "save": "Save",
-    "toggleSidebar": "Toggle sidebar"
+    "toggleSidebar": "Toggle sidebar",
+    "undo": "Undo"
   },
   "menus": {
     "back": "Back",
@@ -114,6 +115,8 @@
     "signOut": "Sign out",
     "tools": "Tools",
     "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
     "viewInSplitView": "View in split view",
     "watch": "Watch {{source}}"
   },
@@ -541,10 +544,13 @@
     },
     "search": {
       "urlPlaceholder": "Enter a URL",
-      "searchPlaceholder": "Search the web"
+      "searchPlaceholder": "Search the web",
+      "provider": "Search with: {{name}}"
     }
   },
   "toast": {
+    "linkCopied": "Copied to clipboard",
+    "allTabsClosed": "All tabs closed",
     "pinned": "Pinned to new tab page",
     "blocklistUpdated": "Blocklist updated",
     "profileDataCleared": "Profile data cleared",
@@ -805,6 +811,68 @@
       "pinIncorrect": "Incorrect PIN",
       "unlock": "Unlock for today",
       "noPinHint": "Set a PIN in Settings → Usage limits to unlock early."
+    }
+  },
+  "downloadVideo": {
+    "loading": "Loading...",
+    "parsing": "Parsing...",
+    "downloading": "Downloading...",
+    "notFound": "Failed to find video url",
+    "noMedia": "No photos or videos in this post",
+    "chooseFiles": "Choose what to download",
+    "chooseQuality": "Choose download quality",
+    "retry": "Retry parsing",
+    "allFiles": "All {{total}} files",
+    "photo": "Photo {{number}}",
+    "video": "Video {{number}}",
+    "hdWithoutAudio": "HD video only",
+    "hdWithoutAudioHint": "Higher quality, no audio",
+    "standardWithAudio": "Standard quality with audio",
+    "standardWithAudioHint": "Lower quality, includes audio"
+  },
+  "cookies": {
+    "title": "Inject cookies into the webview",
+    "description": "Paste a Cookie header from your desktop browser, or import a cookies.txt export. This is a workaround when sign-in inside the webview does not work.",
+    "targetProfile": "Target profile",
+    "selectedProfile": "selected profile",
+    "input": "Cookie header or cookies.txt export",
+    "placeholder": "cookie_name=value; other_cookie=value\nor\ncookies.txt export",
+    "import": "Import",
+    "inject": "Inject",
+    "injected": "Injected {{number}} cookies into {{profile}}",
+    "injectFailed": "Failed to inject cookie",
+    "importFailed": "Failed to import cookies.txt",
+    "invalid": "Invalid cookie or cookies.txt content",
+    "openPageFirst": "Open any page before injecting cookies",
+    "openFailed": "Failed to open the target website"
+  },
+  "bookmarkModal": {
+    "description": "Pin a website to the left side panel",
+    "url": "URL",
+    "title": "Title",
+    "next": "Next"
+  },
+  "notifications": {
+    "mentionFrom": "Mention from {{name}}",
+    "messageFrom": "DM from {{name}}",
+    "sentMessage": "Sent you a message",
+    "facebook": {
+      "friends": {
+        "title": "Facebook friend requests",
+        "body": "You have {{number}} new friend requests."
+      },
+      "messages": {
+        "title": "Facebook messages",
+        "body": "You have {{number}} new messages."
+      },
+      "groups": {
+        "title": "Facebook group updates",
+        "body": "You have {{number}} new group updates."
+      },
+      "notifications": {
+        "title": "Facebook notifications",
+        "body": "You have {{number}} new notifications."
+      }
     }
   }
 }

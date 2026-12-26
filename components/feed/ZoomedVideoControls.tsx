@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import type { VideoPlayer } from 'expo-video'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { t } from 'i18next'
 import { NouText } from '../NouText'

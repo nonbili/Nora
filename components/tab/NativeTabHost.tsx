@@ -1,6 +1,7 @@
 import type { ViewInstance, ScrollViewInstance } from 'react-native'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { t } from 'i18next'
+import { MaterialIcons } from '@/components/icons'
 import { useValue } from '@legendapp/state/react'
 import { Animated, LayoutChangeEvent, Pressable, View } from 'react-native'
 import { settings$ } from '@/states/settings'
@@ -240,6 +241,8 @@ export const NativeTabHost: React.FC<{ desktopLayout: boolean }> = ({ desktopLay
 
         {desktopLayout && isDeck ? (
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('tabs.new')}
             className="items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950/40"
             style={{
               position: 'absolute',

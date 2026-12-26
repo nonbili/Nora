@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { t } from 'i18next'
+import { MaterialIcons } from '@/components/icons'
 import { DndContext, PointerSensor, rectIntersection, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, horizontalListSortingStrategy, rectSortingStrategy } from '@dnd-kit/sortable'
 import { useValue } from '@legendapp/state/react'
@@ -198,6 +199,8 @@ export const DesktopWorkspace: React.FC = () => {
             {isDeck ? (
               <div style={{ order: visibleTabIds.length + 1 }}>
                 <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tabs.new')}
                   className="flex h-full w-14 shrink-0 items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:bg-zinc-900/70"
                   onPress={createDeckTab}
                 >

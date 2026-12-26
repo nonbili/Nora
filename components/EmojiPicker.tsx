@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { FlatList, Platform, Pressable, Text, TextInput, View, useColorScheme } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { t } from 'i18next'
 import { useTwColor } from '@/lib/theme'
 import { clsx, iosTouchTarget } from '@/lib/utils'

@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { t } from 'i18next'
 import { NouText } from '../NouText'

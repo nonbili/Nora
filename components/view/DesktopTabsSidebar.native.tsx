@@ -1,6 +1,6 @@
 import type { ViewInstance, ScrollViewInstance } from 'react-native'
 import React, { useEffect, useMemo, useRef } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { batch } from '@legendapp/state'
 import { useValue } from '@legendapp/state/react'
 import { DeviceEventEmitter, Pressable, ScrollView, View, useColorScheme } from 'react-native'
@@ -239,6 +239,8 @@ const TabRow: React.FC<{
         </Pressable>
       </NouLongPressMenu>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('menus.close')}
         className="h-6 w-6 shrink-0 items-center justify-center rounded-md"
         onPress={() => tabs$.closeTab(tabs$.tabs.get().findIndex((currentTab) => currentTab.id === tab.id))}
       >
@@ -314,7 +316,7 @@ const GroupSection: React.FC<{
           isActiveGroup ? 'border-indigo-200 dark:border-indigo-300/45' : 'border-zinc-200/80 dark:border-zinc-700/80',
         )}
       >
-        <Pressable className="h-10 w-10 items-center justify-center rounded-md" onPress={focusGroup}>
+        <Pressable accessibilityRole="button" accessibilityLabel={group.name} className="h-10 w-10 items-center justify-center rounded-md" onPress={focusGroup}>
           <MaterialIcons name={layoutIconName(group.layout)} size={20} color={iconColor} />
         </Pressable>
         {groupTabs.map((tab) => (
@@ -351,7 +353,7 @@ const GroupSection: React.FC<{
             </NouText>
           </View>
         </Pressable>
-        <NouMenu trigger={<MaterialButton name="more-vert" size={16} style={{ padding: 4 }} />} items={items} />
+        <NouMenu triggerLabel={t('menus.more')} trigger={<MaterialButton name="more-vert" size={16} style={{ padding: 4 }} />} items={items} />
       </View>
       {groupTabs.length ? (
         <View className="mt-1 gap-1">
@@ -445,7 +447,7 @@ export const DesktopTabsSidebar: React.FC<{ collapsed?: boolean }> = ({ collapse
           className="flex-1"
           contentContainerClassName="gap-2 items-center px-1 pb-2 pt-1"
         >
-          <Pressable className="h-10 w-10 items-center justify-center rounded-md" onPress={newTab}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('tabs.new')} className="h-10 w-10 items-center justify-center rounded-md" onPress={newTab}>
             <MaterialIcons name="add" size={20} color={iconColor} />
           </Pressable>
           <View className="gap-1 items-center">
@@ -464,6 +466,7 @@ export const DesktopTabsSidebar: React.FC<{ collapsed?: boolean }> = ({ collapse
           </View>
           {groupSections}
           <NouMenu
+            triggerLabel={t('views.desktop.newGroup')}
             trigger={
               <View className="h-10 w-10 items-center justify-center rounded-md">
                 <MaterialIcons name="create-new-folder" size={20} color={iconColor} />
@@ -489,7 +492,7 @@ export const DesktopTabsSidebar: React.FC<{ collapsed?: boolean }> = ({ collapse
             <NouText className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
               {t('views.desktop.ungrouped')}
             </NouText>
-            <Pressable className="h-7 w-7 items-center justify-center rounded-md" onPress={newTab}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('tabs.new')} className="h-7 w-7 items-center justify-center rounded-md" onPress={newTab}>
               <MaterialIcons name="add" size={18} color={tw('#71717a')} />
             </Pressable>
           </View>

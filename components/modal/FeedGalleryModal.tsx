@@ -2,7 +2,7 @@ import { ActivityIndicator, BackHandler, FlatList, Pressable, ScrollView, StyleS
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useValue } from '@legendapp/state/react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { Image } from 'expo-image'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { FeedVideo } from '../feed/FeedVideo'
@@ -361,7 +361,7 @@ export const FeedGalleryModal = () => {
       />
       <SafeAreaView className="absolute left-0 right-0 top-0" edges={['top']} pointerEvents="box-none">
         <View className="flex-row items-center gap-2 px-3 py-2">
-          <Pressable onPress={onClose} className="h-11 w-11 items-center justify-center rounded-full bg-black/40">
+          <Pressable accessibilityRole="button" accessibilityLabel={t('menus.close')} onPress={onClose} className="h-11 w-11 items-center justify-center rounded-full bg-black/40">
             <MaterialIcons name="close" color="#fff" size={22} />
           </Pressable>
           {/* Whose post it is, as the gallery goes on through the posts of many. */}
@@ -393,6 +393,7 @@ export const FeedGalleryModal = () => {
             </Pressable>
           ) : null}
           <NouMenu
+            triggerLabel={t('menus.more')}
             trigger={
               <View className="h-11 w-11 items-center justify-center rounded-full bg-black/40">
                 <MaterialIcons name="more-vert" color="#fff" size={22} />

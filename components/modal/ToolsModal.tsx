@@ -15,7 +15,7 @@ import { isServiceEnabled, settings$ } from '@/states/settings'
 import { publicSearchServiceIds, resolvePublicSearchUrl } from '@/lib/public-search'
 import { services } from '../service/Services'
 import { NouMenu } from '../menu/NouMenu'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { exportCookiesTxt } from '@/lib/cookie-export'
 import { showToast } from '@/lib/toast'
 import { Segemented } from '../picker/Segmented'
@@ -193,6 +193,7 @@ export const ToolsModal = () => {
             <NouText className="mb-4 text-sm text-zinc-600 dark:text-gray-400">{t('modals.publicSearchHint')}</NouText>
             <View className="flex-row items-center overflow-hidden rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900">
               <NouMenu
+                triggerLabel={services[searchServiceId]?.[0]}
                 // The iOS menu takes a symbol for its trigger; the placeholder names the chosen service there.
                 trigger={
                   isIos ? (

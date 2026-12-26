@@ -7,9 +7,10 @@ import { View, Text, ScrollView, TouchableOpacity, Pressable, Modal, useColorSch
 import { androidHitSlop, clsx, isAndroid, isIos, isWeb, iosTouchTarget, nIf } from '@/lib/utils'
 import { settings$ } from '@/states/settings'
 import { Tab, sortTabsByOrder, tabs$ } from '@/states/tabs'
+import { closeAllTabs } from '@/lib/close-all-tabs'
 import { NouMenu } from '../menu/NouMenu'
 import { NouButton } from '../button/NouButton'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { t } from 'i18next'
 import { colors } from '@/lib/colors'
 import { getTabColor } from '@/lib/profile'
@@ -154,7 +155,7 @@ export const TabModal = () => {
             className="mr-1"
             size="1"
             onPress={() => {
-              tabs$.closeAll()
+              closeAllTabs()
               closeModal()
             }}
           >

@@ -12,6 +12,7 @@ import {
 } from 'react-native'
 import { NouText } from '../NouText'
 import { version } from '../../package.json'
+import { t } from 'i18next'
 import { useEffect, useState } from 'react'
 import { colors } from '@/lib/colors'
 import { clsx, nIf } from '@/lib/utils'
@@ -70,9 +71,9 @@ export const BookmarkModal = () => {
   return (
     <BaseCenterModal onClose={onClose}>
       <View className="py-6 px-4">
-        <NouText className="text-lg font-semibold mb-4">Add bookmark</NouText>
-        <NouText className="mb-6">Pin a website to the left side panel</NouText>
-        <NouText className="mb-1">URL</NouText>
+        <NouText className="text-lg font-semibold mb-4">{t('menus.addBookmark')}</NouText>
+        <NouText className="mb-6">{t('bookmarkModal.description')}</NouText>
+        <NouText className="mb-1">{t('bookmarkModal.url')}</NouText>
         <TextInput
           className="border border-gray-600 mb-4 text-white px-2"
           value={url}
@@ -84,13 +85,13 @@ export const BookmarkModal = () => {
         {nIf(
           step == 1,
           <>
-            <NouText className="mb-1">Title</NouText>
+            <NouText className="mb-1">{t('bookmarkModal.title')}</NouText>
             <TextInput className="border border-gray-600 mb-4 text-white px-2" value={title} onChangeText={setTitle} />
             <Image source={icon} style={{ width: 24, height: 24 }} />
           </>,
         )}
         <NouButton className="mt-6" loading={loading} disabled={!url.trim()} onPress={_onSubmit}>
-          {step == 0 ? 'Next' : 'Submit'}
+          {t(step == 0 ? 'bookmarkModal.next' : 'buttons.save')}
         </NouButton>
       </View>
     </BaseCenterModal>

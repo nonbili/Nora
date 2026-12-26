@@ -23,7 +23,7 @@ import { NouMenu } from '../menu/NouMenu'
 import type { Item, NouMenuHandle } from '../menu/NouMenu'
 import { NouLongPressMenu } from '../menu/NouLongPressMenu'
 import { MaterialButton } from '../button/IconButtons'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { NouText } from '../NouText'
 import { ServiceIcon } from '../service/Services'
 import { getUserAgent } from '@/lib/useragent'
@@ -1024,7 +1024,7 @@ const WebTab: React.FC<NoraTabProps> = ({
             style={{ borderLeftWidth: 4, borderLeftColor: profileColor, height: 36 }}
           >
             <View className="flex-row items-center gap-2 shrink-0">
-              {nIf(canGoBack, <MaterialButton name="arrow-back" onPress={goBack} style={toolbarButtonStyle} />)}
+              {nIf(canGoBack, <MaterialButton name="arrow-back" accessibilityLabel={t('menus.back')} onPress={goBack} style={toolbarButtonStyle} />)}
             </View>
             <View className="flex-1 min-w-0 flex-row items-center justify-center">
               {slotSwitcher || (
@@ -1056,7 +1056,7 @@ const WebTab: React.FC<NoraTabProps> = ({
               )}
             </View>
             <View className="rounded hover:bg-zinc-300/70 dark:hover:bg-zinc-700/70">
-              <MaterialButton name="close" onPress={() => tabs$.closeTab(index)} style={toolbarButtonStyle} size={16} />
+              <MaterialButton name="close" accessibilityLabel={t('menus.close')} onPress={() => tabs$.closeTab(index)} style={toolbarButtonStyle} size={16} />
             </View>
           </View>
         </NouContextMenu>
@@ -1146,7 +1146,7 @@ const WebTab: React.FC<NoraTabProps> = ({
           style={{ borderLeftWidth: 4, borderLeftColor: profileColor, height: 36 }}
         >
           <View className="shrink-0 flex-row items-center gap-2">
-            {nIf(canGoBack, <MaterialButton name="arrow-back" onPress={goBack} style={toolbarButtonStyle} size={18} />)}
+            {nIf(canGoBack, <MaterialButton name="arrow-back" accessibilityLabel={t('menus.back')} onPress={goBack} style={toolbarButtonStyle} size={18} />)}
           </View>
           <NouLongPressMenu items={nativeMenuItems}>
             <Pressable
@@ -1181,7 +1181,7 @@ const WebTab: React.FC<NoraTabProps> = ({
             </Pressable>
           </NouLongPressMenu>
           <View className="shrink-0 flex-row items-center">
-            <MaterialButton name="close" onPress={() => tabs$.closeTab(index)} style={toolbarButtonStyle} size={16} />
+            <MaterialButton name="close" accessibilityLabel={t('menus.close')} onPress={() => tabs$.closeTab(index)} style={toolbarButtonStyle} size={16} />
           </View>
         </View>,
       )}

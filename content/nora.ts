@@ -112,11 +112,10 @@ async function downloadPostMedia(id: string) {
     emit('download', media[0])
     return
   }
-  const labels = { photo: 'Photo', video: 'Video' }
   emit('download-options', {
     options: [
-      { label: `All ${media.length} files`, items: media },
-      ...media.map((item: PostMedia, index: number) => ({ label: `${labels[item.type]} ${index + 1}`, items: [item] })),
+      { kind: 'all', count: media.length, items: media },
+      ...media.map((item: PostMedia, index: number) => ({ kind: item.type, count: index + 1, items: [item] })),
     ],
   })
 }
@@ -158,13 +157,11 @@ async function getVideoUrl() {
           fileName,
           options: [
             {
-              label: 'HD video only',
-              description: 'Higher quality, no audio',
+              kind: 'hd-without-audio',
               url: info.hdVideoOnlyUrl,
             },
             {
-              label: 'Standard quality with audio',
-              description: 'Lower quality, includes audio',
+              kind: 'standard-with-audio',
               url: info.standardWithAudioUrl,
             },
           ],

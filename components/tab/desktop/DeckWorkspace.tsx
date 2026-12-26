@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { t } from 'i18next'
+import { MaterialIcons } from '@/components/icons'
 import {
   DndContext,
   PointerSensor,
@@ -92,6 +93,8 @@ export const DeckWorkspace: React.FC<{
 
           <div key="deck-add-tab" style={{ order: 9999 }}>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('tabs.new')}
               className="flex h-full w-14 shrink-0 items-center justify-center rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950/40 hover:bg-zinc-200 dark:hover:bg-zinc-900/70"
               onPress={createDeckTab}
             >

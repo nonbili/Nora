@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Keyboard, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import * as Clipboard from 'expo-clipboard'
 import * as DocumentPicker from 'expo-document-picker'
 import { File } from 'expo-file-system'
@@ -436,7 +436,7 @@ export const UserStyleEditModal = ({ inline = false }: { inline?: boolean }) => 
         <View className="flex-row items-center gap-2">
           {nIf(
             draft.id,
-            <Pressable onPress={onDelete} className={destructiveActionCls}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('menus.delete')} onPress={onDelete} className={destructiveActionCls}>
               <MaterialIcons name="delete-outline" color="#ef4444" size={20} />
             </Pressable>,
           )}

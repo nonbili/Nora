@@ -1,3 +1,4 @@
+import { t } from 'i18next'
 import { AppState, Platform } from 'react-native'
 import NoraViewModule from '@/modules/nora-view'
 import { createMMKV, type MMKV } from 'react-native-mmkv'
@@ -25,6 +26,7 @@ import {
 import { buildProfileLink } from '@/lib/profile-link'
 import { watchFetch } from '@/lib/watch-fetch'
 import { getUserAgent } from '@/lib/useragent'
+import { ensureAppLanguage } from '@/lib/app-language'
 import { INSTAGRAM_APP_ID } from '@/lib/watch/sites/instagram'
 
 import {
@@ -130,17 +132,17 @@ const fetchXMentions = async (headers: Record<string, string>, profileId: string
   const users = json?.globalObjects?.users || {}
   const items: PollItem[] = []
   for (const id of Object.keys(tweets)) {
-    const t = tweets[id]
-    const author = users[t.user_id_str]
+    const tweet = tweets[id]
+    const author = users[tweet.user_id_str]
     items.push({
       source: 'x',
       kind: 'mention',
       profileId,
       id,
       url: `https://x.com/${author?.screen_name || 'i'}/status/${id}`,
-      title: `Mention from ${author?.name || author?.screen_name || 'x.com'}`,
-      body: t.full_text || t.text || '',
-      createdAtMs: t.created_at ? Date.parse(t.created_at) : Date.now(),
+      title: t('notifications.mentionFrom', { name: author?.name || author?.screen_name || 'x.com', interpolation: { escapeValue: false } }),
+      body: tweet.full_text || tweet.text || '',
+      createdAtMs: tweet.created_at ? Date.parse(tweet.created_at) : Date.now(),
     })
   }
   return items
@@ -166,7 +168,7 @@ const fetchXDms = async (headers: Record<string, string>, profileId: string): Pr
       profileId,
       id: String(m.id),
       url: `https://x.com/messages/${m.conversation_id}`,
-      title: `DM from ${sender?.name || sender?.screen_name || 'x.com'}`,
+      title: t('notifications.messageFrom', { name: sender?.name || sender?.screen_name || 'x.com', interpolation: { escapeValue: false } }),
       body: m.message_data?.text || '',
       createdAtMs: m.time ? Number(m.time) : Date.now(),
     })
@@ -514,6 +516,7 @@ const pollAndNotify = async (source: PollSource): Promise<number> => {
   if (source === 'background') {
     storage.set(LAST_BACKGROUND_POLL_KEY, now)
   }
+  await ensureAppLanguage()
   const r = await pollAll()
   if (r.errors.length) {
     console.warn('mention notification poll errors', r.errors)

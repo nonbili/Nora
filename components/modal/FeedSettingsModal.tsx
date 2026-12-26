@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, TextInput, View, useColorScheme } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useValue } from '@legendapp/state/react'
 import { BottomSheet, RNHostView } from '@expo/ui'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

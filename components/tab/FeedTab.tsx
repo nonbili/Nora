@@ -94,7 +94,7 @@ export const FeedTab: React.FC<NoraTabProps> = ({
         )}
       </View>
       <FeedTabIndicator url={tab.url} />
-      <MaterialButton name="close" onPress={() => tabs$.closeTab(index)} style={toolbarButtonStyle} size={16} />
+      <MaterialButton name="close" accessibilityLabel={t('menus.close')} onPress={() => tabs$.closeTab(index)} style={toolbarButtonStyle} size={16} />
     </View>
   )
 

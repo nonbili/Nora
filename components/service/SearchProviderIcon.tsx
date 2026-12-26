@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Image } from 'expo-image'
-import MaterialIcons, { type MaterialIconsIconName } from '@react-native-vector-icons/material-icons'
+import { MaterialIcons, type MaterialIconsIconName } from '@/components/icons'
 import { View, useColorScheme } from 'react-native'
 import { services } from './Services'
 import { IconDuckDuckGo, IconGoogle } from '../icons/Icons'

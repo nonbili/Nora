@@ -7,7 +7,7 @@ import { t } from 'i18next'
 import { useEffect, useRef, useState } from 'react'
 import { BaseCenterModal } from './BaseCenterModal'
 import { ui$ } from '@/states/ui'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useTwColor } from '@/lib/theme'
 
 const profileColors = [

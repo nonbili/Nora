@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ScrollView, TextInput, View } from 'react-native'
 import { useValue } from '@legendapp/state/react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import * as Clipboard from 'expo-clipboard'
 import { t } from 'i18next'
 import { FormModal } from './FormModal'

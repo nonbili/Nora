@@ -9,7 +9,7 @@ import { MainPageContent } from './MainPageContent'
 import { NavModal } from '../modal/NavModal'
 import { CookieModal } from '../modal/CookieModal'
 import { SettingsModal } from '../modal/SettingsModal'
-import { isIos, isWeb, nIf } from '@/lib/utils'
+import { isAndroid, isIos, isWeb, nIf } from '@/lib/utils'
 import { TabModal } from '../modal/TabModal'
 import { BookmarkModal } from '../modal/BookmarkModal'
 import { DownloadVideoModal } from '../modal/DownloadVideoModal'
@@ -89,7 +89,11 @@ export const MainPage: React.FC<{ contentJs: string }> = ({ contentJs }) => {
   return (
     <ContentJsContext.Provider value={contentJs}>
       <QueryClientProvider client={queryClient}>
-        <View className="relative h-full min-h-0 flex-1">
+        {/* Settings covers the whole screen on Android, so a screen reader must not reach what is behind it. */}
+        <View
+          className="relative h-full min-h-0 flex-1"
+          importantForAccessibility={isAndroid && settingsModalOpen ? 'no-hide-descendants' : 'auto'}
+        >
           <MainPageContent contentJs={contentJs} />
           <SourcesScreen />
         </View>

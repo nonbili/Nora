@@ -74,6 +74,7 @@ export const ZoomModal = () => {
         <View className="flex-row items-center justify-between w-full px-4 mb-4">
           <MaterialButton
             name="remove"
+            accessibilityLabel={t('menus.zoomOut')}
             disabled={!host || currentZoom <= ZOOM_PRESETS[0]}
             onPress={handleZoomOut}
             color={isDark ? tw(colors.icon) : tw(colors.iconLightStrong)}
@@ -83,6 +84,7 @@ export const ZoomModal = () => {
           </NouText>
           <MaterialButton
             name="add"
+            accessibilityLabel={t('menus.zoomIn')}
             disabled={!host || currentZoom >= ZOOM_PRESETS[ZOOM_PRESETS.length - 1]}
             onPress={handleZoomIn}
             color={isDark ? tw(colors.icon) : tw(colors.iconLightStrong)}

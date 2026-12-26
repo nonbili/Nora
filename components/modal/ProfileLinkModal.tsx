@@ -1,4 +1,4 @@
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useValue } from '@legendapp/state/react'
 import { t } from 'i18next'
 import { Pressable, ScrollView, View, useColorScheme } from 'react-native'
@@ -71,6 +71,8 @@ export const ProfileLinkModal: React.FC = () => {
           </NouText>
           <Pressable
             onPress={close}
+            accessibilityRole="button"
+            accessibilityLabel={t('menus.close')}
             className="h-8 w-8 items-center justify-center rounded-full active:bg-zinc-200 dark:active:bg-zinc-800"
           >
             <MaterialIcons name="close" size={18} color={iconColor} />

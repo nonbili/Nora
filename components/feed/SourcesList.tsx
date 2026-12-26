@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native'
 import { useValue } from '@legendapp/state/react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import * as DocumentPicker from 'expo-document-picker'
 import { t } from 'i18next'
 import { NouButton } from '../button/NouButton'

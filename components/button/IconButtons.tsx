@@ -1,7 +1,5 @@
 import { colors } from '@/lib/colors'
-import AntDesign from '@react-native-vector-icons/ant-design'
-import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AntDesign, MaterialCommunityIcons, MaterialIcons } from '@/components/icons'
 import { type ComponentProps, type ElementType } from 'react'
 import { Pressable, useColorScheme } from 'react-native'
 import { useTwColor } from '@/lib/theme'

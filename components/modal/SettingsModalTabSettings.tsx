@@ -16,7 +16,7 @@ import { NouSwitch } from '../switch/NouSwitch'
 import { t } from 'i18next'
 import i18n from 'i18next'
 import { MaterialButton } from '../button/IconButtons'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 
 import { ProfileManager } from '../profile/ProfileManager'
 import { anonymousRules } from '@/content/anonymous-rules'
@@ -902,6 +902,7 @@ export const SettingsAppearanceContent = () => {
                 </View>
                 <MaterialButton
                   name="close"
+                  accessibilityLabel={`${t('common.reset')} ${site}`}
                   color={isDark ? tw(colors.icon) : tw(colors.iconLightStrong)}
                   onPress={() => settings$.setSiteZoom(site, null)}
                 />
@@ -1284,6 +1285,8 @@ export const SettingsSearchContent = () => {
               setDraft(emptySearchProviderDraft)
               setEditorOpen(true)
             }}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.search.addTitle')}
             className="h-8 w-8 items-center justify-center rounded-full border border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 active:bg-zinc-200 dark:active:bg-zinc-800"
           >
             <MaterialIcons name="add" size={18} color={tw('#6366f1')} />

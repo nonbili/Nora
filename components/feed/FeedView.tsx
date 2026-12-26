@@ -1,7 +1,7 @@
 import { ActivityIndicator, Animated, BackHandler, FlatList, Pressable, ScrollView, View, useColorScheme, type LayoutRectangle, type ScrollViewInstance } from 'react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useValue } from '@legendapp/state/react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { Image } from 'expo-image'
 import { t } from 'i18next'
 import { NouText } from '../NouText'

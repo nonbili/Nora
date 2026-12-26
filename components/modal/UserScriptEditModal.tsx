@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Keyboard, Platform, Pressable, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import * as DocumentPicker from 'expo-document-picker'
 import { File } from 'expo-file-system'
 import { useValue } from '@legendapp/state/react'
@@ -341,6 +341,7 @@ export const UserScriptEditModal = ({ inline = false }: { inline?: boolean }) =>
           </NouText>
         </View>
         <Switch
+          accessibilityLabel={t('settings.userStyles.scripts.pinToHeader')}
           value={draft.pinToHeader}
           onValueChange={(pinToHeader) => setDraft((value) => (value ? { ...value, pinToHeader } : value))}
           trackColor={{ false: tw('#d4d4d8'), true: tw('#4f46e5') }}
@@ -390,7 +391,7 @@ export const UserScriptEditModal = ({ inline = false }: { inline?: boolean }) =>
         <View className="flex-row items-center gap-2">
           {nIf(
             draft.id,
-            <Pressable onPress={onDelete} className={destructiveActionCls}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('menus.delete')} onPress={onDelete} className={destructiveActionCls}>
               <MaterialIcons name="delete-outline" color="#ef4444" size={20} />
             </Pressable>,
           )}

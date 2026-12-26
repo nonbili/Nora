@@ -1,5 +1,5 @@
 import React from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useValue } from '@legendapp/state/react'
 import { Pressable, View } from 'react-native'
 import { t } from 'i18next'
@@ -110,6 +110,8 @@ export const GroupEmptySlot: React.FC<{
           </NouText>
           {canCloseSlot ? (
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('menus.close')}
               className="h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-zinc-700/60"
               onPress={() => tabGroups$.removeSplitGroupSlot(group.id, slotIndex)}
             >

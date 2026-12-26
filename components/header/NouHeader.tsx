@@ -1,6 +1,5 @@
 import { ActivityIndicator, Dimensions, I18nManager, View, Text, TouchableOpacity, LayoutChangeEvent, useColorScheme } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
-import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons'
+import { MaterialIcons, MaterialCommunityIcons } from '@/components/icons'
 import React, { useCallback, useEffect, useRef } from 'react'
 import { useValue, useObserve } from '@legendapp/state/react'
 import { ui$ } from '@/states/ui'
@@ -395,6 +394,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
           <Tooltip title={t('buttons.toggleSidebar')}>
             <MaterialButton
               name={sidebarCollapsed ? 'chevron-right' : 'chevron-left'}
+              accessibilityLabel={t('buttons.toggleSidebar')}
               color={headerControlColor}
               onPress={toggleSidebar}
             />
@@ -406,7 +406,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
             const script = pinnedScripts[0]
             return (
               <Tooltip title={script?.name}>
-                <MaterialCommunityButton name="puzzle-outline" color={headerControlColor} onPress={() => runPinnedScript(script)} style={headerButtonStyle} />
+                <MaterialCommunityButton name="puzzle-outline" accessibilityLabel={script?.name} color={headerControlColor} onPress={() => runPinnedScript(script)} style={headerButtonStyle} />
               </Tooltip>
             )
           })(),
@@ -415,6 +415,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
           pinnedScripts.length > 1,
           <Tooltip title={t('settings.userStyles.scripts.pinnedScripts')}>
             <NouMenu
+              triggerLabel={t('settings.userStyles.scripts.pinnedScripts')}
               triggerColor={headerControlColor}
               triggerSize={44}
               trigger={
@@ -434,7 +435,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
         {nIf(
           !isIos && canDownload,
           (() => {
-            const downloadButton = <MaterialButton name="download" color={headerControlColor} onPress={() => openVideoDownload(currentTab?.url || '')} style={headerButtonStyle} />
+            const downloadButton = <MaterialButton name="download" accessibilityLabel={t('modals.downloadVideo')} color={headerControlColor} onPress={() => openVideoDownload(currentTab?.url || '')} style={headerButtonStyle} />
             return <Tooltip title={t('modals.downloadVideo')}>{downloadButton}</Tooltip>
           })(),
         )}
@@ -458,6 +459,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
           desktopLayout && recentlyClosedTabs.length > 0,
           <Tooltip title={t('buttons.restoreTabs')}>
             <NouMenu
+              triggerLabel={t('buttons.restoreTabs')}
               trigger={<MaterialButton name="restore" color={headerControlColor} />}
               items={[
                 ...recentlyClosedTabs.map((tab) => ({
@@ -672,6 +674,7 @@ export const NouHeader: React.FC<{}> = ({}) => {
           return (
             <Tooltip title={t('menus.more')}>
               <NouMenu
+                triggerLabel={t('menus.more')}
                 triggerColor={headerControlColor}
                 triggerSize={44}
                 trigger={

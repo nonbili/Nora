@@ -1,6 +1,6 @@
 import { useTabContextMenuItems } from '@/lib/hooks/useTabContextMenuItems'
 import React, { memo, useEffect } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useValue } from '@legendapp/state/react'
@@ -90,6 +90,7 @@ export const TabRow = memo<{
         }}
       >
         <Pressable
+          accessibilityLabel={t('menus.close')}
           className="h-4 w-4 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-zinc-300 transition-colors hover:bg-zinc-100 hover:ring-zinc-400 dark:bg-zinc-700 dark:ring-zinc-600 dark:hover:bg-zinc-600 dark:hover:ring-zinc-500"
           onPress={() => tabs$.closeTab(tabs$.tabs.get().findIndex((currentTab) => currentTab.id === tab.id))}
         >
@@ -127,6 +128,7 @@ export const TabRow = memo<{
       <FeedTabIndicator url={tab.url} />
       <div title={t('menus.close')}>
         <Pressable
+          accessibilityLabel={t('menus.close')}
           className="h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-zinc-300/70 dark:hover:bg-zinc-600"
           onPress={() => tabs$.closeTab(tabs$.tabs.get().findIndex((currentTab) => currentTab.id === tab.id))}
         >

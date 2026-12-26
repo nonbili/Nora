@@ -79,7 +79,8 @@ interface Store {
   setTabProfile: (tabId: string, profileId: string) => void
   closeTab: (index: number) => void
   closeTabsByIds: (tabIds: string[]) => void
-  closeAll: () => void
+  /** Returns what undoes it, unless there was nothing but blank tabs. */
+  closeAll: () => (() => void) | undefined
   deleteProfileData: (profileId: string) => void
   reopenClosedTab: (tabId: string) => string | undefined
   reopenClosedTabBatch: (tabId: string) => string | undefined
@@ -582,13 +583,43 @@ export const tabs$: Observable<Store> = observable<Store>({
   closeAll: () => {
     const closedTabs = tabs$.tabs.get()
     const closedTabIds = closedTabs.map((tab) => tab.id)
-    pushRecentlyClosedTabs(closedTabs)
-    tabs$.assign({ tabs: [{ id: genId(), url: '' }], activeTabIndex: 0 })
+    const activeTabId = getActiveTabId()
+    const reopenTabIds = getOrderedTabIds(closedTabs, tabs$.orders.get()).filter((tabId) =>
+      closedTabs.some((tab) => tab.id === tabId && tab.url),
+    )
+    pushRecentlyClosedTabs(closedTabs, reopenTabIds.length > 1 ? genId() : undefined)
+    const blankTabId = genId()
+    tabs$.assign({ tabs: [{ id: blankTabId, url: '' }], activeTabIndex: 0 })
     recentTabIds = []
     childBackParentByTabId = {}
     ui$.activeCanGoBack.set(false)
     savedViews$.cleanupClosedTabIds(closedTabIds)
     tabGroups$.cleanupClosedTabIds(closedTabIds)
+    if (!reopenTabIds.length) return undefined
+
+    return () => {
+      batch(() => {
+        let shownTabId: string | undefined
+        const reopenedTabIds = new Set<string>()
+        for (const tabId of reopenTabIds) {
+          const reopenedTabId = tabs$.reopenClosedTab(tabId)
+          if (!reopenedTabId) continue
+          reopenedTabIds.add(reopenedTabId)
+          if (tabId === activeTabId || !shownTabId) shownTabId = reopenedTabId
+        }
+        if (!shownTabId) return
+        // The new tab that took their place, unless it has been used since.
+        const blankIndex = tabs$.tabs.get().findIndex((tab) => tab.id === blankTabId && !tab.url)
+        if (blankIndex !== -1) tabs$.closeTab(blankIndex)
+        tabs$.setActiveTabById(shownTabId)
+        // A phone loads each of the others when it is shown, as after a restart.
+        if (isWeb) return
+        tabs$.tabs.get().forEach((tab, index) => {
+          if (tab.id === shownTabId || !reopenedTabIds.has(tab.id)) return
+          tabs$.tabs[index].assign({ isDormant: true, isLoading: false })
+        })
+      })
+    }
   },
 
   deleteProfileData: (profileId) => {

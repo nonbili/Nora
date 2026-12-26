@@ -25,7 +25,7 @@ import { feedTabUrl } from '@/lib/feed-tab'
 import { DEFAULT_TIMELINE_EMOJI } from '@/lib/watch'
 import { t } from 'i18next'
 import { useEffect, useRef, useState } from 'react'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { MaterialIcons } from '@/components/icons'
 import { NouMenu } from '../menu/NouMenu'
 import { getEnabledSearchProviders, getResolvedSearchProvider, resolveSearchUrl, resolveUrlInput } from '@/lib/search'
 import { SearchProviderIcon } from '../service/SearchProviderIcon'
@@ -38,7 +38,7 @@ import { presetBookmarkGroups, presetBookmarks } from '@/lib/preset-bookmarks'
 import { useTwColor } from '@/lib/theme'
 
 const cls =
-  'flex-row items-center gap-2 rounded-full w-40 py-2 px-3 overflow-hidden border border-zinc-200 bg-white/90 dark:border-zinc-800 dark:bg-zinc-900/90'
+  'w-full flex-row items-center gap-2 rounded-full py-2 px-3 overflow-hidden border border-zinc-200 bg-white/90 dark:border-zinc-800 dark:bg-zinc-900/90'
 const inputCls = 'flex-1 pl-3 pr-1 py-3 text-zinc-900 dark:text-white'
 type Anchor = { x: number; y: number; width: number; height: number }
 
@@ -83,7 +83,11 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
   const awaitingCreatedProfileRef = useRef(false)
   const createdProfileId = useValue(ui$.createdProfileId)
   const providerTriggerRef = useRef<ViewInstance>(null)
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions()
+  const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions()
+  // One name to a row, as half the width holds only a few large letters.
+  const largeText = fontScale >= 1.25
+  const tileCls = largeText ? 'w-full max-w-md' : 'w-40'
+  const presetColumns = largeText ? 1 : 2
   const colorScheme = useColorScheme()
   const isDark = colorScheme !== 'light'
   const insets = useSafeAreaInsets()
@@ -100,6 +104,7 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
   const selectedSearchProvider =
     getResolvedSearchProvider(selectedSearchProviderId, customSearchProviders) || enabledSearchProviders[0]
   const isUrlMode = selectedSearchProvider?.kind === 'url'
+  const providerLabel = t('newTab.search.provider', { name: selectedSearchProvider?.name ?? '', interpolation: { escapeValue: false } })
   const bookmarkIndexByUrl = new Map(bookmarks.map((bookmark, index) => [bookmark.url, index]))
   const visiblePresetBookmarks = presetBookmarks.filter((bookmark) => bookmark.groupId === selectedPresetGroupId)
 
@@ -213,6 +218,8 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
               <View ref={providerTriggerRef} collapsable={false}>
                 <Pressable
                   onPress={openProviderPicker}
+                  accessibilityRole="button"
+                  accessibilityLabel={providerLabel}
                   className="h-[52px] w-[48px] items-center justify-center border-r border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900"
                 >
                   {selectedSearchProvider ? <SearchProviderIcon provider={selectedSearchProvider} size={22} /> : null}
@@ -220,6 +227,7 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
               </View>
             ) : (
               <NouMenu
+                triggerLabel={providerLabel}
                 trigger={
                   <View className="h-[52px] w-[48px] items-center justify-center border-r border-zinc-300 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900">
                     {selectedSearchProvider ? <SearchProviderIcon provider={selectedSearchProvider} size={22} /> : null}
@@ -257,11 +265,14 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
             </Pressable>
           </View>
         </View>
-        <View className="mt-6 lg:mt-10 flex-row flex-wrap justify-center gap-x-6 gap-y-7">
+        <View className={clsx('mt-6 lg:mt-10 flex-row flex-wrap justify-center gap-x-6', largeText ? 'gap-y-4' : 'gap-y-7')}>
           {feedLinks.map((link) => (
             <TouchableHighlight
               key={link.id || 'feed'}
+              className={tileCls}
               onPress={() => onPress(feedTabUrl(link.id))}
+              accessibilityRole="button"
+              accessibilityLabel={[link.name, link.unread].filter(Boolean).join(', ')}
               underlayColor={isDark ? tw('#1f2937') : tw('#e0f2fe')}
             >
               <View className={cls}>
@@ -283,12 +294,15 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
               isServiceEnabled({ disabledServicesArr, enabledServicesArr }, value),
               <TouchableHighlight
                 key={value}
+                className={tileCls}
                 onPress={() => onPress(getHomeUrl(value))}
+                accessibilityRole="button"
+                accessibilityLabel={label}
                 underlayColor={isDark ? tw('#1f2937') : tw('#e0f2fe')}
               >
                 <View className={cls}>
                   {icon()}
-                  <Text className="text-sm text-zinc-900 dark:text-zinc-100" numberOfLines={1}>
+                  <Text className="flex-1 text-sm text-zinc-900 dark:text-zinc-100" numberOfLines={1}>
                     {label}
                   </Text>
                 </View>
@@ -298,12 +312,15 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
           {bookmarks.map((bookmark, index) => (
             <TouchableHighlight
               key={index}
+              className={tileCls}
               onPress={() => onPress(bookmark.url)}
+              accessibilityRole="button"
+              accessibilityLabel={bookmark.title}
               underlayColor={isDark ? tw('#1f2937') : tw('#e0f2fe')}
             >
               <View className={cls}>
                 <ServiceIcon url={bookmark.url} icon={bookmark.icon} />
-                <Text className="text-sm text-zinc-900 dark:text-zinc-100" numberOfLines={1}>
+                <Text className="flex-1 text-sm text-zinc-900 dark:text-zinc-100" numberOfLines={1}>
                   {bookmark.title}
                 </Text>
               </View>
@@ -344,6 +361,8 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
                   <Pressable
                     key={group.id}
                     onPress={() => setSelectedPresetGroupId(group.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
                     className={clsx(
                       'h-7 items-center justify-center rounded-full border px-3',
                       selected
@@ -365,14 +384,16 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
               })}
             </ScrollView>
             <ScrollView className="mt-6 h-[300px]" contentContainerClassName="gap-3 pb-1">
-              {Array.from({ length: Math.ceil(visiblePresetBookmarks.length / 2) }, (_, rowIndex) => (
+              {Array.from({ length: Math.ceil(visiblePresetBookmarks.length / presetColumns) }, (_, rowIndex) => (
                 <View key={rowIndex} className="flex-row gap-3">
-                  {visiblePresetBookmarks.slice(rowIndex * 2, rowIndex * 2 + 2).map((preset) => {
+                  {visiblePresetBookmarks.slice(rowIndex * presetColumns, (rowIndex + 1) * presetColumns).map((preset) => {
                     const added = bookmarkIndexByUrl.has(preset.url)
                     return (
                       <Pressable
                         key={preset.id}
                         onPress={() => togglePresetBookmark(preset)}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: added }}
                         className={clsx(
                           'min-w-0 flex-1 flex-row items-center gap-2 overflow-hidden rounded-full border border-zinc-200 bg-white/90 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/90',
                           added
@@ -392,8 +413,8 @@ export const NavModalContent: React.FC<NavModalContentProps> = ({
                       </Pressable>
                     )
                   })}
-                  {visiblePresetBookmarks.length % 2 === 1 &&
-                    rowIndex === Math.floor(visiblePresetBookmarks.length / 2) ? (
+                  {visiblePresetBookmarks.length % presetColumns === 1 &&
+                    rowIndex === Math.floor(visiblePresetBookmarks.length / presetColumns) ? (
                     <View className="min-w-0 flex-1 flex-row items-center gap-2 overflow-hidden rounded-full border border-transparent px-3 py-2 opacity-0" />
                   ) : null}
                 </View>
