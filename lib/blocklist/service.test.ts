@@ -48,3 +48,27 @@ it('downloads the lists again when a restored backup has their ETags but not the
   await refreshBlocklist({ manual: true })
   expect(conditional).toEqual([...BLOCKLIST_SOURCE_IDS.map(() => false), ...BLOCKLIST_SOURCE_IDS.map(() => true)])
 })
+
+it('does not claim a list that a restored backup left out when it cannot be downloaded', async () => {
+  files.clear()
+  blocklist$.assign({ enabled: true, hasSnapshot: true, lastUpdatedAt: Date.now(), phase: 'ready' })
+  globalThis.fetch = (async () => {
+    throw new Error('offline')
+  }) as unknown as typeof fetch
+  expect(await refreshBlocklist()).toBe(false)
+  expect(blocklist$.hasSnapshot.get()).toBe(false)
+  expect(blocklist$.lastUpdatedAt.get()).toBeUndefined()
+  expect(blocklist$.phase.get()).toBe('error')
+})
+
+it('keeps the list it has when an update fails', async () => {
+  for (const id of BLOCKLIST_SOURCE_IDS) files.set(id, '||ads.example^\n')
+  const lastUpdatedAt = Date.now()
+  blocklist$.assign({ enabled: true, hasSnapshot: true, lastUpdatedAt, phase: 'ready' })
+  globalThis.fetch = (async () => {
+    throw new Error('offline')
+  }) as unknown as typeof fetch
+  expect(await refreshBlocklist({ manual: true })).toBe(false)
+  expect(blocklist$.hasSnapshot.get()).toBe(true)
+  expect(blocklist$.lastUpdatedAt.get()).toBe(lastUpdatedAt)
+})

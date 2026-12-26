@@ -67,6 +67,8 @@
     "description": "Block ads and trackers with EasyList and EasyPrivacy host rules.",
     "enable": "Enable network blocklist",
     "statusFetching": "Fetching blocklist",
+    "noList": "No blocklist has been downloaded yet, so it isn't blocking anything.",
+    "updateFailed": "The blocklist couldn't be updated. Check your internet connection, and your proxy if you use one, then try again.",
     "lastUpdated": "Last updated: {{value}}",
     "refreshNow": "Update blocklist"
   },
@@ -149,6 +151,14 @@
     "toast_downloadFolderUnavailable": "Can't access the download folder, choose it again in Settings",
     "toast_open": "Open",
     "toast_openFolder": "Open folder",
+    "pageCrashed_title": "This page crashed",
+    "page_retry": "Retry",
+    "loadError_title": "This page didn't load",
+    "loadError_notFound": "Check your internet connection, and that the address is right.",
+    "loadError_timeout": "The website took too long to answer. Try again in a moment.",
+    "loadError_secure": "A secure connection to the website could not be made.",
+    "loadError_connect": "The website could not be reached. Check your internet connection, or try again later.",
+    "loadError_proxy": "Nora is using a proxy. Check that it works, and its settings in Nora, or turn it off.",
     "httpBlocked_title": "HTTP website blocked",
     "httpBlocked_body": "This website uses an insecure HTTP connection. To allow loading HTTP websites, enable \"Allow HTTP websites\" in Settings."
   },

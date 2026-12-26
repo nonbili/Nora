@@ -68,7 +68,12 @@ export const BlocklistSection: React.FC<{ hideTitle?: boolean; hideRefreshAction
       />
       <NouText className="text-sm text-gray-400 mb-4">{t('blocklist.description')}</NouText>
       {initialFetchText ? <NouText className="text-sm text-gray-400 mb-3">{initialFetchText}</NouText> : null}
-      {blocklist.lastError ? <NouText className="text-sm text-red-400 mt-2">{blocklist.lastError}</NouText> : null}
+      {blocklist.enabled && !hasSnapshot && !loading ? (
+        <NouText className="text-sm text-amber-700 dark:text-amber-400 mb-3">{t('blocklist.noList')}</NouText>
+      ) : null}
+      {blocklist.enabled && blocklist.lastError ? (
+        <NouText className="text-sm text-red-600 dark:text-red-400 mb-3">{t('blocklist.updateFailed')}</NouText>
+      ) : null}
       {
         <>
           <View className="items-end">

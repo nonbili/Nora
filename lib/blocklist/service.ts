@@ -547,6 +547,8 @@ async function runRefresh(manual: boolean) {
   blocklist$.assign({
     phase: 'fetching',
     lastError: undefined,
+    // A restored backup tells of a list that it left out, so nothing is blocked until this is done.
+    ...(storedFilesReady || previousSnapshot ? {} : { hasSnapshot: false, lastUpdatedAt: undefined }),
   })
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined
@@ -672,6 +674,8 @@ async function runRefresh(manual: boolean) {
     if (timeoutId) {
       clearTimeout(timeoutId)
     }
+    // Settings only tells that it failed, in plain words.
+    console.warn('[blocklist] Update failed', error)
     blocklist$.assign({
       phase: 'error',
       lastError: error instanceof Error ? error.message : String(error),

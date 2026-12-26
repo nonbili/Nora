@@ -19,6 +19,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.DocumentsContract
@@ -29,6 +30,7 @@ import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.Gravity
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
@@ -41,11 +43,15 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.view.GestureDetectorCompat
@@ -114,6 +120,10 @@ class NouWebView @JvmOverloads constructor(context: Context, attrs: AttributeSet
   private var pageActive = true
   private var appForeground = false
 
+  /** Whether the user can see the page: its tab is active and the app in the foreground. */
+  internal val isPageShown get() = pageActive && appForeground
+  internal var onPageShown: (() -> Unit)? = null
+
   init {
     settings.run {
       javaScriptEnabled = true
@@ -157,7 +167,12 @@ class NouWebView @JvmOverloads constructor(context: Context, attrs: AttributeSet
   }
 
   private fun applyLifecycle() {
-    if (pageActive && appForeground) super.onResume() else super.onPause()
+    if (isPageShown) {
+      super.onResume()
+      onPageShown?.invoke()
+    } else {
+      super.onPause()
+    }
   }
 
   override fun destroy() {
@@ -657,6 +672,80 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     popupWebView = null
   }
 
+  private val crashLimiter = CrashLimiter()
+  private var crashedInBackground = false
+  private var messagePage: View? = null
+  // The page shown is Chromium's own error page, behind the message.
+  private var loadFailed = false
+
+  private fun recoverFromCrash() {
+    crashedInBackground = false
+    if (crashLimiter.shouldReload(SystemClock.elapsedRealtime())) {
+      load(pageUrl)
+      return
+    }
+    showMessagePage(nouController.t("pageCrashed_title"), null) {
+      crashLimiter.reset()
+      load(pageUrl)
+    }
+  }
+
+  private fun onLoadFailed(error: WebResourceError) {
+    loadFailed = true
+    val proxied = NoraProxy.javaProxy != null
+    val body = nouController.t(loadErrorMessageKey(error.errorCode, proxied))
+    // With a proxy, Chromium names the one inside Nora that it goes through, which misleads.
+    val detail = if (proxied) "" else "\n\n${error.description}"
+    showMessagePage(nouController.t("loadError_title"), "$pageUrl\n\n$body$detail") { webView.reload() }
+    // The app waits for the page to load, and would show it as loading until then.
+    onLoad(mapOf("canGoBack" to webView.canGoBack(), "url" to pageUrl))
+  }
+
+  // Drawn over the WebView rather than loaded in it, so the tab keeps its address and history.
+  private fun showMessagePage(title: String, body: String?, onRetry: () -> Unit) {
+    hideMessagePage()
+    val nightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+      Configuration.UI_MODE_NIGHT_YES
+    val gap = (24 * resources.displayMetrics.density).toInt()
+    val page = LinearLayout(context).apply {
+      orientation = LinearLayout.VERTICAL
+      gravity = Gravity.CENTER
+      setPadding(gap, gap, gap, gap)
+      setBackgroundColor(if (nightMode) 0xFF18181B.toInt() else 0xFFFFFFFF.toInt())
+      // Keeps touches from the page behind it.
+      isClickable = true
+    }
+    fun addText(value: String, size: Float, color: Int) = page.addView(TextView(context).apply {
+      text = value
+      textSize = size
+      gravity = Gravity.CENTER
+      setTextColor(color)
+      setPadding(0, 0, 0, gap)
+    })
+    addText(title, 20f, if (nightMode) 0xFFF4F4F5.toInt() else 0xFF18181B.toInt())
+    if (body != null) addText(body, 14f, if (nightMode) 0xFFA1A1AA.toInt() else 0xFF52525B.toInt())
+    page.addView(
+      Button(context).apply {
+        text = nouController.t("page_retry")
+        setOnClickListener {
+          hideMessagePage()
+          onRetry()
+        }
+      },
+      LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+    )
+    addView(page, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    messagePage = page
+    // Screen readers would still read the page behind it.
+    swipeRefresh.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+  }
+
+  private fun hideMessagePage() {
+    messagePage?.let { removeView(it) }
+    messagePage = null
+    swipeRefresh.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+  }
+
   private var gestureDetector = GestureDetectorCompat(context, NoraGestureListener())
   private var lastTouchX = 0f
   private var lastTouchY = 0f
@@ -1030,6 +1119,9 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
 
           override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             pageUrl = url
+            crashedInBackground = false
+            loadFailed = false
+            hideMessagePage()
             sitePermissions.onPageStarted()
             scrolledRegions = emptyList()
             if (Uri.parse(url).host in GOOGLE_AUTH_HOSTS) {
@@ -1103,11 +1195,14 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
             return overrideUrlLoading(view, request.url.toString(), allowInApp, request.hasGesture())
           }
 
+          override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (request.isForMainFrame) onLoadFailed(error)
+          }
+
           override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             log("onRenderProcessGone crash: ${detail.didCrash()}")
-            view.post {
-              load(pageUrl)
-            }
+            // Every tab can share the process that is gone, so only the one shown loads again now.
+            view.post { if (isPageShown) recoverFromCrash() else crashedInBackground = true }
             return true
           }
         }
@@ -1122,6 +1217,8 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         }
 
         override fun onReceivedTitle(view: WebView, title: String) {
+          // "Webpage not available" is not the name of the tab.
+          if (loadFailed) return
           onLoad(
             mapOf(
               "canGoBack" to view.canGoBack(),
@@ -1251,6 +1348,13 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
                 log("new-tab: $url")
                 emit("new-tab", mapOf("url" to url))
               }
+            }
+
+            // Without this, Android closes the whole app when the popup's process is gone.
+            override fun onRenderProcessGone(popup: WebView, detail: RenderProcessGoneDetail): Boolean {
+              log("popup onRenderProcessGone crash: ${detail.didCrash()}")
+              if (popupWebView === popup) dismissPopup() else destroyDetachedPopup(popup)
+              return true
             }
 
             override fun shouldOverrideUrlLoading(popup: WebView, url: String): Boolean {
@@ -1435,6 +1539,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     }
     swipeRefresh.addView(webView)
     addView(swipeRefresh)
+    webView.onPageShown = { if (crashedInBackground) recoverFromCrash() }
     nouController.register(this)
 
     val activity = currentActivity
