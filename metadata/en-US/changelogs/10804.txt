@@ -1,0 +1,12 @@
+- Add muted keywords to Feed
+- Notify of Instagram mentions and messages
+- Add Share image to the image menu
+- Add setting to save downloads in a folder per site
+- Fix downloading photos and videos of X posts
+- Fix Facebook post links opening the home feed
+- Send feeds, downloads and notification checks through the proxy
+- Ask before each site uses the microphone
+- Show Retry when a page crashes or fails to load
+- Undo Close All
+- Smoother zoom in Feed and gallery
+- Require Android 10 or later

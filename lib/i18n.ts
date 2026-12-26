@@ -175,4 +175,6 @@ i18n.use(initReactI18next).init({
   fallbackLng: 'en',
   supportedLngs: Object.keys(resources),
   resources,
+  // Text is shown by React and native views, never as HTML: escaping would show "&" in a name as "&amp;".
+  interpolation: { escapeValue: false },
 })

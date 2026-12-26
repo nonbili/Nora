@@ -103,10 +103,10 @@ android {
         applicationId 'jp.nonbili.nora'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 101
-        versionName "0.9.3"
-// @generated begin expo-localization-supported-locales - expo prebuild (DO NOT MODIFY) sync-b769dc2d3ca706e1171958cccaefcfcc947c34f9
-        resourceConfigurations += ["b+ar", "b+de", "b+el", "b+en", "b+es", "b+et", "b+fr", "b+hu", "b+in", "b+it", "b+ko", "b+lv", "b+pl", "b+pt", "b+pt+BR", "b+ru", "b+sv", "b+tr", "b+uk", "b+vi", "b+zh+Hans", "zh-rCN", "b+zh+Hant", "zh-rTW", "zh-rHK"]
+        versionCode 108
+        versionName "0.9.10"
+// @generated begin expo-localization-supported-locales - expo prebuild (DO NOT MODIFY) sync-f0a9aa9c37f5a3aa789ed1e215b5d69f75945c8c
+        resourceConfigurations += ["b+ar", "b+de", "b+el", "b+en", "b+es", "b+et", "b+fa", "b+fr", "b+hu", "b+in", "b+it", "b+ja", "b+ko", "b+lv", "b+nl", "b+pl", "b+pt", "b+pt+BR", "b+ru", "b+sv", "b+th", "b+tr", "b+uk", "b+vi", "b+zh+Hans", "zh-rCN", "b+zh+Hant", "zh-rTW", "zh-rHK"]
 // @generated end expo-localization-supported-locales
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
