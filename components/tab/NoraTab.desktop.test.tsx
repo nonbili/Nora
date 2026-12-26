@@ -133,7 +133,7 @@ describe('desktop guest activation', () => {
     await act(async () => {
       renderer.update(<NoraTab tab={second} index={1} desktopVisible />)
     })
-    expect(getTabWebview(second.id)).toBe(guest)
+    expect(getTabWebview(second.id) as unknown).toBe(guest)
     await act(async () => guest.dispatchEvent(new Event('focus')))
     expect(tabs$.activeTabIndex.get()).toBe(0)
     await act(async () => input())

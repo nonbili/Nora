@@ -22,3 +22,55 @@ jobs:
 
       - name: test
         run: bun test
+
+  check:
+    name: types and lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: install
+        run: |
+          bun link
+          bun install --frozen-lockfile
+
+      # Generated files, which are not in the repository.
+      - name: bundle scripts and declare types
+        run: |
+          bun bundle
+          echo '/// <reference types="expo/types" />' > expo-env.d.ts
+          echo '/// <reference types="nativewind/types" />' > nativewind-env.d.ts
+
+      - name: types
+        run: bunx tsc --noEmit
+
+      - name: lint
+        if: ${{ !cancelled() }}
+        run: bunx eslint . --quiet
+
+  android:
+    name: Kotlin tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: install and prebuild
+        run: |
+          bun link
+          bun install --frozen-lockfile
+          bun bundle:es
+          bun expo prebuild -p android --clean --no-install
+
+      - name: test
+        run: ./gradlew :nora-view:testFullDebugUnitTest
+        working-directory: android

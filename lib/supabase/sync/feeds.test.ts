@@ -66,7 +66,7 @@ describe('feeds sync', () => {
   let fromSpy: ReturnType<typeof spyOn>
 
   beforeEach(() => {
-    fromSpy = spyOn(supabase, 'from').mockImplementation(from as typeof supabase.from)
+    fromSpy = spyOn(supabase, 'from').mockImplementation(from as unknown as typeof supabase.from)
     auth$.assign({ userId: undefined, plan: undefined })
     watch$.profiles.set([])
     watch$.timelines.set([])

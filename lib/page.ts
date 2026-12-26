@@ -81,7 +81,7 @@ export async function openSharedUrl(url: string, replace = false) {
   if (isFeedTabUrl(url)) {
     const tabId = openFeedTab(getFeedTimelineId(url))
     // Incoming links show the timeline's new posts even if its tab was narrowed to a source.
-    if (tabId) ui$.feedSelection.set({ tabId, profileKey: null })
+    if (typeof tabId === 'string') ui$.feedSelection.set({ tabId, profileKey: null })
     return
   }
   if (isAuthCallbackUrl(url)) {

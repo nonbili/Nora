@@ -20,7 +20,7 @@ const answer = { status: 200, url: 'https://feed.example/final', headers: { 'con
 describe('iOS feed transport', () => {
   it('passes device credentials before any UI synchronization and exposes feed responses', async () => {
     settings$.assign({ proxyEnabled: true, proxyType: 'socks', proxyHost: 'localhost', proxyPort: '1080', proxyUsername: 'local user', proxyPassword: 'local password' })
-    const native = mock(async () => answer)
+    const native = mock(async (..._args: unknown[]) => answer)
     NoraViewModule.watchFetch = native
     const response = await watchFetch('https://feed.example', { headers: { Accept: 'application/json' } })
     expect(native.mock.calls[0].slice(1)).toEqual(['https://feed.example', 'GET', { accept: 'application/json' }, null, {
@@ -44,7 +44,7 @@ describe('iOS feed transport', () => {
 
   it('cancels native work and rejects an aborted response', async () => {
     let finish!: (value: typeof answer) => void
-    NoraViewModule.watchFetch = mock(() => new Promise(resolve => { finish = resolve }))
+    NoraViewModule.watchFetch = mock(() => new Promise<typeof answer>(resolve => { finish = resolve }))
     const abort = mock(async () => {})
     NoraViewModule.abortWatchFetch = abort
     const controller = new AbortController()
@@ -58,7 +58,7 @@ describe('iOS feed transport', () => {
   it('never falls back to direct traffic when an older native build lacks proxy transport', async () => {
     NoraViewModule.watchFetch = undefined
     const direct = mock(async () => new Response('direct'))
-    globalThis.fetch = direct as typeof fetch
+    globalThis.fetch = direct as unknown as typeof fetch
     settings$.proxyEnabled.set(true)
     await expect(watchFetch('https://feed.example')).rejects.toThrow('updated iOS build')
     expect(direct).not.toHaveBeenCalled()

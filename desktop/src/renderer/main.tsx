@@ -1,3 +1,5 @@
+// An alias in electron.vite.config.ts.
+// eslint-disable-next-line import/no-unresolved
 import 'expo-modules-core-polyfill'
 import '@/lib/i18n'
 import './global.css'

@@ -3,6 +3,7 @@ import { File, Paths } from 'expo-file-system'
 import { createMMKV } from 'react-native-mmkv'
 import { mediaKey, type WatchPost, type WatchSite } from '@/lib/watch'
 import { setProfilePosts } from '@/lib/watch-db'
+import { createDefaultBuiltinUserStyles } from '@/lib/user-styles'
 import { mediaFileUri } from '@/lib/watch-media-files'
 import { watchMedia$ } from '@/lib/watch-media'
 import { autoProfiles$ } from '@/states/auto-profiles'
@@ -187,16 +188,14 @@ function seedAppPreviewData() {
 
   userStyles$.assign({
     builtins: {
+      ...createDefaultBuiltinUserStyles(),
       'hide-x-home-tabs': { enabled: true },
-      'hide-instagram-open-app-banner': { enabled: true },
-      'hide-reddit-open-app-banner': { enabled: true },
-      'hide-threads-open-app-banner': { enabled: true },
     },
     builtinScripts: {
       'enter-as-shift-enter': { enabled: true },
     },
     customStyles: fixture.customStyles,
-    customScripts: fixture.customScripts,
+    customScripts: fixture.customScripts.map(({ script, ...rest }) => ({ ...rest, js: script, pinToHeader: false })),
   })
 
   blocklist$.assign({
@@ -246,7 +245,7 @@ function seedAppPreviewData() {
     {
       id: 'group-split',
       name: 'Studio Split',
-      layout: 'split' as const,
+      layout: 'split-view' as const,
       tabIds: ['tab-feed-design', 'tab-feed-visuals'],
     },
   ]

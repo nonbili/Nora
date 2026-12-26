@@ -30,7 +30,7 @@ describe('desktop notification clicks', () => {
     const native = NativeNotification.instances[0]
     expect(notification).toBeInstanceOf(NativeNotification)
     expect(notification.title).toBe('Message')
-    expect(notification).toBe(native)
+    expect(notification as unknown).toBe(native)
     expect(native.options).toBe(options)
     expect(window.Notification.permission).toBe('granted')
     expect(signal).not.toHaveBeenCalled()

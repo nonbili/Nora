@@ -17,6 +17,11 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ['dist/*'],
+    // Run by Bun, which has the whole environment; only the app has its variables inlined.
+    files: ['scripts/**'],
+    rules: { 'expo/no-dynamic-env-var': 'off' },
+  },
+  {
+    ignores: ['dist/*', 'android/*', 'ios/*', 'assets/scripts/*', 'desktop/dist/*', 'desktop/out/*'],
   },
 ]);
