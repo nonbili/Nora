@@ -134,6 +134,16 @@ class NoraDownloadTest {
   }
 
   @Test
+  fun sendsOnlyTheHeadersThereAre() {
+    val target = URL("https://example.com/file.zip")
+    assertEquals(
+      mapOf("User-Agent" to "Nora", "Referer" to "https://example.com/page", "Cookie" to "session=1"),
+      downloadHeaders(target, "Nora", "https://example.com/page") { if (it == target.toString()) "session=1" else null }
+    )
+    assertEquals(mapOf("User-Agent" to "Nora"), downloadHeaders(target, "Nora", null) { null })
+  }
+
+  @Test
   fun rejectsNonHttpDownloads() {
     assertThrows(IllegalArgumentException::class.java) {
       copyDownload("file:///etc/hosts", "Nora", null, { null }) { ByteArrayOutputStream() }

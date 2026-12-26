@@ -276,15 +276,13 @@ class NoraViewModule : Module() {
 
     // Copies a file the app already has, like media kept for the feed, to the shared
     // Downloads, or the download folder picked in Settings, where the user's other apps can
-    // see it, and resolves to its content URI. Android 10 and later only: before that it
-    // takes a storage permission, and the app shares the file instead.
+    // see it, and resolves to its content URI.
     AsyncFunction("saveFileToDownloads") Coroutine { sourceUri: String, fileName: String, mimeType: String?, siteName: String? ->
       val context = appContext.reactContext ?: return@Coroutine null
       withContext(Dispatchers.IO) {
         val source = File(Uri.parse(sourceUri).path ?: return@withContext null)
         if (!source.exists()) return@withContext null
         val type = mimeType ?: "application/octet-stream"
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return@withContext null
         val site = if (nouController.settings.downloadFolderPerSite) safeFolderName(siteName) else null
         val folder = nouController.settings.downloadFolder
         if (folder.isNotEmpty()) {
@@ -504,6 +502,11 @@ class NoraViewModule : Module() {
       // Argument order must match the JS call site: saveFile(content, fileName, mimeType).
       AsyncFunction("saveFile") { view: NoraView, content: String, fileName: String, mimeType: String? ->
         view.saveFile(content, fileName, mimeType)
+      }
+
+      // Android only: a file the page handed over in pieces.
+      AsyncFunction("savePageFile") { view: NoraView, id: String, fileName: String, mimeType: String? ->
+        view.savePageFile(id, fileName, mimeType)
       }
     }
   }

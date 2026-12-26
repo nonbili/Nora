@@ -24,6 +24,11 @@ class NouJsInterface(private val noraView: NoraView) {
     noraView.onMessage(mapOf("payload" to payload))
   }
 
+  /** A piece of a file, in base64; a `save-file` message with the same id ends it. */
+  @JavascriptInterface
+  fun saveChunk(token: String?, id: String, content: String): Boolean =
+    token == this.token && noraView.pageFiles.append(id, content)
+
   // Called from the page whenever the screen area covered by its scrolled away
   // inner scrollers changes, so pull to refresh can ignore drags that start
   // inside a scrolled feed.
@@ -53,7 +58,7 @@ class NouJsInterface(private val noraView: NoraView) {
 
     internal fun bridgeScript(token: String): String {
       val methods = listOf("onMessage", "setScrolledRegions", "setPullToRefreshSuspended", "setContextMenuSuppressed")
-        .joinToString(",") { "$it:function(v){b.$it(t,v)}" }
+        .joinToString(",") { "$it:function(v){b.$it(t,v)}" } + ",saveChunk:function(i,c){return b.saveChunk(t,i,c)}"
       return "(function(){var b=window.$NAME,t=${'"'}$token${'"'};if(!b||window.NoraI)return;window.NoraI={$methods}})();"
     }
   }

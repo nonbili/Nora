@@ -11,6 +11,8 @@ interface NoraI {
   setPullToRefreshSuspended?: (suspended: boolean) => void
   /** Android only. */
   setContextMenuSuppressed?: (suppressed: boolean) => void
+  /** Android only: keeps a piece of a file, in base64. False when it could not. */
+  saveChunk?: (fileId: string, content: string) => boolean
 }
 
 declare global {

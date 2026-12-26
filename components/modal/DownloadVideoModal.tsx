@@ -13,9 +13,8 @@ import { adGuardScript$ } from '@/lib/ad-guard'
 import { settings$ } from '@/states/settings'
 import { delay } from 'es-toolkit'
 import { getUserAgent } from '@/lib/useragent'
-import { executeWebviewJavaScriptQuietly } from '@/lib/webview'
+import { executeWebviewJavaScriptQuietly, savePageFile } from '@/lib/webview'
 import { normalizeDownloadUrl } from '@/content/download'
-import { ensureDownloadNotificationPermission } from '@/lib/download-notifications'
 
 const userAgent = getUserAgent(isIos ? 'ios' : 'android')
 
@@ -36,6 +35,7 @@ type DownloadWebview = {
   loadUrl: (url: string) => Promise<unknown> | unknown
   download: (url: string, fileName?: string) => Promise<unknown> | unknown
   saveFile: (content: string, fileName: string, mimeType?: string) => Promise<unknown> | unknown
+  savePageFile?: (fileId: string, fileName: string, mimeType?: string) => Promise<unknown> | unknown
   executeJavaScript?: (script: string) => Promise<unknown> | unknown
 }
 
@@ -188,8 +188,7 @@ export const DownloadVideoModal: React.FC<{ contentJs: string }> = ({ contentJs 
       case 'save-file':
         clearTimeout(parsingTimerRef.current)
         setTitle('Downloading...')
-        await ensureDownloadNotificationPermission()
-        nativeRef.current?.saveFile(data.content, data.fileName, data.mimeType || 'video/mp4')
+        savePageFile(nativeRef.current, { ...data, mimeType: data.mimeType || 'video/mp4' })
         await delay(500)
         onClose()
         break

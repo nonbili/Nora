@@ -31,6 +31,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import java.net.URL
 import java.io.ByteArrayInputStream
 import java.io.OutputStream
 import androidx.webkit.ScriptHandler
@@ -394,12 +395,10 @@ class NoraStandaloneActivity : Activity() {
       val folder = prefs.getString("downloadFolder", nouController.settings.downloadFolder).orEmpty()
       val perSite = prefs.getBoolean("downloadFolderPerSite", nouController.settings.downloadFolderPerSite)
       val site = if (perSite) siteFolderFor(webView.url) ?: siteFolderFor(url) else null
-      // DownloadManager runs in the system and can't use Nora's proxy.
-      val viaProxy = NoraProxy.javaProxy != null
-      if (
-        prefs.getBoolean("askDownloadDestination", nouController.settings.askDownloadDestination) ||
-        (viaProxy && folder.isEmpty() && !NoraDownloadsDirectory.isWritable)
-      ) {
+      // DownloadManager runs in the system and can't use Nora's proxy. It would also send the
+      // cookies of this site on to any other that the download redirects to.
+      val inApp = NoraProxy.javaProxy != null || hasCookies(url, cookieManagerFor(webView)::getCookie)
+      if (prefs.getBoolean("askDownloadDestination", nouController.settings.askDownloadDestination)) {
         pendingImageUrl = url
         startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
           addCategory(Intent.CATEGORY_OPENABLE)
@@ -408,7 +407,7 @@ class NoraStandaloneActivity : Activity() {
         }, SAVE_IMAGE_REQUEST)
       } else if (folder.isNotEmpty()) {
         saveImageToFolder(url, folder, name, mimeType, site)
-      } else if (viaProxy) {
+      } else if (inApp) {
         val app = applicationContext
         val fetch = imageFetcher(url)
         Toast.makeText(this, t("toast_savingFile"), Toast.LENGTH_LONG).show()
@@ -418,7 +417,8 @@ class NoraStandaloneActivity : Activity() {
           .setMimeType(mimeType)
           .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, downloadManagerSubPath(site, name))
           .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-          .addRequestHeader("User-Agent", webView.settings.userAgentString)
+        downloadHeaders(URL(url), webView.settings.userAgentString, webView.url) { null }
+          .forEach { (name, value) -> request.addRequestHeader(name, value) }
         (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
         Toast.makeText(this, t("toast_downloadStarted"), Toast.LENGTH_LONG).show()
       }

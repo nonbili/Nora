@@ -411,11 +411,8 @@ const syncPosts = async (start: number, budget: number, signal: AbortSignal) => 
  * Saves all media of a post, or one of it, where the user's other apps see it: Downloads, or the
  * share sheet where that can't be written to. Resolves to how many files were saved or shared.
  */
-// Android writes to the shared Downloads without asking from version 10 on; before that it takes
-// a permission, so there, as on iOS, the file is handed to the share sheet instead. Desktop copies it there.
-export const savesToDownloads =
-  (Platform.OS === 'web' || (Platform.OS === 'android' && Number(Platform.Version) >= 29)) &&
-  Boolean(NoraViewModule.saveFileToDownloads)
+// Android and desktop write to the shared Downloads; iOS hands the file to the share sheet instead.
+export const savesToDownloads = Platform.OS !== 'ios' && Boolean(NoraViewModule.saveFileToDownloads)
 
 export const saveWatchPostMedia = async (post: WatchPost, only?: number): Promise<{ saved: number; path?: string }> => {
   post = currentPost(post)

@@ -9,7 +9,7 @@ import {
   type CustomUserScript,
   type UserStylesSnapshot,
 } from '../lib/user-styles'
-import { getBase64Payload } from '../lib/base64'
+import { handOverBlob } from './save-chunks'
 import { isAdBlockingDisabledHere, isAnonymousModeBootstrapped } from './site-blocking'
 
 export const noraSettingsEvent = 'nora:settings'
@@ -40,15 +40,6 @@ function getMeta(url: string) {
   const icon = document.querySelector('link[rel*=icon]')?.getAttribute('href') || 'favicon.ico'
   const manifest = document.querySelector<HTMLLinkElement>('link[rel~="manifest"]')?.href
   return JSON.stringify({ title: document.title, icon: new URL(icon, document.location.href).href, manifest })
-}
-
-async function blobToBase64(blob: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = reject
-    reader.onloadend = () => resolve(getBase64Payload(String(reader.result || '')))
-    reader.readAsDataURL(blob)
-  })
 }
 
 // Keep recent object URLs around so a blob can be saved without `fetch()`, which
@@ -96,14 +87,14 @@ async function downloadBlob(url: string, fileName?: string, mimeType?: string, i
   try {
     const data = url.startsWith('data:') ? decodeDataDownload(url) : undefined
     const blob = data?.blob ?? (await resolveBlob(url, init))
-    const content = await blobToBase64(blob)
+    const file = await handOverBlob(blob)
     fileName =
       getBlobDownloadName?.(url) ||
       fileName ||
       (blob instanceof File ? blob.name : '') ||
       (data ? 'download' : url.split('/').at(-1))
     fileName = sanitizeDownloadName(fileName || 'download')
-    emit('save-file', { content, fileName, mimeType: data?.mimeType || mimeType || blob.type || undefined })
+    emit('save-file', { ...file, fileName, mimeType: data?.mimeType || mimeType || blob.type || undefined })
     return true
   } catch (e) {
     console.error('[nora] failed to save blob', url, e)

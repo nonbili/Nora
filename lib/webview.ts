@@ -158,3 +158,17 @@ export function getTabIdByWebContentsId(webContentsId: number) {
     }
   }
 }
+
+type SavingWebview = {
+  saveFile?: (content: string, fileName: string, mimeType?: string) => unknown
+  savePageFile?: (fileId: string, fileName: string, mimeType?: string) => unknown
+}
+
+/** Saves the file of a `save-file` message, which holds it or, on Android, tells which one it is. */
+export function savePageFile(
+  webview: SavingWebview | null | undefined,
+  { fileId, content, fileName, mimeType }: { fileId?: string; content?: string; fileName: string; mimeType?: string },
+) {
+  if (fileId) return webview?.savePageFile?.(fileId, fileName, mimeType)
+  return webview?.saveFile?.(content || '', fileName, mimeType)
+}

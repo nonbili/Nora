@@ -17,7 +17,6 @@ import {
 import { ObservableHint } from '@legendapp/state'
 import type { WebviewTag } from 'electron'
 import { clsx, isWeb, isIos, isAndroid, nIf, getHostFromUrl } from '@/lib/utils'
-import { ensureDownloadNotificationPermission } from '@/lib/download-notifications'
 import { Tab, tabs$ } from '@/states/tabs'
 import { NouContextMenu } from '../menu/NouContextMenu'
 import { NouMenu } from '../menu/NouMenu'
@@ -48,6 +47,7 @@ import {
   isViewNotFoundError,
   registerTabWebview,
   reloadWebview,
+  savePageFile,
 } from '@/lib/webview'
 import { getUserStylesSnapshot, userStyles$ } from '@/states/user-styles'
 import { buildUserScriptContextSource, buildUserScriptFunctionSource, getEnabledUserScripts } from '@/lib/user-styles'
@@ -918,8 +918,7 @@ const WebTab: React.FC<NoraTabProps> = ({
         }
         break
       case 'save-file':
-        await ensureDownloadNotificationPermission()
-        getCurrentWebview()?.saveFile(data.content, data.fileName, data.mimeType)
+        savePageFile(getCurrentWebview(), data)
         break
       case 'scroll':
         handleScroll({ dy: data.dy, y: data.y })

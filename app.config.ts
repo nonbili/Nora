@@ -75,6 +75,8 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
         {
           android: {
             usesCleartextTraffic: true,
+            // Android 10: before it, saving to Downloads takes a storage permission.
+            minSdkVersion: 29,
             // Build only the ARM ABIs that real devices use; x86/x86_64 are
             // emulator-only and dropping them cuts CI time and disk (see the
             // matching abiCodes in plugins/withAndroidPlugin.ts).

@@ -8,7 +8,6 @@ import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -21,7 +20,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.os.Environment
-import android.provider.MediaStore
 import android.provider.DocumentsContract
 import android.util.AttributeSet
 import android.util.Log
@@ -70,8 +68,9 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.UUID
 import java.nio.charset.Charset
-import java.util.Base64
+import java.net.URL
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
@@ -590,6 +589,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
   internal var openAppLinksInTab = false
 
   private val jsInterface = NouJsInterface(this)
+  internal val pageFiles = PageFiles(File(context.cacheDir, "page-files"))
 
   /** Runs a script of the app in the main frame, where it can send messages. */
   internal suspend fun runScript(script: String): String? {
@@ -1676,6 +1676,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     documentStartScriptHandler = null
     webView.stopLoading()
     webView.removeJavascriptInterface(NouJsInterface.NAME)
+    pageFiles.clear()
     swipeRefresh.removeView(webView)
     webView.destroy()
   }
@@ -1731,21 +1732,28 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       return
     }
 
-    // DownloadManager runs in the system and can't use Nora's proxy.
+    // DownloadManager runs in the system and can't use Nora's proxy. It would also send the
+    // cookies of this site on to any other that the download redirects to.
     if (
       nouController.settings.askDownloadDestination ||
       nouController.settings.downloadFolder.isNotEmpty() ||
-      NoraProxy.javaProxy != null
+      NoraProxy.javaProxy != null ||
+      hasCookies(url, cookieManagerFor(webView)::getCookie)
     ) {
       downloadInApp(activity, url, fileName, mimeType)
       return
     }
 
     val site = downloadSite(url = url)
+    val userAgent = webView.settings.userAgentString
+    val pageUrl = webView.url
     CoroutineScope(Dispatchers.IO).launch {
       try {
         val uri = Uri.parse(url)
         val request = DownloadManager.Request(uri)
+        downloadHeaders(URL(url), userAgent, pageUrl) { null }.forEach { (name, value) ->
+          request.addRequestHeader(name, value)
+        }
         // A name from Content-Disposition is the server's own, leave it alone.
         val name = fileName ?: normalizeFileName(uri.getLastPathSegment() ?: "download", mimeType)
         request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, downloadManagerSubPath(site, name))
@@ -1780,6 +1788,14 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     return nouController.downloadPicker.createDocument(activity, fileName, mimeType)
   }
 
+  private suspend fun ensureNotificationPermission() = withContext(Dispatchers.Main) {
+    val permissions = appContext.permissions
+    if (permissions == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@withContext
+    downloadNotificationPermission.ensure { onAnswer ->
+      permissions.askForPermissions({ onAnswer() }, android.Manifest.permission.POST_NOTIFICATIONS)
+    }
+  }
+
   private fun downloadInApp(activity: Activity, url: String, fileName: String?, mimeType: String?) {
     CoroutineScope(Dispatchers.Main).launch {
       var destination: Uri? = null
@@ -1792,7 +1808,9 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         val cookies = cookieManagerFor(webView)
         val settings = nouController.settings
         val site = downloadSite(settings, url)
-        if (!settings.askDownloadDestination && settings.downloadFolder.isEmpty() && NoraDownloadsDirectory.isWritable) {
+        // After reading all of the page: the view can be gone by the time the user answers.
+        ensureNotificationPermission()
+        if (!settings.askDownloadDestination && settings.downloadFolder.isEmpty()) {
           Toast.makeText(context, nouController.t("toast_savingFile"), Toast.LENGTH_LONG).show()
           val saved = withContext(Dispatchers.IO) {
             NoraDownloadsDirectory.save(context, name, type, site) { open ->
@@ -1841,24 +1859,19 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
         context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
       }
       val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        manager.createNotificationChannel(
-          NotificationChannel(
-            SAVED_FILE_CHANNEL_ID,
-            nouController.t("toast_fileSaved"),
-            NotificationManager.IMPORTANCE_LOW
-          )
+      manager.createNotificationChannel(
+        NotificationChannel(
+          SAVED_FILE_CHANNEL_ID,
+          nouController.t("toast_fileSaved"),
+          NotificationManager.IMPORTANCE_LOW
         )
-      }
+      )
 
       val viewIntent = Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(uri, mimeType)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
       }
-      var flags = PendingIntent.FLAG_UPDATE_CURRENT
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        flags = flags or PendingIntent.FLAG_IMMUTABLE
-      }
+      val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
       val notificationId = uri.hashCode()
       val pendingIntent = PendingIntent.getActivity(context, notificationId, viewIntent, flags)
 
@@ -1876,9 +1889,17 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     }
   }
 
-  fun saveFile(content: String, _fileName: String, _mimeType: String?) {
+  fun saveFile(content: String, fileName: String, mimeType: String?) {
+    val id = UUID.randomUUID().toString()
+    if (pageFiles.append(id, content)) savePageFile(id, fileName, mimeType)
+  }
+
+  fun savePageFile(id: String, _fileName: String, _mimeType: String?) {
+    // Taken at once: the view can be gone before the file is saved.
+    val file = pageFiles.take(id) ?: return
     val activity = currentActivity
     if (activity == null) {
+      file.delete()
       return
     }
 
@@ -1886,15 +1907,14 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     val toDocument = settings.askDownloadDestination || settings.downloadFolder.isNotEmpty()
     val site = downloadSite(settings)
     CoroutineScope(Dispatchers.IO).launch {
-      val resolver = context.contentResolver
       var uri: Uri? = null
       try {
-        val bytes = Base64.getDecoder().decode(content)
+        ensureNotificationPermission()
         var mimeType = _mimeType
         var detected = true
         if (mimeType == null || mimeType == "application/octet-stream") {
           mimeType = try {
-            Tika().detect(bytes)
+            Tika().detect(startOf(file))
           } catch (e: Throwable) {
             // Tika's XML detection needs javax.xml.stream, which Android lacks.
             e.printStackTrace()
@@ -1904,47 +1924,43 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
           }
         }
         val fileName = normalizeFileName(_fileName, mimeType, detected)
+        val type = mimeType ?: "application/octet-stream"
         if (toDocument) {
-          val destination = createDownloadDocument(
-            activity, fileName, mimeType ?: "application/octet-stream", settings, site
-          ) ?: return@launch
+          val destination = createDownloadDocument(activity, fileName, type, settings, site) ?: return@launch
           uri = destination
-          val output = resolver.openOutputStream(destination, "w")
+          val output = context.contentResolver.openOutputStream(destination, "w")
             ?: throw IOException("Cannot open download destination")
-          output.use { it.write(bytes) }
+          output.use { target -> file.inputStream().use { it.copyTo(target) } }
           activity.runOnUiThread {
             Toast.makeText(context, nouController.t("toast_fileSaved"), Toast.LENGTH_LONG).show()
           }
-          notifySaved(destination, fileName, mimeType)
+          notifySaved(destination, fileName, type)
           return@launch
         }
-        val contentValues = ContentValues().apply {
-          put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-          put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-          put(MediaStore.MediaColumns.RELATIVE_PATH, downloadsRelativePath(site))
-        }
-
-        uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
-        uri?.let {
-          resolver.openOutputStream(it)?.use { outputStream ->
-            outputStream.write(bytes)
-          }
+        val saved = NoraDownloadsDirectory.save(context, fileName, type, site) { open ->
+          open().use { target -> file.inputStream().use { it.copyTo(target) } }
         }
         activity.runOnUiThread {
           Toast.makeText(context, nouController.t("toast_downloadSucceeded"), Toast.LENGTH_LONG).show()
         }
-        uri?.let { notifySaved(it, fileName, mimeType) }
+        notifySaved(saved, fileName, type)
       } catch (e: Exception) {
         e.printStackTrace()
-        uri?.let {
-          if (toDocument) deleteDownloadDocument(it) else resolver.delete(it, null, null)
-        }
+        uri?.let { deleteDownloadDocument(it) }
         if (e is CancellationException) throw e
         activity.runOnUiThread {
           Toast.makeText(context, nouController.t(NoraDownloadFolder.failureMessageKey(e)), Toast.LENGTH_LONG).show()
         }
+      } finally {
+        file.delete()
       }
     }
+  }
+
+  /** Enough of a file to tell its type by. */
+  private fun startOf(file: File): ByteArray = file.inputStream().use { input ->
+    val bytes = ByteArray(64 * 1024)
+    bytes.copyOf(input.read(bytes).coerceAtLeast(0))
   }
 
   fun log(msg: String) {

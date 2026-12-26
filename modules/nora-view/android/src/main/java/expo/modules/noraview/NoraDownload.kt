@@ -25,6 +25,21 @@ internal fun refererFor(page: String?, target: URL): String? {
   return origin(url) + "/"
 }
 
+/** What a browser sends along with a download, so that sites that check a login or hotlinks allow it. */
+internal fun downloadHeaders(
+  target: URL,
+  userAgent: String,
+  pageUrl: String?,
+  cookieForUrl: (String) -> String?
+): Map<String, String> = buildMap {
+  put("User-Agent", userAgent)
+  refererFor(pageUrl, target)?.let { put("Referer", it) }
+  cookieForUrl(target.toString())?.let { put("Cookie", it) }
+}
+
+/** Whether a download has cookies to send, which only `copyDownload` keeps from other sites. */
+internal fun hasCookies(url: String, cookieForUrl: (String) -> String?): Boolean = !cookieForUrl(url).isNullOrEmpty()
+
 /** Goes through `proxy` when there is one, never falling back to a direct connection. */
 internal fun openConnection(url: URL, proxy: Proxy?): HttpURLConnection =
   (if (proxy == null) url.openConnection() else url.openConnection(proxy)) as HttpURLConnection
@@ -49,9 +64,9 @@ internal fun copyDownload(
       connection.instanceFollowRedirects = false
       connection.connectTimeout = 30000
       connection.readTimeout = 30000
-      connection.setRequestProperty("User-Agent", userAgent)
-      refererFor(pageUrl, target)?.let { connection.setRequestProperty("Referer", it) }
-      cookieForUrl(target.toString())?.let { connection.setRequestProperty("Cookie", it) }
+      downloadHeaders(target, userAgent, pageUrl, cookieForUrl).forEach { (name, value) ->
+        connection.setRequestProperty(name, value)
+      }
       val status = connection.responseCode
       if (status in listOf(301, 302, 303, 307, 308)) {
         val location = connection.getHeaderField("Location") ?: throw IOException("Missing redirect location")
