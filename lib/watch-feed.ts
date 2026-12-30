@@ -30,6 +30,7 @@ import {
   type WatchRunSource,
 } from '@/lib/watch/fetch'
 import { syncWatchMedia } from '@/lib/watch-media'
+import { flushFeedWidget } from '@/lib/feed-widget'
 import { showActionToast, showToast } from '@/lib/toast'
 import { accountChoice, findSignedInCookies, siteCookieOrigin, type SiteAccount } from '@/lib/watch-account'
 import { getProfilePosts, setProfilePosts } from '@/lib/watch-db'
@@ -165,9 +166,12 @@ export const refreshWatched = (source: WatchRunSource, keys?: string[], force = 
     if (source !== 'manual') return running
     return running.then(() => refreshWatched(source, keys, force))
   }
-  running = runRefresh(source, keys, force).finally(() => {
-    running = null
-  })
+  running = runRefresh(source, keys, force)
+    // The background task ends with the run, and the widget has to have its posts by then.
+    .finally(flushFeedWidget)
+    .finally(() => {
+      running = null
+    })
   return running
 }
 

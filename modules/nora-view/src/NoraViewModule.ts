@@ -48,6 +48,7 @@ declare class NoraViewModule extends NativeModule {
     userAgent: string,
   ): Promise<boolean>
   pinFeedShortcut?(url: string, label: string, emoji: string): Promise<boolean>
+  setFeedWidgetData?(data: string): Promise<void>
   // Android and desktop: iOS saves through the share sheet instead. Resolves to where the file
   // went, a content URI on Android and a path on desktop, or nothing when it failed.
   saveFileToDownloads?(sourceUri: string, fileName: string, mimeType: string | null, siteName: string): Promise<string | null | false>

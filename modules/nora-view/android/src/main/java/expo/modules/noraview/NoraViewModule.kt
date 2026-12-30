@@ -419,6 +419,13 @@ class NoraViewModule : Module() {
       }
     }
 
+    AsyncFunction("setFeedWidgetData") Coroutine { data: String ->
+      val context = appContext.reactContext
+      if (context != null) {
+        withContext(Dispatchers.IO) { NoraFeedWidget.save(context, data) }
+      }
+    }
+
     AsyncFunction("translateText") Coroutine { text: String, targetLanguage: String ->
       NoraTranslation.translateText(text, targetLanguage)
     }

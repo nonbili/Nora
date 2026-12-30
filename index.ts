@@ -3,4 +3,7 @@
 import '@/lib/i18n'
 import '@/lib/mention-notifications'
 import '@/lib/watch-feed'
+import { startFeedWidget } from '@/lib/feed-widget'
 import 'expo-router/entry'
+
+startFeedWidget()

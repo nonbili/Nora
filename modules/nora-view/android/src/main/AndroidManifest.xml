@@ -21,5 +21,31 @@
         android:name="android.support.FILE_PROVIDER_PATHS"
         android:resource="@xml/nora_share_paths" />
     </provider>
+    <receiver
+      android:name="expo.modules.noraview.NoraFeedWidget"
+      android:exported="false"
+      android:label="@string/nora_feed_widget_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/nora_feed_widget" />
+    </receiver>
+    <service
+      android:name="expo.modules.noraview.NoraFeedWidgetService"
+      android:exported="false"
+      android:permission="android.permission.BIND_REMOTEVIEWS" />
+    <activity
+      android:name="expo.modules.noraview.NoraFeedWidgetConfigActivity"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|locale|layoutDirection"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+      </intent-filter>
+    </activity>
   </application>
 </manifest>

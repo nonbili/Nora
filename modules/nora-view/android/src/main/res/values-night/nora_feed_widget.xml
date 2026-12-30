@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="nora_widget_background">#27272A</color>
+  <color name="nora_widget_text">#F4F4F5</color>
+  <color name="nora_widget_text_subtle">#A1A1AA</color>
+  <color name="nora_widget_divider">#3F3F46</color>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nora_feed_widget_label">Feed</string>
+  <string name="nora_feed_widget_description">New posts of the sources you watch</string>
+  <string name="nora_feed_widget_open">Open Nora to fill the feed</string>
+  <color name="nora_widget_background">#FFFFFF</color>
+  <color name="nora_widget_text">#18181B</color>
+  <color name="nora_widget_text_subtle">#71717A</color>
+  <color name="nora_widget_divider">#E4E4E7</color>
+  <dimen name="nora_widget_radius">16dp</dimen>
+</resources>

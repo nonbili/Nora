@@ -588,6 +588,7 @@
     "emptyDescription": "Add profiles from these sites and their new posts show up here, often without logging in.",
     "emptyWatchHint": "You can also open an account in a tab and choose Watch from the menu.",
     "noPosts": "No posts yet.",
+    "widgetOff": "Feed is turned off in Settings.",
     "repostOf": "Reposted from @{{handle}}",
     "loginHint": "Some sources are checked without logging in, which can be delayed or blocked. Log in to {{sites}} in any Nora profile for more reliable updates.",
     "loggedOutSites": "Some sources on {{sites}} are checked without logging in, which can be delayed or blocked. Log in to these sites in any Nora profile for more reliable updates.",

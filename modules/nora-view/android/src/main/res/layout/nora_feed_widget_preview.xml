@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/nora_widget_background"
+  android:orientation="vertical">
+  <TextView
+    android:id="@+id/nora_widget_title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:minHeight="48dp"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:text="@string/nora_feed_widget_label"
+    android:textColor="@color/nora_widget_text"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+  <ImageView
+    android:layout_width="80dp"
+    android:layout_height="8dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginBottom="12dp"
+    android:importantForAccessibility="no"
+    android:background="@color/nora_widget_divider" />
+  <ImageView
+    android:layout_width="220dp"
+    android:layout_height="8dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginBottom="12dp"
+    android:importantForAccessibility="no"
+    android:background="@color/nora_widget_divider" />
+  <ImageView
+    android:layout_width="180dp"
+    android:layout_height="8dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginBottom="12dp"
+    android:importantForAccessibility="no"
+    android:background="@color/nora_widget_divider" />
+  <ImageView
+    android:layout_width="64dp"
+    android:layout_height="8dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginBottom="12dp"
+    android:importantForAccessibility="no"
+    android:background="@color/nora_widget_divider" />
+  <ImageView
+    android:layout_width="200dp"
+    android:layout_height="8dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginBottom="12dp"
+    android:importantForAccessibility="no"
+    android:background="@color/nora_widget_divider" />
+  <ImageView
+    android:layout_width="140dp"
+    android:layout_height="8dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginBottom="12dp"
+    android:importantForAccessibility="no"
+    android:background="@color/nora_widget_divider" />
+</LinearLayout>
