@@ -132,6 +132,34 @@ two</media:description></media:group></entry>
     expect(rdf.posts[0]).toMatchObject({ title: 'One', createdAtMs: Date.UTC(2026, 11, 29, 10) })
   })
 
+  it('does not turn an opaque JSON Feed item ID into an article link', () => {
+    const source = JSON.stringify({
+      version: 'https://jsonfeed.org/version/1.1',
+      title: 'JSON',
+      items: [{ id: 'story-42', content_text: 'A story with no article URL' }],
+    })
+    const { posts } = parseWebFeed(source, FEED, FEED, NOW)!
+    expect(posts[0].id).toEndWith('-story-42')
+    expect(posts[0].url).toBe(FEED)
+  })
+
+  it('does not use an Atom ID as an alternate link even when it looks like a URL', () => {
+    const { posts } = parseWebFeed(
+      '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://example.com/ids/42</id><title>A story</title></entry></feed>',
+      FEED,
+    )!
+    expect(posts[0]).toMatchObject({ id: 'https://example.com/ids/42', url: FEED })
+  })
+
+  it('only uses an RSS GUID as a link when it is a permalink', () => {
+    const { posts } = parseWebFeed(
+      rss('<item><guid isPermaLink="false">https://example.com/ids/42</guid><title>One</title></item>' +
+        '<item><guid>https://example.com/articles/43</guid><title>Two</title></item>'),
+      FEED,
+    )!
+    expect(posts.map((post) => post.url)).toEqual([FEED, 'https://example.com/articles/43'])
+  })
+
   it('keeps the time an item without a date was first read', () => {
     const read = (items: string, now: number) => parseWebFeed(rss(items), FEED, FEED, now)!.posts
     const one = '<item><title>One</title><link>https://example.com/1</link></item>'

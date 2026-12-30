@@ -128,7 +128,8 @@ const itemId = (item: FeedItem, handle: string) => {
 }
 
 const toPost = (item: FeedItem, handle: string, base: string, now: number): Post => {
-  const url = item.url || webUrl(item.id, base) || base
+  // IDs are for deduplication. Only the format-specific readers know if an ID is a permalink.
+  const url = item.url || base
   let body = item.text || ''
   let title = item.title?.replace(/\s+/g, ' ').trim()
   // A post without a title of its own can be given the start of its text as one.
