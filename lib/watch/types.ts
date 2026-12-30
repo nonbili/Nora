@@ -1,4 +1,4 @@
-export type WatchSite = 'x' | 'instagram' | 'threads' | 'bluesky' | 'mastodon' | 'reddit' | 'facebook' | 'tiktok'
+export type WatchSite = 'x' | 'instagram' | 'threads' | 'bluesky' | 'mastodon' | 'reddit' | 'facebook' | 'tiktok' | 'rss'
 
 export const watchSiteLabels: Record<WatchSite, string> = {
   x: 'X',
@@ -9,10 +9,12 @@ export const watchSiteLabels: Record<WatchSite, string> = {
   reddit: 'Reddit',
   facebook: 'Facebook',
   tiktok: 'TikTok',
+  rss: 'RSS',
 }
 
 export interface WatchTarget {
   site: WatchSite
+  // For a web feed (RSS, Atom or JSON Feed), its address.
   handle: string
 }
 
@@ -35,6 +37,8 @@ export interface WatchPost {
   site: WatchSite
   handle: string
   url: string
+  // That of an article of a web feed; the posts of the other sites have none.
+  title?: string
   text: string
   // The picture shown for the post in the feed.
   image?: string
@@ -71,7 +75,8 @@ export interface WatchProfileInfo {
 export interface WatchFetchResult {
   info: WatchProfileInfo
   // In the order the site shows them: newest first, but for pinned posts. `repostedAtUnknown` when
-  // a repost's time is the post it shares, as a site that knows no other tells it.
+  // a repost's time is the post it shares, as a site that knows no other tells it, or when a web
+  // feed tells no time: the one it was first kept with stays.
   posts: (Omit<WatchPost, 'key' | 'firstSeenAt'> & { repostedAtUnknown?: boolean })[]
   // How far back the next check has to read to have missed nothing (see the profile's reachBackTo),
   // or null when nothing was missed; not told by sites whose every check reads far enough.

@@ -1,3 +1,4 @@
+import { watchSourceName } from './target'
 import { watchSiteLabels, type WatchSite, type WatchTarget } from './types'
 
 /** How the list of watched sources is ordered: by name, or by the newest post, when watched, or the last good check. */
@@ -17,7 +18,7 @@ export function sortWatchSources<
     if (sort === 'synced') return source.lastSuccessAt
     return newestPostAt[source.key]
   }
-  const label = (source: T) => source.name || source.handle
+  const label = (source: T) => watchSourceName(source)
   const direction = reversed ? -1 : 1
   return [...sources].sort((a, b) => {
     if (sort === 'name') return direction * label(a).localeCompare(label(b), undefined, { sensitivity: 'base' })

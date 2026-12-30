@@ -8,6 +8,7 @@ import {
   IconMastodon,
   IconPinterest,
   IconReddit,
+  IconRss,
   IconThreads,
   IconTikTok,
   IconTumblr,
@@ -45,8 +46,12 @@ export const services: Record<string, [string, () => ReactNode]> = {
   xueqiu: ['Xueqiu', () => <IconXueqiu />],
 }
 
-/** The icon of a site, also of one that is not a service, as Mastodon: it is on many servers. */
-export const siteIcon = (site: string) => (site === 'mastodon' ? <IconMastodon /> : services[site]?.[1]())
+/** The icon of a site, also of one that is not a service, as Mastodon, which is on many servers, or a web feed. */
+export const siteIcon = (site: string) => {
+  if (site === 'mastodon') return <IconMastodon />
+  if (site === 'rss') return <IconRss />
+  return services[site]?.[1]()
+}
 
 export const ServiceManager: React.FC<{ hideTitle?: boolean }> = ({ hideTitle = false }) => {
   const disabledServicesArr = useValue(settings$.disabledServicesArr)

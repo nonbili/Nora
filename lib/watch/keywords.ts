@@ -56,12 +56,12 @@ const includesKeyword = (text: string, keyword: string) => {
   return false
 }
 
-/** Tells whether a post, or the one it quotes, has one of the keywords: as whole words, in any case. */
+/** Tells whether a post, its title included, or the one it quotes, has one of the keywords: as whole words, in any case. */
 export const keywordMatcher = (keywords: string[]) => {
   const wanted = keywords.map(normalize).filter(Boolean)
-  return (post: Pick<WatchPost, 'text'> & { quote?: { text?: string } }) => {
+  return (post: Pick<WatchPost, 'text' | 'title'> & { quote?: { text?: string } }) => {
     if (!wanted.length) return false
-    const texts = [post.text, post.quote?.text].filter(Boolean).map((text) => normalize(text!))
+    const texts = [post.title, post.text, post.quote?.text].filter(Boolean).map((text) => normalize(text!))
     return wanted.some((keyword) => texts.some((text) => includesKeyword(text, keyword)))
   }
 }

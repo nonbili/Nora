@@ -116,8 +116,33 @@ export function getWatchTarget(url: string | null | undefined): WatchTarget | nu
   return null
 }
 
-/** Handles are not case sensitive on any of the sites, so a profile is told by its lower case handle. */
-export const watchKey = ({ site, handle }: WatchTarget) => `${site}:${handle.toLowerCase()}`
+// A site whose other pages have no feed, so that one is not taken for a source.
+const isSiteHost = (host: string) =>
+  isXHost(host) || isInstagramHost(host) || isThreadsHost(host) || host === 'bsky.app' || isRedditHost(host) || isFacebookHost(host) || isTikTokHost(host)
+
+/** Whether an address reads as that of a feed, which only reading it tells for sure. */
+export const looksLikeFeedUrl = (url: string) => /(?:^feed:|[/.?=_-](?:rss|atom|feeds?|index\.xml|feed\.json)(?:[/.?&=_-]|$)|\.(?:rss|atom|rdf|xml)(?:\?|$))/i.test(url)
+
+/**
+ * The web feed at an address, or of the page at it, which may link to one. Without a scheme it has
+ * to have a domain to be told from a word.
+ */
+export function getFeedTarget(link: string): WatchTarget | null {
+  const value = link.trim().replace(/^feed:(?:\/\/)?(?=https?:)/i, '').replace(/^feed:(?:\/\/)?/i, 'https://')
+  const hasScheme = /^https?:\/\//i.test(value)
+  if (!hasScheme && !/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?::\d+)?(?:[/?]|$)/i.test(value)) return null
+  try {
+    const url = new URL(hasScheme ? value : `https://${value}`)
+    if (!url.hostname || (isSiteHost(url.hostname) && !/[/.](?:rss|atom|xml)\/?$/i.test(url.pathname))) return null
+    url.hash = ''
+    return { site: 'rss', handle: url.toString() }
+  } catch {
+    return null
+  }
+}
+
+/** Handles are not case sensitive on any of the sites, so a profile is told by its lower case handle; the address of a web feed is. */
+export const watchKey = ({ site, handle }: WatchTarget) => `${site}:${site === 'rss' ? handle : handle.toLowerCase()}`
 
 /** The user and server of a Mastodon handle, user@host. */
 export const splitMastodonHandle = (handle: string) => {
@@ -146,12 +171,26 @@ export const watchProfileUrl = ({ site, handle, url }: WatchTarget & { url?: str
       return /^\d+$/.test(handle) ? `https://www.facebook.com/profile.php?id=${handle}` : `https://www.facebook.com/${handle}/`
     case 'tiktok':
       return `https://www.tiktok.com/@${handle}`
+    case 'rss':
+      return handle
   }
 }
 
 /**
  * How a source is named to the user: @handle, but a subreddit or user of Reddit as Reddit has it,
- * r/name or u/name, and a group on Facebook as its address has it, groups/name.
+ * r/name or u/name, a group on Facebook as its address has it, groups/name, and a web feed by its address.
  */
 export const watchSourceLabel = ({ site, handle }: WatchTarget) =>
-  site === 'reddit' || (site === 'facebook' && handle.startsWith('groups/')) ? handle : `@${handle}`
+  site === 'rss'
+    ? handle.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/$/, '')
+    : site === 'reddit' || (site === 'facebook' && handle.startsWith('groups/'))
+      ? handle
+      : `@${handle}`
+
+/** The name of a source, or while it is not known, its handle. */
+export const watchSourceName = ({ name, ...source }: WatchTarget & { name?: string }) =>
+  name || (source.site === 'rss' ? watchSourceLabel(source) : source.handle)
+
+/** What tells a source beside its name: a web feed's site is enough there, as its address can be long. */
+export const watchSourceByline = (source: WatchTarget & { name?: string }) =>
+  source.site === 'rss' && source.name ? watchSourceLabel(source).replace(/[/?].*$/, '') : watchSourceLabel(source)

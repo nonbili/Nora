@@ -9,7 +9,7 @@ import { NouText } from '../NouText'
 import { WatchSites } from '../feed/WatchSites'
 import { ui$ } from '@/states/ui'
 import { getTimeline, watch$ } from '@/states/watch'
-import { watchKey, watchSiteLabels, watchSourceLabel } from '@/lib/watch'
+import { looksLikeFeedUrl, watchKey, watchSiteLabels, watchSourceLabel } from '@/lib/watch'
 import { refreshWatched } from '@/lib/watch-feed'
 import { sourceFromUrl } from '@/lib/watch-transfer'
 import { showToast } from '@/lib/toast'
@@ -21,6 +21,10 @@ const readLinks = (text: string) =>
     .split(/[\s,]+/)
     .filter(Boolean)
     .map((link) => ({ link, target: sourceFromUrl(link) }))
+
+// Any page could have a feed, so of what was only copied, just an address that reads as one's is taken.
+const isLikelySource = ({ link, target }: ReturnType<typeof readLinks>[number]) =>
+  Boolean(target) && (target!.site !== 'rss' || looksLikeFeedUrl(link))
 
 /** Adds sources by their links into the timeline it was opened from, if any. */
 export const AddSourcesModal = () => {
@@ -46,7 +50,7 @@ export const AddSourcesModal = () => {
             .map((profile) => profile.key),
         )
         const fresh = links.some(({ target: source }) => source && !added.has(watchKey(source)))
-        if (!cancelled && fresh && links.every((link) => link.target)) setText((current) => current || copied.trim())
+        if (!cancelled && fresh && links.every(isLikelySource)) setText((current) => current || copied.trim())
       })
       .catch(() => {})
     return () => {

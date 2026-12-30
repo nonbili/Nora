@@ -24,7 +24,9 @@ import {
   watchKey,
   watchProfileUrl,
   watchSiteLabels,
+  watchSourceByline,
   watchSourceLabel,
+  watchSourceName,
   type WatchPost,
   type WatchQuote,
   type WatchSite,
@@ -116,6 +118,9 @@ export const getLoggedOutSites = (profiles: WatchedProfile[], useAccounts: boole
       )
     : []
 
+/** What opens a post, or a source, where it is from: a web feed is of any site. */
+export const openOnLabel = (site: WatchSite) => (site === 'rss' ? t('feed.openPage') : t('feed.openOn', { site: watchSiteLabels[site] }))
+
 type NotifyChoice = ReturnType<typeof notifyChoice>
 
 /** Whose choice to notify is taken, when it is not the source's own: its timeline's, or the whole feed's. */
@@ -192,6 +197,14 @@ const EmptyAction: React.FC<{
 /** A profile's picture, with the icon of its site at its corner: the same handle can be on both. */
 export const Avatar: React.FC<{ uri?: string; size: number; site: WatchSite }> = ({ uri, size, site }) => {
   const badge = Math.round(size * 0.4)
+  // Many web feeds have no picture: the icon stands for it, and needs no badge.
+  if (site === 'rss' && !uri) {
+    return (
+      <View className="items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-700" style={{ width: size, height: size }}>
+        <View style={{ transform: [{ scale: (size * 0.6) / SERVICE_ICON_SIZE }] }}>{siteIcon(site)}</View>
+      </View>
+    )
+  }
   return (
     <View style={{ width: size, height: size }}>
       {/* Pictures with a clear background, as many subreddit icons, still fill a circle. */}
@@ -379,8 +392,9 @@ const PostRow: React.FC<{
   // Shows only this post's source, from its avatar or name; not there while it is the one shown.
   onOpenSource?: () => void
 }> = ({ tabId, post, profile, unread, now, iconColor, onOpenOriginal, onOpenLink, onOpenSource }) => {
-  const name = profile?.name || post.handle
-  const source = watchSourceLabel(post)
+  const named = { site: post.site, handle: post.handle, name: profile?.name }
+  const name = watchSourceName(named)
+  const source = watchSourceByline(named)
   const text = usePostText()
 
   const save = async () => {
@@ -427,6 +441,13 @@ const PostRow: React.FC<{
         {post.repostOf ? (
           <NouText className="text-zinc-600 dark:text-zinc-400" style={text('xs')}>{t('feed.repostOf', { handle: post.repostOf })}</NouText>
         ) : null}
+        {post.title ? (
+          <Pressable onPress={onOpenOriginal} accessibilityRole="link" className="pr-3 pt-1">
+            <NouText className="font-semibold" style={text('base')} numberOfLines={4}>
+              {post.title}
+            </NouText>
+          </Pressable>
+        ) : null}
         {post.text ? (
           <View className="pr-3">
             <FeedPostText key={post.key} style={text('base')}>{post.text}</FeedPostText>
@@ -459,7 +480,7 @@ const PostRow: React.FC<{
           items={[
             ...(post.media?.length ? [{ label: t('feed.saveMedia'), handler: () => void save() }] : []),
             { label: t('menus.share'), handler: () => share(post.url) },
-            { label: t('feed.openOn', { site: watchSiteLabels[post.site] }), handler: onOpenOriginal },
+            { label: openOnLabel(post.site), handler: onOpenOriginal },
           ]}
         />
       </View>
@@ -900,7 +921,14 @@ export const FeedView: React.FC<{
                 )}
               >
                 {profile ? <Avatar uri={profile.avatar} size={22} site={profile.site} /> : null}
-                <NouText className="text-sm">{profile ? watchSourceLabel(profile) : t('feed.all')}</NouText>
+                {profile?.site === 'rss' ? (
+                  // Its title, which tells more than its address, and can be as long.
+                  <NouText className="text-sm" style={{ maxWidth: 200 }} numberOfLines={1}>
+                    {watchSourceName(profile)}
+                  </NouText>
+                ) : (
+                  <NouText className="text-sm">{profile ? watchSourceLabel(profile) : t('feed.all')}</NouText>
+                )}
                 {profile && sharedHandles.has(profile.handle.toLowerCase()) ? (
                   <NouText className="text-xs text-zinc-500 dark:text-zinc-400">{watchSiteLabels[profile.site]}</NouText>
                 ) : null}
@@ -945,13 +973,13 @@ export const FeedView: React.FC<{
               <View className="min-w-0 flex-1">
                 <View className="flex-row items-center gap-1">
                   <NouText className="shrink font-semibold" numberOfLines={1}>
-                    {selected.name || selected.handle}
+                    {watchSourceName(selected)}
                   </NouText>
                   {selectedStatus?.warn && !detailsOpen ? <MaterialIcons name="error-outline" size={16} color={tw('#b45309')} /> : null}
                 </View>
                 <View className="flex-row items-center gap-0.5">
                   <NouText className="shrink text-sm text-zinc-600 dark:text-zinc-400" numberOfLines={1}>
-                    {sameAsName(selected.name || selected.handle, watchSourceLabel(selected))
+                    {sameAsName(watchSourceName(selected), watchSourceLabel(selected))
                       ? watchSiteLabels[selected.site]
                       : `${watchSourceLabel(selected)} · ${watchSiteLabels[selected.site]}`}
                   </NouText>
@@ -1003,7 +1031,7 @@ export const FeedView: React.FC<{
                   handler: () => openFeedOverlay('sourcePicker', { tabId, profileKey: selected.key, kind: 'timeline' }),
                 },
                 {
-                  label: t('feed.openOn', { site: watchSiteLabels[selected.site] }),
+                  label: openOnLabel(selected.site),
                   icon: <MaterialIcons name="open-in-new" size={18} color={iconColor} />,
                   systemImage: 'arrow.up.right.square',
                   handler: () => openUrl(watchProfileUrl(selected)),

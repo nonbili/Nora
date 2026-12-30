@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
 import { watch$ } from '@/states/watch'
 import { deleteProfilePosts, getProfilePosts, setProfilePosts } from '@/lib/watch-db'
+import { parseSourceRow } from './watch-sync'
 import { applyWatchBackup, createWatchBackup, normalizeWatchBackup, parseSourceList, sourceFromUrl, watchNotifyKeys, watchNotifyTimelineIds } from './watch-transfer'
 
 const reset = () => {
@@ -176,7 +177,30 @@ describe('watch transfer', () => {
     expect(sourceFromUrl('https://mastodon.social/users/Gargron.rss')).toEqual({ site: 'mastodon', handle: 'Gargron@mastodon.social' })
     expect(sourceFromUrl('x.com/jack')).toEqual({ site: 'x', handle: 'jack' })
     expect(sourceFromUrl('https://x.com/rss')).toEqual({ site: 'x', handle: 'rss' })
-    expect(sourceFromUrl('https://example.com/feed.xml')).toBeNull()
+    expect(sourceFromUrl('https://x.com/home')).toBeNull()
+  })
+
+  it('takes any other address for a web feed', () => {
+    const feed = (handle: string) => ({ site: 'rss' as const, handle })
+    expect(sourceFromUrl('https://example.com/Feed.xml#top')).toEqual(feed('https://example.com/Feed.xml'))
+    expect(sourceFromUrl('feed://example.com/rss')).toEqual(feed('https://example.com/rss'))
+    expect(sourceFromUrl('feed:http://example.com/rss')).toEqual(feed('http://example.com/rss'))
+    expect(sourceFromUrl('blog.example.com')).toEqual(feed('https://blog.example.com/'))
+    expect(sourceFromUrl('https://mastodon.social/tags/puppy.rss')).toEqual(feed('https://mastodon.social/tags/puppy.rss'))
+    expect(sourceFromUrl('https://www.reddit.com/domain/github.com/.rss')).toEqual(feed('https://www.reddit.com/domain/github.com/.rss'))
+    expect(sourceFromUrl('hello')).toBeNull()
+    expect(sourceFromUrl('mailto:a@example.com')).toBeNull()
+  })
+
+  it('carries web feeds in a backup and a synced row, their address in its own case', () => {
+    const handle = 'https://example.com/Feed?id=AbC'
+    watch$.watch({ site: 'rss', handle })
+    const backup = normalizeWatchBackup(JSON.parse(JSON.stringify(createWatchBackup())))!
+    expect(backup.profiles).toEqual([{ site: 'rss', handle }])
+    expect(watch$.profiles[0].key.get()).toBe(`rss:${handle}`)
+    const row = { id: `rss:${handle}`, json: { site: 'rss', handle, addedAt: 5 }, updated_at: '2026-12-30T00:00:00Z' }
+    expect(parseSourceRow(row)).toEqual({ site: 'rss', handle, addedAt: 5 })
+    expect(normalizeWatchBackup({ profiles: [{ site: 'rss', handle: 'javascript:alert(1)' }] })!.profiles).toEqual([])
   })
 
   it('reads an OPML file with its folders as timelines, a source in two folders in the first', () => {
@@ -197,11 +221,12 @@ describe('watch transfer', () => {
 </opml>`)
     expect(list.profiles).toEqual([
       { site: 'reddit', handle: 'r/rust', timeline: 'Tech & Code' },
+      { site: 'rss', handle: 'https://example.com/feed.xml', name: 'Blog', timeline: 'Tech & Code' },
       { site: 'mastodon', handle: 'Gargron@mastodon.social', timeline: 'Tech & Code' },
       { site: 'bluesky', handle: 'alice.bsky.social' },
     ])
     expect(list.timelines).toEqual([{ name: 'Tech & Code' }])
-    expect(list.unrecognized).toBe(1)
+    expect(list.unrecognized).toBe(0)
   })
 
   it('reads a list of links', () => {

@@ -6,7 +6,7 @@
 import { addKeyword } from '@/lib/watch/keywords'
 import { batch } from '@legendapp/state'
 import { getTimeline, watch$, type WatchedProfile } from '@/states/watch'
-import { cleanEmoji, decodeEntities, getWatchTarget, watchKey, watchProfileUrl, watchSiteLabels, watchSourceLabel, type WatchSite, type WatchTarget } from './watch'
+import { cleanEmoji, decodeEntities, getFeedTarget, getWatchTarget, watchKey, watchProfileUrl, watchSiteLabels, watchSourceLabel, type WatchSite, type WatchTarget } from './watch'
 
 /** A watched source as it travels: what was chosen for it, not what was last read from the site. */
 export interface WatchSourceBackup extends WatchTarget {
@@ -103,7 +103,10 @@ export const exportSourcesOpml = (backup: WatchBackup = createWatchBackup()): st
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
   })[char]!)
   const sourceOutline = (profile: WatchSourceBackup) =>
-    `<outline text="${escape(profile.name || watchSourceLabel(profile))}" htmlUrl="${escape(watchProfileUrl({ site: profile.site, handle: profile.handle }))}" />`
+    // Its page is left out, as it could be read back as a source of its own.
+    profile.site === 'rss'
+      ? `<outline type="rss" text="${escape(profile.name || watchSourceLabel(profile))}" xmlUrl="${escape(profile.handle)}" />`
+      : `<outline text="${escape(profile.name || watchSourceLabel(profile))}" htmlUrl="${escape(watchProfileUrl({ site: profile.site, handle: profile.handle }))}" />`
   const groups = new Map<string, WatchSourceBackup[]>(backup.timelines.map((timeline) => [timeline.name, []]))
   const outlines: string[] = []
   for (const profile of backup.profiles) {
@@ -126,7 +129,7 @@ export const validTarget = (site: unknown, handle: unknown): WatchTarget | null 
   const cleanHandle = text(handle)
   if (typeof site !== 'string' || !Object.hasOwn(watchSiteLabels, site) || !cleanHandle) return null
   const target = { site: site as WatchSite, handle: cleanHandle }
-  const parsed = getWatchTarget(watchProfileUrl(target))
+  const parsed = target.site === 'rss' ? getFeedTarget(cleanHandle) : getWatchTarget(watchProfileUrl(target))
   return parsed && watchKey(parsed) === watchKey(target) ? target : null
 }
 
@@ -299,8 +302,8 @@ export const watchNotifyTimelineIds = (backup: WatchBackup): (string | undefined
 // The feeds the sites have for a source: /r/name/.rss, /@user.rss, /profile/handle/rss.
 const FEED_SUFFIX = /(?:\/\.?|\.)(?:rss|atom)$/i
 
-/** The source a link is of: its page, or the RSS feed its site has for it. */
-export const sourceFromUrl = (value: string): WatchTarget | null => {
+/** The profile a link is of: its page, or the RSS feed its site has for it. */
+const profileFromUrl = (value: string): WatchTarget | null => {
   const link = value.trim()
   if (!link) return null
   const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(link) ? link : `https://${link}`
@@ -318,8 +321,13 @@ export const sourceFromUrl = (value: string): WatchTarget | null => {
   }
 }
 
+/** The source a link is of: a profile on one of the sites, or else a web feed. */
+export const sourceFromUrl = (value: string): WatchTarget | null => profileFromUrl(value) || getFeedTarget(value)
+
 interface ListedSource {
   target: WatchTarget
+  // What the list calls a web feed, until it is read.
+  name?: string
   folder?: string
 }
 
@@ -355,9 +363,11 @@ const parseOpml = (opml: string) => {
       for (const ancestor of open) {
         if (ancestor) foldersWithLinks.add(timelineName(ancestor))
       }
-      const target = links.map(sourceFromUrl).find(Boolean)
+      // Of a web feed, only its own address: its page may have others.
+      const target = links.map(profileFromUrl).find(Boolean) || (attributes.xmlurl && getFeedTarget(attributes.xmlurl))
       if (target) {
-        sources.push({ target, folder: open.findLast(Boolean) })
+        const name = target.site === 'rss' ? text(attributes.title) || text(attributes.text) : undefined
+        sources.push({ target, name, folder: open.findLast(Boolean) })
       } else {
         unrecognized++
       }
@@ -396,17 +406,18 @@ export const parseSourceList = (list: string): SourceListImport => {
   for (const name of folders) {
     if (!timelines.has(timelineName(name))) timelines.set(timelineName(name), { name })
   }
-  for (const { target, folder } of sources) {
+  for (const { target, name, folder } of sources) {
     const key = watchKey(target)
     // A source in more than one folder is in the first.
     if (profiles.has(key)) continue
+    const source = name ? { ...target, name } : target
     if (!folder) {
-      profiles.set(key, target)
+      profiles.set(key, source)
       continue
     }
     const timeline = timelines.get(timelineName(folder)) || { name: folder }
     timelines.set(timelineName(folder), timeline)
-    profiles.set(key, { ...target, timeline: timeline.name })
+    profiles.set(key, { ...source, timeline: timeline.name })
   }
   return { profiles: [...profiles.values()], timelines: [...timelines.values()], unrecognized }
 }

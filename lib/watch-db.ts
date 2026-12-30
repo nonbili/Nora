@@ -131,11 +131,11 @@ const mutedPostKeys = (keywords: string[]): string => {
   const id = JSON.stringify(keywords)
   if (mutedPosts?.version !== version || mutedPosts.id !== id) {
     const matches = keywordMatcher(keywords)
-    const rows = db().getAllSync<{ key: string; text: string | null; quote: string | null }>(
-      `SELECT key, json_extract(data, '$.text') AS text, json_extract(data, '$.quote.text') AS quote FROM posts`,
+    const rows = db().getAllSync<{ key: string; title: string | null; text: string | null; quote: string | null }>(
+      `SELECT key, json_extract(data, '$.title') AS title, json_extract(data, '$.text') AS text, json_extract(data, '$.quote.text') AS quote FROM posts`,
     )
     const keys = new Set(
-      rows.filter((row) => matches({ text: row.text ?? '', quote: { text: row.quote ?? '' } })).map((row) => row.key),
+      rows.filter((row) => matches({ title: row.title ?? '', text: row.text ?? '', quote: { text: row.quote ?? '' } })).map((row) => row.key),
     )
     mutedPosts = { version, id, keys: JSON.stringify([...keys]) }
   }

@@ -74,7 +74,8 @@ export const mediaFileName = (post: Pick<WatchPost, 'site' | 'handle' | 'id'>, i
   // A handle can have a / (r/name) or an @ (user@host) in it, and an id be an address (Mastodon).
   `${post.site}_${fileSafe(post.handle)}_${fileSafe(post.id)}_${index + 1}.${mediaExtension(item)}`
 
-const fileSafe = (value: string) => value.replace(/[^A-Za-z0-9._-]/g, '_')
+// A web feed's address, and those of its posts, can be longer than a file's name.
+const fileSafe = (value: string) => value.replace(/[^A-Za-z0-9._-]/g, '_').slice(-80)
 
 export const mediaExtension = (item: WatchMedia) => {
   if (item.type === 'video') return 'mp4'

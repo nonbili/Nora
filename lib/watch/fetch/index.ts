@@ -11,6 +11,7 @@ import { fetchMastodon } from './mastodon'
 import { fetchReddit } from './reddit'
 import { fetchFacebook } from './facebook'
 import { fetchTikTok } from './tiktok'
+import { fetchRss } from './rss'
 
 export * from './common'
 export { fetchImginn, imginnBlocked$, resumeImginn } from './instagram'
@@ -32,4 +33,5 @@ export const fetchers: Record<WatchSite, WatchFetcher> = {
   reddit: fetchReddit,
   facebook: fetchFacebook,
   tiktok: fetchTikTok,
+  rss: fetchRss,
 }

@@ -140,8 +140,8 @@ const notifyFresh = async (profile: WatchedProfile, fresh: WatchPost[]) => {
   try {
     await presentNotification(notificationChannel(), {
       // The site too: the same name can be watched on several.
-      title: `${current.name ? `${current.name} (${watchSourceLabel(current)})` : watchSourceLabel(current)} · ${watchSiteLabels[current.site]}`,
-      body: fresh.length === 1 ? latest.text || t('feed.newPost') : t('feed.newPosts', { count: fresh.length }),
+      title: `${current.name ? (current.site === 'rss' ? current.name : `${current.name} (${watchSourceLabel(current)})`) : watchSourceLabel(current)} · ${watchSiteLabels[current.site]}`,
+      body: fresh.length === 1 ? latest.title || latest.text || t('feed.newPost') : t('feed.newPosts', { count: fresh.length }),
       // Read new posts in the source's timeline, or the whole feed when it has none.
       url: feedTabUrl(timelineId),
     })

@@ -10,12 +10,12 @@ import { ZoomableMedia } from '../feed/ZoomableMedia'
 import { t } from 'i18next'
 import { NouText } from '../NouText'
 import { NouMenu } from '../menu/NouMenu'
-import { Avatar } from '../feed/FeedView'
+import { Avatar, openOnLabel } from '../feed/FeedView'
 import { feedOverlayHandlesKey } from '@/lib/feed-overlays'
 import { ui$ } from '@/states/ui'
 import { watch$ } from '@/states/watch'
 import { tabs$ } from '@/states/tabs'
-import { mediaKey, refreshesMedia, watchKey, watchSiteLabels, watchSourceLabel, type WatchMedia, type WatchPost } from '@/lib/watch'
+import { mediaKey, refreshesMedia, watchKey, watchSourceLabel, type WatchMedia, type WatchPost } from '@/lib/watch'
 import { findWatchPosts } from '@/lib/watch-db'
 import { useWatchPosts } from '@/lib/use-watch-posts'
 import { ensurePostMedia, holdMedia, keepPostMediaItem, keptMediaUri, mediaSaveFailedMessage, saveWatchPostMedia, savesToDownloads, showMediaSavedToast, touchMedia, watchMedia$ } from '@/lib/watch-media'
@@ -122,7 +122,7 @@ export const GalleryItem: React.FC<{
         <View className="absolute items-center rounded-2xl bg-black/60 px-5 py-4">
           <NouText className="mb-3 text-center text-zinc-300">{t('feed.mediaFailed')}</NouText>
           <Pressable onPress={onOpenOriginal} className="rounded-full bg-white/15 px-4 py-2">
-            <NouText className="text-white">{t('feed.openOn', { site: watchSiteLabels[post.site] })}</NouText>
+            <NouText className="text-white">{openOnLabel(post.site)}</NouText>
           </Pressable>
         </View>
       </View>
@@ -349,7 +349,7 @@ export const FeedGalleryModal = () => {
                 <>
                   <NouText className="mb-4 text-center text-zinc-300">{t('feed.mediaFailed')}</NouText>
                   <Pressable onPress={openOriginal} className="rounded-full bg-white/15 px-4 py-2">
-                    <NouText className="text-white">{t('feed.openOn', { site: watchSiteLabels[current.post.site] })}</NouText>
+                    <NouText className="text-white">{openOnLabel(current.post.site)}</NouText>
                   </Pressable>
                 </>
               ) : (
@@ -400,7 +400,7 @@ export const FeedGalleryModal = () => {
               </View>
             }
             items={[
-              { label: t('feed.openOn', { site: watchSiteLabels[post.site] }), handler: openOriginal },
+              { label: openOnLabel(post.site), handler: openOriginal },
               { label: t('menus.share'), handler: () => share(post.url) },
             ]}
           />
