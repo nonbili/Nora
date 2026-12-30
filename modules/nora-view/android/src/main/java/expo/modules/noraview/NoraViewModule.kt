@@ -408,6 +408,17 @@ class NoraViewModule : Module() {
       }
     }
 
+    AsyncFunction("pinFeedShortcut") Coroutine { url: String, label: String, emoji: String ->
+      val context = appContext.reactContext
+      if (context == null) {
+        false
+      } else {
+        withContext(Dispatchers.IO) {
+          NoraShortcuts.pinFeed(context, url, label, emoji, this@NoraViewModule::log)
+        }
+      }
+    }
+
     AsyncFunction("translateText") Coroutine { text: String, targetLanguage: String ->
       NoraTranslation.translateText(text, targetLanguage)
     }

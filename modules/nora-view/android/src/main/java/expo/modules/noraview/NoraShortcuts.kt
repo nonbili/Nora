@@ -19,7 +19,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
 
-// Pins a tab as its own document-style activity, separate from Nora's main browser task.
+// Pins a web tab as its own document-style activity, separate from Nora's main browser task,
+// and a feed as a link into that task.
 object NoraShortcuts {
   private const val MAX_LABEL_LENGTH = 48
   private const val MAX_ICON_BYTES = 512 * 1024
@@ -31,6 +32,8 @@ object NoraShortcuts {
   // Android only guarantees the centre 66/108 of an adaptive icon will survive every
   // launcher mask. Leave a little breathing room inside that area for the actual glyph.
   private const val ICON_SAFE_ZONE = 0.58f
+  // An emoji is drawn a little wider than its text size.
+  private const val EMOJI_SIZE = 0.42f
   private const val BACKGROUND_TOLERANCE = 24
 
   fun isSupported(context: Context): Boolean =
@@ -65,11 +68,42 @@ object NoraShortcuts {
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
     }
 
-    return try {
-      val shortcut = ShortcutInfoCompat.Builder(context, "tab-$id")
-        .setShortLabel(shortLabel)
-        .setLongLabel(shortLabel)
-        .setIcon(buildIcon(context, url, iconUrl, manifestUrl, log))
+    return requestPin(context, "tab-$id", shortLabel, intent, log) {
+      buildIcon(context, url, iconUrl, manifestUrl, log)
+    }
+  }
+
+  // The feed is drawn by the app itself, so its shortcut opens Nora through the same VIEW
+  // intent as a notification: the standalone window can only show web pages.
+  fun pinFeed(context: Context, url: String, label: String, emoji: String, log: (String) -> Unit): Boolean {
+    if (!isSupported(context)) {
+      return false
+    }
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return false
+    intent.action = Intent.ACTION_VIEW
+    intent.data = Uri.parse(url)
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    val shortLabel = label.trim().ifEmpty { "Nora" }.take(MAX_LABEL_LENGTH)
+    // Named by the url and not the tab: every tab of a timeline is the same feed.
+    return requestPin(context, "feed-$url", shortLabel, intent, log) {
+      IconCompat.createWithAdaptiveBitmap(emojiIcon(launcherIconSize(context), emoji))
+    }
+  }
+
+  private fun requestPin(
+    context: Context,
+    shortcutId: String,
+    label: String,
+    intent: Intent,
+    log: (String) -> Unit,
+    icon: () -> IconCompat,
+  ): Boolean =
+    try {
+      val shortcut = ShortcutInfoCompat.Builder(context, shortcutId)
+        .setShortLabel(label)
+        .setLongLabel(label)
+        .setIcon(icon())
         .setIntent(intent)
         .build()
       // A tab may already be pinned. Pixel Launcher reuses the stored bitmap for a
@@ -80,6 +114,18 @@ object NoraShortcuts {
       log("requestPinShortcut failed: ${e.message}")
       false
     }
+
+  private fun emojiIcon(size: Int, emoji: String): Bitmap {
+    val output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(output)
+    canvas.drawColor(Color.WHITE)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+      textAlign = Paint.Align.CENTER
+      textSize = size * EMOJI_SIZE
+    }
+    val baseline = (size - paint.ascent() - paint.descent()) / 2
+    canvas.drawText(emoji, size / 2f, baseline, paint)
+    return output
   }
 
   private fun buildIcon(

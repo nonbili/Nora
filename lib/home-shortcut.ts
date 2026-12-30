@@ -3,6 +3,8 @@ import { t } from 'i18next'
 import NoraViewModule from '@/modules/nora-view'
 import { showToast } from '@/lib/toast'
 import { getUserAgent } from '@/lib/useragent'
+import { getFeedTimelineId, isFeedTabUrl } from '@/lib/feed-tab'
+import { getTimeline, timelineEmoji } from '@/states/watch'
 import type { Tab } from '@/states/tabs'
 
 const getHost = (url: string) => {
@@ -26,22 +28,32 @@ export function canPinTabToHomeScreen(tab: Pick<Tab, 'url'>) {
   }
 }
 
-export async function pinTabToHomeScreen(tab: Pick<Tab, 'id' | 'url' | 'title' | 'icon' | 'manifest' | 'profile' | 'desktopMode'>) {
+type PinnableTab = Pick<Tab, 'id' | 'url' | 'title' | 'icon' | 'manifest' | 'profile' | 'desktopMode'>
+
+function pinPage(tab: PinnableTab) {
+  return NoraViewModule.pinTabShortcut?.(
+    tab.id,
+    tab.url,
+    tab.title?.trim() || getHost(tab.url) || tab.url,
+    tab.icon ?? null,
+    tab.manifest ?? null,
+    tab.profile || 'default',
+    getUserAgent('android', tab.desktopMode),
+  )
+}
+
+function pinFeed(url: string) {
+  const timelineId = getFeedTimelineId(url)
+  return NoraViewModule.pinFeedShortcut?.(url, getTimeline(timelineId)?.name || t('feed.label'), timelineEmoji(timelineId))
+}
+
+export async function pinTabToHomeScreen(tab: PinnableTab) {
   if (!tab.url) {
     return
   }
 
-  const label = tab.title?.trim() || getHost(tab.url) || tab.url
   try {
-    const pinned = await NoraViewModule.pinTabShortcut?.(
-      tab.id,
-      tab.url,
-      label,
-      tab.icon ?? null,
-      tab.manifest ?? null,
-      tab.profile || 'default',
-      getUserAgent('android', tab.desktopMode),
-    )
+    const pinned = await (isFeedTabUrl(tab.url) ? pinFeed(tab.url) : pinPage(tab))
     // A launcher can refuse the request outright (some OEM launchers do), and the system
     // dialog itself is not confirmed here -- so only report the request being accepted.
     if (!pinned) {

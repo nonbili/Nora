@@ -36,7 +36,7 @@ declare class NoraViewModule extends NativeModule {
   ): Promise<number>
   abortWatchFetch?(id: string): Promise<void>
   openExternalUrl(url: string): Promise<boolean>
-  // Android only: the iOS module has no equivalent, so both are optional.
+  // Android only: the iOS module has no equivalent, so these are optional.
   isPinShortcutSupported?(): boolean
   pinTabShortcut?(
     id: string,
@@ -47,6 +47,7 @@ declare class NoraViewModule extends NativeModule {
     profile: string,
     userAgent: string,
   ): Promise<boolean>
+  pinFeedShortcut?(url: string, label: string, emoji: string): Promise<boolean>
   // Android and desktop: iOS saves through the share sheet instead. Resolves to where the file
   // went, a content URI on Android and a path on desktop, or nothing when it failed.
   saveFileToDownloads?(sourceUri: string, fileName: string, mimeType: string | null, siteName: string): Promise<string | null | false>
