@@ -3,6 +3,9 @@ import 'ts-node/register'
 import { ExpoConfig } from 'expo/config'
 import { version, versionCode, buildNumber } from './package.json'
 
+// Shared by the app with its share extension and its widget.
+const appGroupId = 'group.g.jp.nonbili.nora'
+
 const intentFilters = [
   // Note: do not add a host-less http/https filter here. It makes Android
   // classify Nora as a browser app, which removes the per-domain "Open by
@@ -100,6 +103,7 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
       './plugins/withAndroidPlugin.ts',
       './plugins/withAndroidBackupRules.ts',
       './plugins/withIosPlugin.ts',
+      ['./plugins/withIosFeedWidget.ts', { appGroupId }],
       'expo-router',
       [
         'expo-splash-screen',
@@ -157,7 +161,7 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
           ios: {
             enabled: true,
             extensionBundleIdentifier: 'jp.nonbili.nora.ShareExtension',
-            appGroupId: 'group.g.jp.nonbili.nora',
+            appGroupId,
             activationRule: {
               supportsWebUrlWithMaxCount: 1,
               supportsFileWithMaxCount: 1,

@@ -230,6 +230,10 @@ public class NoraViewModule: Module {
       return true
     }
 
+    AsyncFunction("setFeedWidgetData") { (data: String) in
+      try NoraFeedWidgetStore.save(data)
+    }
+
     AsyncFunction("translateText") { (text: String, targetLanguage: String, promise: Promise) in
       guard #available(iOS 18.0, *) else {
         promise.reject("translation_unavailable", "Translation requires iOS 18 or later")

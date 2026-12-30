@@ -10,7 +10,7 @@ import { keptMediaUri, watchMedia$ } from '@/lib/watch-media'
 import { feedTabUrl } from '@/lib/feed-tab'
 
 /**
- * What Android's home screen widget shows. The system draws it without the app running, so it is
+ * What the home screen widget of Android and iOS shows. The system draws it without the app running, so it is
  * given a copy of the newest posts of the feed and of each timeline whenever they change.
  */
 
@@ -100,7 +100,7 @@ const changed = () => {
 }
 
 export const startFeedWidget = () => {
-  if (Platform.OS !== 'android' || started) return
+  if (Platform.OS === 'web' || started) return
   started = true
   watchPostsVersion$.onChange(changed)
   watch$.onChange(changed)

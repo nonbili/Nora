@@ -15,6 +15,16 @@ export const getFeedTimelineId = (url: string | null | undefined): string | unde
   return new URLSearchParams(query).get('timeline') || undefined
 }
 
+const POST_LINK_PREFIX = 'nora://post?'
+
+/** The post a tap on the iOS widget opens, which gives its address in a link of Nora's own scheme. */
+export const parsePostLink = (link: string): string | null => {
+  if (!link.startsWith(POST_LINK_PREFIX)) return null
+  const url = new URLSearchParams(link.slice(POST_LINK_PREFIX.length)).get('url')
+  // Any app can send a link: only web pages are opened from one.
+  return url && /^https?:\/\//i.test(url) ? url : null
+}
+
 /** What the header's reload and scroll to top do in a feed tab, which has no webview to do them. */
 export interface FeedTabActions {
   refresh: () => void

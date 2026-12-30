@@ -34,7 +34,7 @@ Install from App Store, Google Play, F-Droid, or download APK from GitHub.
 - Customize with CSS
 - Anonymous mode: hide sign-in and open-in-app prompts on Facebook, Instagram, Threads, Tumblr and X; scroll an Instagram profile's posts and reels without an account
 - Follow RSS, Atom and JSON feeds in Feed
-- Home screen shortcuts and a Feed widget (Android)
+- Home screen shortcuts (Android) and a Feed widget (Android and iOS)
 - Search public posts without signing in (via DuckDuckGo)
 
 ## Supported SNS

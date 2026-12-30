@@ -9,7 +9,7 @@ import { parseProfileLink } from './profile-link'
 import { resolveLinkProfile } from './link-profile'
 import { tabGroups$ } from '@/states/tab-groups'
 import { ui$ } from '@/states/ui'
-import { feedTabUrl, getFeedTimelineId, isFeedTabUrl } from './feed-tab'
+import { feedTabUrl, getFeedTimelineId, isFeedTabUrl, parsePostLink } from './feed-tab'
 export { removeTrackingParams } from './url'
 export { isAuthCallbackUrl } from './auth-callback'
 
@@ -75,6 +75,7 @@ export async function openSharedUrl(url: string, replace = false) {
     tabGroups$.setActiveGroup(null)
     url = shortcut.url
   }
+  url = parsePostLink(url) ?? url
   const profileLink = parseProfileLink(url)
   if (profileLink) url = profileLink.url
   const profile = profileLink ? resolveLinkProfile(profileLink) : undefined
