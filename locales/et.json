@@ -65,7 +65,8 @@
     "restoreTabs": "Hiljuti suletud vahekaardid",
     "save": "Salvesta",
     "toggleSidebar": "Külgpaan sisse/välja",
-    "done": "Valmis"
+    "done": "Valmis",
+    "undo": "Pööra tegevus tagasi"
   },
   "menus": {
     "clearSiteData": "Eemalda saidi andmed",
@@ -98,7 +99,9 @@
     "addToHomeScreen": "Lisa avakuvale",
     "reopenInProfile": "Ava uuesti profiilis",
     "zoom": "Suum",
-    "watch": "Jälgi: {{source}}"
+    "watch": "Jälgi: {{source}}",
+    "zoomIn": "Suumi sisse/suurenda",
+    "zoomOut": "Suumi välja/vähenda"
   },
   "modals": {
     "downloadVideo": "Laadi video alla",
@@ -135,7 +138,15 @@
     "toast_proxyUnavailable": "Proksi kasutuselevõtmine ei õnnestunud. Ava Nora ja kontrolli selle seadistusi.",
     "microphone_request": "%s soovib kasutada sinu seadme mikrofoni",
     "microphone_allow": "Luba",
-    "microphone_deny": "Keela"
+    "microphone_deny": "Keela",
+    "pageCrashed_title": "See leht on jooksnud kokku",
+    "page_retry": "Proovi uuesti",
+    "loadError_title": "See leht jäi laadimata",
+    "loadError_notFound": "Kontrolli, kas sinu seadme internetiühendus toimib ja aadress on õige.",
+    "loadError_timeout": "Sellel veebisaidil kulus päringule vastamiseks liiga palju aega. Proovi hetke pärast uuesti.",
+    "loadError_secure": "Turvalise ühenduse loomine selle veebisaidiga ei õnnestunud.",
+    "loadError_connect": "See veebisait polnud leitav. Kontrolli, kas sinu seadme internetiühendus toimib või proovi hiljem uuesti.",
+    "loadError_proxy": "Nora kasutab proksit. Kontrolli, et ta töötaks ja seadistused Noras on õiged. Võid ka proksi kasutamise välja lülitada."
   },
   "profiles": {
     "add": "Lisa",
@@ -222,7 +233,9 @@
     "enable": "Kasuta võrguühenduste keeluloendit",
     "statusFetching": "Laadin võrguühenduste keeluloendit",
     "lastUpdated": "Viimati uuendatud: {{value}}",
-    "refreshNow": "Uuenda võrguühenduste keeluloend"
+    "refreshNow": "Uuenda võrguühenduste keeluloend",
+    "noList": "Ühtegi keeluloendit pole veel alla laaditud, seega midagi veel ei blokeerita.",
+    "updateFailed": "Keeluloendi uuendamine ei õnnestunud. Kontrolli oma internetühenduse ja vajadusel proksi toimimist ning proovi uuesti."
   },
   "settings": {
     "label": "Seadistused",
@@ -573,7 +586,8 @@
   "newTab": {
     "search": {
       "urlPlaceholder": "Sisesta võrguaadress",
-      "searchPlaceholder": "Otsi veebist"
+      "searchPlaceholder": "Otsi veebist",
+      "provider": "Otsi teenusega: {{name}}"
     },
     "presets": {
       "title": "Eelseadistatud järjehoidjad",
@@ -597,7 +611,9 @@
     "profileCookieExportFailed": "Profiili cookies.txt-faili eksportimine ei õnnestunud",
     "addToHomeScreenFailed": "See käivitaja ei toeta avakuva otseteid",
     "profileWatched": "Jälgid nüüd: {{source}}. Uued postitused ilmuvad voogu.",
-    "profileUnwatched": "Jälgimine on lõpetatud: {{source}}."
+    "profileUnwatched": "Jälgimine on lõpetatud: {{source}}.",
+    "linkCopied": "Kopeeritud lõikelauale",
+    "allTabsClosed": "Kõik vahekaardid on suletud"
   },
   "upgrade": {
     "check": "Kontrolli uuendusi",
@@ -621,7 +637,7 @@
     "notify": "Teavita mind uutest postitustest",
     "unwatch": "Lõpeta jälgimine",
     "unwatchConfirm": "Kas lõpetad allika {{source}} jälgimise ja eemaldad selle postitused voost?",
-    "empty": "Ava mõni X-i, Instagrami, Threadsi, Bluesky, Mastodoni või TikToki konto, subreddit või Facebooki leht, profiil või grupp ning vali menüüst „Jälgi“. Uued postitused ilmuvad siia, sageli ilma sisselogimata.",
+    "empty": "Ava mõni X-i, Instagrami, Threadsi, Bluesky, Mastodoni või TikToki konto, subreddit või Facebooki leht, profiil või grupp ning vali menüüst „Jälgi“, aga saad ka lisada RSS-, Atom- või JSON-vormingus uudisvoo tema lingi alusel. Uued postitused ilmuvad siia, sageli ilma sisselogimata.",
     "emptyTitle": "Jälgi kontosid siin",
     "emptyDescription": "Lisa nende saitide profiile ja nende uued postitused ilmuvad siia, sageli ilma sisselogimata.",
     "emptyWatchHint": "Samuti võid avada konto vahekaardil ja valida menüüst „Jälgi“.",
@@ -757,8 +773,8 @@
     "addSources": "Lisa allikaid",
     "addSourcesTo": "Lisa allikaid ajajoonele „{{name}}“",
     "addSourcesPlaceholder": "https://bsky.app/profile/…",
-    "addSourcesHint": "Aseta siia nende saitide profiililingid, iga link eraldi reale.",
-    "addSourcesUnrecognized": "See pole jälgitava profiili link",
+    "addSourcesHint": "Aseta siia nende saitide profiililingid või RSS-, Atom- ja JSON-vormingus uudisvoogude lingid nii, et iga link on eraldi real.",
+    "addSourcesUnrecognized": "See pole jälgitav link",
     "addSourcesAlready": "Juba lisatud",
     "addSourcesMove": "Teisaldatakse ajajoonelt „{{name}}“",
     "add": "Lisa",
@@ -766,11 +782,11 @@
     "addSourcesDone_one": "{{count}} allikas on lisatud",
     "addSourcesDone_other": "{{count}} allikat on lisatud",
     "importSources": "Impordi allikaid…",
-    "importSourcesHint": "Impordi OPML-fail või .txt-fail, kus iga profiililink on eraldi real. OPML-i kaustadest saavad ajajooned.",
+    "importSourcesHint": "Impordi OPML-fail või .txt-fail, kus iga profiililink või uudisvoog on eraldi real. OPML-i kaustadest saavad ajajooned.",
     "exportSources": "Ekspordi allikad…",
     "exportSourcesFailed": "Eksportimine ei õnnestunud: {{message}}",
     "importSourcesDone": "Lisatud: {{added}}, juba jälgitavad: {{existing}}, tuvastamata: {{unrecognized}}",
-    "importSourcesEmpty": "Allikaid ei leidunud. Kasuta OPML-faili või profiililinkide loendit.",
+    "importSourcesEmpty": "Allikaid ei leidunud. Kasuta OPML-faili või profiili- või uudisvoogude linkide loendit.",
     "importSourcesFailed": "Importimine ei õnnestunud: {{message}}",
     "manageSources": "Halda allikaid",
     "sourcesCount_one": "{{count}} allikas",
@@ -796,6 +812,70 @@
     "mutedKeywordsHint": "Nende märksõnadega või fraasidega postitused jäävad sinu uudisvoost ja teavitustest välja.",
     "mutedKeywordPlaceholder": "Sõna või fraas",
     "mutedKeywordAdd": "Lisa",
-    "mutedKeywordRemove": "Lõpeta märksõna summutamine: {{keyword}}"
+    "mutedKeywordRemove": "Lõpeta märksõna summutamine: {{keyword}}",
+    "widgetOff": "Uudisvoog on seadistustest lülitatud välja.",
+    "openPage": "Ava leht"
+  },
+  "downloadVideo": {
+    "loading": "Laadin…",
+    "parsing": "Töötlen...",
+    "downloading": "Laadin alla...",
+    "notFound": "Video võrguaadressi leidmine ei õnnestunud",
+    "noMedia": "Selles postituses pole fotosid ega videoid",
+    "chooseFiles": "Vali, mida tahad alla laadida",
+    "chooseQuality": "Vali allalaaditu kvaliteet",
+    "retry": "Korda parsimist uuesti",
+    "allFiles": "Kõik {{total}} faili",
+    "photo": "{{number}}. foto",
+    "video": "{{number}}. video",
+    "hdWithoutAudio": "Vaid HD-video",
+    "hdWithoutAudioHint": "Parem kvaliteet, ilma heliribata",
+    "standardWithAudio": "Tavakvaliteet, heliribaga",
+    "standardWithAudioHint": "Kehvem kvaliteet, heliribaga"
+  },
+  "cookies": {
+    "targetProfile": "Sihtprofiil",
+    "selectedProfile": "valitud profiil",
+    "openPageFirst": "Enne küpsiste lisamist ava mis iganes leht",
+    "openFailed": "Sihtveebisaidi avamine ei õnnestunud",
+    "invalid": "Vigane küpsis või cookies.txt faili sisu",
+    "importFailed": "cookies.txt faili sisu importimine ei õnnestunud",
+    "injectFailed": "Küpsise sisestamine ei õnnestunud",
+    "injected": "{{number}} küpsist on {{profile}} profiili sisestatud",
+    "inject": "Lisa küpsis",
+    "import": "Impordi küpsised",
+    "placeholder": "cookie_name=value; other_cookie=value\nvõi\ncookies.txt eksport",
+    "input": "Küpsise päis või cookies.txt eksport",
+    "title": "Lisa küpsised webview brauserikomponenti",
+    "description": "Kopeeri küpsise päis oma töölaua brauserist või impordi „cookies.txt“ fail. See on ajutine lahendus juhuks, kui sisselogimine webview brauserikomponendis ei õnnestu."
+  },
+  "bookmarkModal": {
+    "url": "Võrguaadress",
+    "title": "Pealkiri",
+    "next": "Järgmine",
+    "description": "Tõsta veebisait vasakul külgpaanil esile"
+  },
+  "notifications": {
+    "mentionFrom": "Mainimine kasutajalt {{name}}",
+    "messageFrom": "Otsesõnum kasutajalt {{name}}",
+    "sentMessage": "Saatis sulle sõnumi",
+    "facebook": {
+      "friends": {
+        "title": "Facebooki sõbrapäringud",
+        "body": "Sulle on {{number}} uut sõbrapäringut."
+      },
+      "messages": {
+        "title": "Facebooki sõnumid",
+        "body": "Sulle on {{number}} uut sõnumit."
+      },
+      "groups": {
+        "body": "Sulle on {{number}} uut grupisõnumit.",
+        "title": "Facebooki gruppide uuendused"
+      },
+      "notifications": {
+        "title": "Facebooki teavitused",
+        "body": "Sulle on {{number}} uut teavitust."
+      }
+    }
   }
 }

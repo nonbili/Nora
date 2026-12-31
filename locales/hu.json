@@ -61,7 +61,9 @@
     "enable": "Hálózati tiltólista engedélyezése",
     "statusFetching": "Tiltólista lekérése",
     "lastUpdated": "Utoljára frissítve: {{value}}",
-    "refreshNow": "Tiltólista frissítése"
+    "refreshNow": "Tiltólista frissítése",
+    "noList": "Még nem történt tiltólista-letöltés, ezért jelenleg semmit sem blokkol.",
+    "updateFailed": "A tiltólista frissítése nem sikerült. Ellenőrizze az internetkapcsolatot, valamint a proxybeállításokat, ha proxyt használ, majd próbálja újra."
   },
   "buttons": {
     "cancel": "Mégse",
@@ -74,7 +76,8 @@
     "restoreTabs": "Nemrég bezárt lapok",
     "save": "Mentés",
     "toggleSidebar": "Oldalsáv be/ki",
-    "done": "Kész"
+    "done": "Kész",
+    "undo": "Visszavonás"
   },
   "menus": {
     "clearSiteData": "Webhelyadatok törlése",
@@ -107,7 +110,9 @@
     "findNext": "Következő találat",
     "findPrevious": "Előző találat",
     "reopenInProfile": "Megnyitás a profilban",
-    "watch": "Figyelés {{source}}"
+    "watch": "Figyelés {{source}}",
+    "zoomIn": "Nagyítás",
+    "zoomOut": "Kicsinyítés"
   },
   "modals": {
     "downloadVideo": "Videó letöltése",
@@ -144,7 +149,15 @@
     "toast_proxyUnavailable": "Nem sikerült alkalmazni a proxyt. Nyissa meg a Nora alkalmazást a beállítások ellenőrzéséhez.",
     "microphone_request": "A(z) %s használni szeretné a mikrofont",
     "microphone_allow": "Engedélyezés",
-    "microphone_deny": "Ne engedélyezze"
+    "microphone_deny": "Ne engedélyezze",
+    "pageCrashed_title": "Az oldal összeomlott",
+    "page_retry": "Újrapróbálkozás",
+    "loadError_title": "Az oldal nem töltődött be",
+    "loadError_notFound": "Ellenőrizze az internetkapcsolatot és a megadott cím helyességét.",
+    "loadError_timeout": "A webhely túl sokáig nem válaszolt. Próbálja újra egy kis idő múlva.",
+    "loadError_secure": "Nem sikerült biztonságos kapcsolatot létesíteni a webhellyel.",
+    "loadError_connect": "A webhely nem érhető el. Ellenőrizze az internetkapcsolatot, vagy próbálja újra később.",
+    "loadError_proxy": "A Nora proxyt használ. Ellenőrizze, hogy a proxy megfelelően működik-e, és hogy a Nora proxybeállításai helyesek-e, vagy kapcsolja ki a proxyt."
   },
   "profiles": {
     "label": "Profilok",
@@ -528,7 +541,8 @@
     },
     "search": {
       "urlPlaceholder": "Adjon meg egy webcímet",
-      "searchPlaceholder": "Keresés a weben"
+      "searchPlaceholder": "Keresés a weben",
+      "provider": "Keresés a következővel: {{name}}"
     }
   },
   "toast": {
@@ -548,7 +562,9 @@
     "pressBackAgainToExit": "A kilépéshez nyomja meg ismét a vissza gombot",
     "addToHomeScreenFailed": "Ez az indító nem támogatja a kezdőképernyő-parancsikonokat",
     "profileWatched": "A(z) {{source}} figyelése. Az új bejegyzések megjelennek a hírfolyamban.",
-    "profileUnwatched": "{{source}} figyelésének leállítása."
+    "profileUnwatched": "{{source}} figyelésének leállítása.",
+    "linkCopied": "Váglólapra másolva",
+    "allTabsClosed": "Az összes lap bezárult"
   },
   "usageLimits": {
     "label": "Használati korlátok",
@@ -636,7 +652,7 @@
     "notify": "Értesítés az új bejegyzésekről",
     "unwatch": "Figyelés leállítása",
     "unwatchConfirm": "Leállítja a(z) {{source}} figyelését, és eltávolítja a bejegyzéseit a hírfolyamból?",
-    "empty": "Nyisson meg egy X-, Instagram-, Threads-, Bluesky-, Mastodon- vagy TikTok-fiókot, egy subreddit-et, illetve egy Facebook-oldalt, -profilt vagy -csoportot, majd válassza a menüben a Figyelés lehetőséget. Az új bejegyzések itt jelennek meg, gyakran bejelentkezés nélkül is.",
+    "empty": "Hozzon létre fiókot az X-en, az Instagramon, a Threadsen, a Blueskyon, a Mastodonon vagy a TikTokon, kövessen egy Reddit-közösséget (subreddit), illetve egy Facebook-oldalt, -profilt vagy -csoportot, majd válassza a menüben a Figyelés lehetőséget. RSS-, Atom- vagy JSON-hírfolyamot is hozzáadhat annak hivatkozásával. Az új bejegyzések ezután itt jelennek meg, gyakran bejelentkezés nélkül is.",
     "emptyTitle": "Fiókok követése itt",
     "emptyDescription": "Adjon hozzá profilokat ezekről az oldalakról, és az új bejegyzések itt jelennek meg, gyakran bejelentkezés nélkül is.",
     "emptyWatchHint": "A fiók külön lapon is megnyitható, majd a menüből a Figyelés lehetőség választható.",
@@ -750,8 +766,8 @@
     "addSources": "Források hozzáadása",
     "addSourcesTo": "Források hozzáadása a(z) {{name}} idővonalhoz",
     "addSourcesPlaceholder": "https://bsky.app/profile/…",
-    "addSourcesHint": "Illessze be az alábbi webhelyekről származó profilhivatkozásokat, soronként egyet.",
-    "addSourcesUnrecognized": "Ez a profilhivatkozás nem követhető",
+    "addSourcesHint": "Illessze be az ezekről az oldalakról származó profilok hivatkozásait, vagy RSS-, Atom- és JSON-hírfolyamok hivatkozásait, soronként egyet.",
+    "addSourcesUnrecognized": "Ez a hivatkozás nem alkalmas figyelésre",
     "addSourcesAlready": "Már hozzáadva",
     "addSourcesMove": "Áthelyezés innen: {{name}}",
     "add": "Hozzáadás",
@@ -759,11 +775,11 @@
     "addSourcesDone_one": "{{count}} forrás hozzáadva",
     "addSourcesDone_other": "{{count}} forrás hozzáadva",
     "importSources": "Források importálása…",
-    "importSourcesHint": "OPML-fájl vagy soronként egy profilhivatkozást tartalmazó .txt-fájl importálása. Az OPML-mappák idővonalakká válnak.",
+    "importSourcesHint": "Importáljon OPML-fájlt vagy olyan .txt-fájlt, amely soronként egy profil- vagy hírfolyam-hivatkozást tartalmaz. Az OPML-fájlban szereplő mappák külön idővonalként jelennek meg.",
     "exportSources": "Források exportálása…",
     "exportSourcesFailed": "Az exportálás nem sikerült: {{message}}",
     "importSourcesDone": "Hozzáadva: {{added}}, már követve: {{existing}} , nem felismerhető: {{unrecognized}}",
-    "importSourcesEmpty": "Nem találhatók források. Használjon OPML-fájlt vagy profilhivatkozások listáját.",
+    "importSourcesEmpty": "Nem található forrás. Használjon OPML-fájlt, vagy adjon meg profil- vagy hírfolyam-hivatkozásokat tartalmazó listát.",
     "importSourcesFailed": "Az importálás nem sikerült: {{message}}",
     "manageSources": "Források kezelése",
     "sourcesCount_one": "{{count}} forrás",
@@ -813,6 +829,70 @@
     "mutedKeywordsHint": "Az ezek közül valamelyik szót vagy kifejezést tartalmazó bejegyzések kimaradnak a hírfolyamból és az azokhoz kapcsolódó értesítésekből.",
     "mutedKeywordPlaceholder": "Szó vagy kifejezés",
     "mutedKeywordAdd": "Hozzáadás",
-    "mutedKeywordRemove": "A(z) {{keyword}} némításának feloldása"
+    "mutedKeywordRemove": "A(z) {{keyword}} némításának feloldása",
+    "widgetOff": "A hírfolyam ki van kapcsolva a Beállításokban.",
+    "openPage": "Oldal megnyitása"
+  },
+  "downloadVideo": {
+    "loading": "Betöltés...",
+    "parsing": "Feldolgozás...",
+    "downloading": "Letöltés...",
+    "notFound": "Nem sikerült megtalálni a videó webcímét",
+    "noMedia": "A bejegyzés nem tartalmaz fényképeket vagy videókat",
+    "chooseFiles": "Válassza ki, mit szeretne letölteni",
+    "chooseQuality": "Válassza ki a letöltés minőségét",
+    "retry": "Feldolgozás újrapróbálása",
+    "allFiles": "Összes fájl ({{total}})",
+    "photo": "{{number}} kép",
+    "video": "{{number}} videó",
+    "hdWithoutAudio": "Csak HD-minőségű videó",
+    "hdWithoutAudioHint": "Jobb minőség, hang nélkül",
+    "standardWithAudio": "Normál minőség, hanggal",
+    "standardWithAudioHint": "Gyengébb minőség, hanggal együtt"
+  },
+  "cookies": {
+    "title": "Sütik beillesztése a webnézetbe",
+    "description": "Illessze be az asztali böngészőből kimásolt Süti fejlécet, vagy importáljon egy cookies.txt formátumú fájlt. Ez a megoldás akkor használható, ha a bejelentkezés nem működik a webnézetben.",
+    "targetProfile": "Célprofil",
+    "selectedProfile": "kiválasztott profil",
+    "input": "Süti fejléc vagy cookies.txt fájl exportálása",
+    "placeholder": "cookie_név=érték; másik_cookie=érték\nvagy\ncookies.txt fájl exportálása",
+    "import": "Importálás",
+    "inject": "Beillesztés",
+    "injected": "{{number}} süti beillesztve a következő profilba: {{profile}}",
+    "injectFailed": "Nem sikerült beilleszteni a sütit",
+    "importFailed": "Nem sikerült importálni a cookies.txt fájlt",
+    "invalid": "Érvénytelen süti vagy cookies.txt-fájltartalom",
+    "openPageFirst": "A sütik beillesztése előtt nyisson meg egy tetszőleges oldalt",
+    "openFailed": "Nem sikerült megnyitni a célwebhelyet"
+  },
+  "bookmarkModal": {
+    "description": "Webhely rögzítése a bal oldali oldalsávon",
+    "url": "Webcím",
+    "title": "Cím",
+    "next": "Következő"
+  },
+  "notifications": {
+    "mentionFrom": "{{name}} említette meg",
+    "messageFrom": "Közvetlen üzenet innen: {{name}}",
+    "sentMessage": "Üzenetet küldött Önnek",
+    "facebook": {
+      "friends": {
+        "title": "Facebook-ismerősnek jelölések",
+        "body": "{{number}} új ismerősnek jelölése érkezett."
+      },
+      "messages": {
+        "title": "Facebook-üzenetek",
+        "body": "{{number}} új üzenete érkezett."
+      },
+      "groups": {
+        "title": "Facebook-csoportok frissítései",
+        "body": "{{number}} új csoportfrissítés érkezett."
+      },
+      "notifications": {
+        "title": "Facebook-értesítések",
+        "body": "{{number}} új értesítése érkezett."
+      }
+    }
   }
 }
