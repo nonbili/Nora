@@ -16,7 +16,8 @@
     "restoreTabs": "Onglets récemment fermés",
     "save": "Enregister",
     "toggleSidebar": "Afficher/Masquer la barre latérale",
-    "done": "Terminé"
+    "done": "Terminé",
+    "undo": "Annuler"
   },
   "bookmarks": {
     "label": "Marque-pages",
@@ -55,7 +56,9 @@
     "findNext": "Résultat suivant",
     "findPrevious": "Résultat précédent",
     "reopenInProfile": "Rouvrir dans le profil",
-    "watch": "Suivre {{source}}"
+    "watch": "Suivre {{source}}",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer"
   },
   "settings": {
     "label": "Paramètres",
@@ -408,7 +411,9 @@
     "enable": "Activer la liste de blocage réseau",
     "statusFetching": "Récupération de la liste de blocage",
     "lastUpdated": "Dernière mise à jour : {{value}}",
-    "refreshNow": "Mettre à jour la liste de blocage"
+    "refreshNow": "Mettre à jour la liste de blocage",
+    "noList": "Aucune liste de blocage n’a encore été téléchargée, donc rien n'est bloqué.",
+    "updateFailed": "La liste de blocage n’a pas pu être mise à jour. Vérifiez votre connexion Internet et, si vous en utilisez un, votre proxy, puis réessayez."
   },
   "modals": {
     "downloadVideo": "Télécharger la vidéo",
@@ -442,7 +447,18 @@
     "toast_openFolder": "Ouvrir le dossier",
     "toast_downloadFolderUnavailable": "Impossible d'accéder au dossier de téléchargement, choisissez-le à nouveau dans les paramètres",
     "menu_shareImage": "Partager l’image",
-    "toast_proxyUnavailable": "Impossible d’appliquer le proxy. Ouvrez Nora pour vérifier ses paramètres."
+    "toast_proxyUnavailable": "Impossible d’appliquer le proxy. Ouvrez Nora pour vérifier ses paramètres.",
+    "microphone_request": "%s veut utiliser votre microphone",
+    "microphone_allow": "Autoriser",
+    "microphone_deny": "Ne pas autoriser",
+    "pageCrashed_title": "Cette page a planté",
+    "page_retry": "Réessayer",
+    "loadError_title": "Cette page n’a pas pu être chargée",
+    "loadError_notFound": "Vérifiez votre connexion Internet et assurez-vous que l’adresse est correcte.",
+    "loadError_timeout": "Le site web a mis trop de temps à répondre. Réessayez dans un instant.",
+    "loadError_secure": "Une connexion sécurisée au site Web n'a pas pu être établie.",
+    "loadError_connect": "Le site Web est inaccessible. Vérifiez votre connexion Internet ou réessayez plus tard.",
+    "loadError_proxy": "Nora utilise un proxy. Vérifiez que cela fonctionne, ainsi que ses paramètres dans Nora, ou désactivez-le."
   },
   "profiles": {
     "label": "Profils",
@@ -530,7 +546,8 @@
     },
     "search": {
       "urlPlaceholder": "Entrez une URL",
-      "searchPlaceholder": "Rechercher sur le web"
+      "searchPlaceholder": "Rechercher sur le web",
+      "provider": "Rechercher avec : {{name}}"
     }
   },
   "toast": {
@@ -550,7 +567,9 @@
     "profileCookieExportFailed": "Échec de l'exportation des cookies du profil",
     "addToHomeScreenFailed": "Ce lanceur ne prend pas en charge les raccourcis de l'écran d'accueil",
     "profileWatched": "Suivi de {{source}}. Les nouveaux articles apparaissent dans le flux.",
-    "profileUnwatched": "Arrêt du suivi de {{source}}."
+    "profileUnwatched": "Arrêt du suivi de {{source}}.",
+    "linkCopied": "Copié dans le presse-papiers",
+    "allTabsClosed": "Tous les onglets sont fermés"
   },
   "usageLimits": {
     "label": "Limites d'utilisation",
@@ -638,7 +657,7 @@
     "notify": "Me notifier des nouvelles publications",
     "unwatch": "Ne plus suivre",
     "unwatchConfirm": "Arrêter de suivre {{source}} et supprimer ses publications du flux ?",
-    "empty": "Ouvrez un compte sur X, Instagram, Threads, Bluesky, Mastodon ou TikTok, un subreddit, ou une page, un profil ou un groupe sur Facebook, puis choisissez « Suivre » dans le menu. Ses nouvelles publications s’afficheront ici, souvent sans avoir à vous connecter.",
+    "empty": "Ouvrez un compte sur X, Instagram, Threads, Bluesky, Mastodon ou TikTok, un subreddit, ou une page, un profil ou un groupe sur Facebook, puis choisissez Suivre dans le menu, ou ajoutez un flux RSS, Atom ou JSON via son lien. Ses nouvelles publications apparaîtront ici, souvent sans avoir à se connecter.",
     "emptyTitle": "Suivez les comptes ici",
     "emptyDescription": "Ajoutez des profils depuis ces sites et leurs nouvelles publications s’afficheront ici, souvent sans avoir à vous connecter.",
     "emptyWatchHint": "Vous pouvez également ouvrir un compte dans un onglet et choisir « Suivre » dans le menu.",
@@ -700,7 +719,7 @@
     "timelineEmpty": "Aucune source dans ce fil pour le moment.",
     "timelineSourcesHint": "Cochez les sources à afficher dans {{name}}. Une source n’apparaît que dans une seul fil à la fois ; cocher une source provenant d’un autre fil la déplace ici.",
     "timelineThis": "ce fil",
-    "importSourcesHint": "Importez un fichier OPML ou un fichier .txt contenant un lien de profil par ligne. Les dossiers OPML deviennent des fils de publications.",
+    "importSourcesHint": "Importez un fichier OPML ou un fichier .txt contenant un lien de profil ou de flux par ligne. Les dossiers OPML deviennent des fils de publications.",
     "intervalMinutes_one": "{{count}} minute",
     "intervalMinutes_other": "{{count}} minutes",
     "intervalHours_one": "{{count}} heure",
@@ -753,8 +772,8 @@
     "addSources": "Ajouter des sources",
     "addSourcesTo": "Ajouter des sources à {{name}}",
     "addSourcesPlaceholder": "https://bsky.app/profile/…",
-    "addSourcesHint": "Collez les liens de profil, un par ligne, depuis ces sites.",
-    "addSourcesUnrecognized": "N'est pas un lien de profil qui peut être suivi",
+    "addSourcesHint": "Collez les liens des profils de ces sites ou les liens des flux RSS, Atom ou JSON, un par ligne.",
+    "addSourcesUnrecognized": "N'est pas un lien qui peut être suivi",
     "addSourcesAlready": "Déjà ajouté",
     "addSourcesMove": "Déplacer depuis {{name}}",
     "add": "Ajouter",
@@ -765,7 +784,7 @@
     "exportSources": "Exporter les sources…",
     "exportSourcesFailed": "Échec de l'exportation : {{message}}",
     "importSourcesDone": "Ajoutées : {{added}}, déjà suivies : {{existing}}, non reconnues : {{unrecognized}}",
-    "importSourcesEmpty": "Aucune source trouvée. Utilisez un fichier OPML ou une liste de liens de profils.",
+    "importSourcesEmpty": "Aucune source trouvée. Utilisez un fichier OPML ou une liste de liens de profils ou de flux.",
     "importSourcesFailed": "Échec de l'importation : {{message}}",
     "manageSources": "Gérer les sources",
     "sourcesCount_one": "{{count}} source",
@@ -815,6 +834,70 @@
     "mutedKeywordsHint": "Les publications contenant l’un de ces mots ou expressions sont exclues du fil d’actualité et de ses notifications.",
     "mutedKeywordPlaceholder": "Mot ou expression",
     "mutedKeywordAdd": "Ajouter",
-    "mutedKeywordRemove": "Arrêter de masquer {{keyword}}"
+    "mutedKeywordRemove": "Arrêter de masquer {{keyword}}",
+    "widgetOff": "Le flux est désactivé dans les paramètres.",
+    "openPage": "Ouvrir la page"
+  },
+  "downloadVideo": {
+    "loading": "Chargement...",
+    "parsing": "Analyse...",
+    "downloading": "Téléchargement...",
+    "notFound": "Impossible de trouver l’URL de la vidéo",
+    "noMedia": "Pas de photos ni de vidéos dans cette publication",
+    "chooseFiles": "Choisissez ce que vous souhaitez télécharger",
+    "chooseQuality": "Choisir la qualité de téléchargement",
+    "retry": "Réessayer l’analyse",
+    "allFiles": "{{total}} fichiers au total",
+    "photo": "Photo {{number}}",
+    "video": "Vidéo {{number}}",
+    "hdWithoutAudio": "Vidéo HD uniquement",
+    "hdWithoutAudioHint": "Meilleure qualité, sans audio",
+    "standardWithAudio": "Qualité standard avec audio",
+    "standardWithAudioHint": "Qualité inférieure, audio inclus"
+  },
+  "cookies": {
+    "title": "Injecter les cookies dans la webview",
+    "description": "Collez l'en-tête de Cookie depuis votre navigateur sur ordinateur, ou importez un export cookies.txt. Il s’agit d’une solution de contournement lorsque la connexion à l’intérieur de la webview ne fonctionne pas.",
+    "targetProfile": "Profil cible",
+    "selectedProfile": "profil sélectionné",
+    "input": "En-tête du Cookie ou export du fichier cookies.txt",
+    "placeholder": "cookie_name=value; other_cookie=value\nou\nexportation de cookies.txt",
+    "import": "Importer",
+    "inject": "Injecter",
+    "injected": "{{number}} cookies injectés dans {{profile}}",
+    "injectFailed": "Échec de l’injection du cookie",
+    "importFailed": "Échec de l’importation de cookies.txt",
+    "invalid": "Cookie invalide ou contenu de cookies.txt non valide",
+    "openPageFirst": "Ouvrez n'importe quelle page avant d'injecter des cookies",
+    "openFailed": "Échec de l'ouverture du site cible"
+  },
+  "bookmarkModal": {
+    "description": "Épingler un site web au panneau latéral gauche",
+    "url": "URL",
+    "title": "Titre",
+    "next": "Suivant"
+  },
+  "notifications": {
+    "mentionFrom": "Mention de {{name}}",
+    "messageFrom": "MP de {{name}}",
+    "sentMessage": "Je t’ai envoyé un message",
+    "facebook": {
+      "friends": {
+        "title": "Demandes d’amis Facebook",
+        "body": "Vous avez {{number}} nouvelles demandes d’ajout en ami."
+      },
+      "messages": {
+        "title": "Messages sur Facebook",
+        "body": "Vous avez {{number}} nouveaux messages."
+      },
+      "groups": {
+        "title": "Mises à jour du groupe Facebook",
+        "body": "Vous avez {{number}} nouvelles mises à jour du groupe."
+      },
+      "notifications": {
+        "title": "Notifications Facebook",
+        "body": "Vous avez {{number}} nouvelles notifications."
+      }
+    }
   }
 }

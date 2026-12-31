@@ -60,7 +60,9 @@
     "refreshNow": "Оновити блоклист",
     "label": "Мережевий блоклист",
     "description": "Блокувати рекламу і стеження за правилами EasyList і EasyPrivacy.",
-    "statusFetching": "Підтягування блоклиста"
+    "statusFetching": "Підтягування блоклиста",
+    "noList": "Ще не завантажено жодних блоклистів, тож нічого не блокується.",
+    "updateFailed": "Блоклист неможливо оновити. Перевірте підключення до інтернета та, якщо користуєтесь, ваш проксі і спробуйте ще раз."
   },
   "buttons": {
     "cancel": "Відмінити",
@@ -73,7 +75,8 @@
     "restoreTabs": "Недавно закриті вкладки",
     "save": "Зберегти",
     "toggleSidebar": "Перемкнути бокову панель",
-    "done": "Готово"
+    "done": "Готово",
+    "undo": "Відмінити"
   },
   "menus": {
     "clearSiteData": "Видалити дані сайту",
@@ -106,7 +109,9 @@
     "findNext": "Наступний збіг",
     "findPrevious": "Попередній збіг",
     "watch": "Стежити за {{source}}",
-    "reopenInProfile": "Відкрити у профілі"
+    "reopenInProfile": "Відкрити у профілі",
+    "zoomIn": "Збільшити",
+    "zoomOut": "Зменшити"
   },
   "modals": {
     "downloadVideo": "Завантажити відео",
@@ -138,7 +143,20 @@
     "toast_fileSaved": "Файл збережено",
     "toast_open": "Відкрити",
     "toast_openFolder": "Відкрити теку",
-    "toast_downloadFolderUnavailable": "Не вдається знайти теку завантаження, вкажіть її повторно в Налаштуваннях"
+    "toast_downloadFolderUnavailable": "Не вдається знайти теку завантаження, вкажіть її повторно в Налаштуваннях",
+    "menu_shareImage": "Поділитись зображенням",
+    "microphone_request": "%s хоче доступ до вашого мікрофона",
+    "microphone_allow": "Дозволити",
+    "microphone_deny": "Не дозволяти",
+    "toast_proxyUnavailable": "Не вдалось застосувати проксі. Відкрийте Nora щоб перевірити налаштування.",
+    "pageCrashed_title": "Сторінка зламалась",
+    "page_retry": "Повторити",
+    "loadError_title": "Сторінка не завантажилсь",
+    "loadError_notFound": "Перевірте інтернет підключення та чи правильна адреса.",
+    "loadError_timeout": "Вебсайт занадто довго відповідає. Спробуйте трохи пізніше.",
+    "loadError_secure": "Не вдалось встановити захищене з'єднання вебсайта.",
+    "loadError_connect": "Вебсайт недосяжний. Перевірте інтернет з'єднання або спробуйте ще раз пізніше.",
+    "loadError_proxy": "Nora використовує проксі. Перевірте чи він працює та налаштування в Nora, або вимкніть."
   },
   "profiles": {
     "label": "Профілі",
@@ -456,7 +474,9 @@
       "hint": "Оберіть, які дії показувати, коли вони доступні. Налаштування видно завжди."
     },
     "xDefaultSearchLatest": "Типово шукати в \"Останні\"",
-    "oneHandModeHint": "Перемістити вміст сторінки нової вкладки вниз, щоб діставати великим пальцем."
+    "oneHandModeHint": "Перемістити вміст сторінки нової вкладки вниз, щоб діставати великим пальцем.",
+    "downloadFolderPerSite": "Окрема тека на кожен сайт",
+    "downloadFolderPerSiteHint": "Завантаження зберігаються в теку названу як сайт, наприклад {{folder}}."
   },
   "sync": {
     "hint": "Синхронізація закладок і налаштувань всіх девайсів.",
@@ -528,7 +548,9 @@
     "profileCookieExportFailed": "Не вдалось експортувати cookies.txt профілю",
     "addToHomeScreenFailed": "Цей лаунчер не підтримує посилання на робочому столі",
     "profileWatched": "Ви стежите за {{source}}. Нові пости з’являтимуться у стрічці.",
-    "profileUnwatched": "Ви більше не стежите за {{source}}."
+    "profileUnwatched": "Ви більше не стежите за {{source}}.",
+    "linkCopied": "Копіювати в буфер",
+    "allTabsClosed": "Закрити всі вкладки"
   },
   "usageLimits": {
     "label": "Ліміти користування",
@@ -590,7 +612,8 @@
     },
     "search": {
       "urlPlaceholder": "Вести URL",
-      "searchPlaceholder": "Пошук в web"
+      "searchPlaceholder": "Пошук в web",
+      "provider": "Шукати через: {{name}}"
     }
   },
   "upgrade": {
@@ -801,6 +824,30 @@
     "sourcesCount_other": "{{count}} джерел",
     "sourcesShown_one": "{{shown}} з {{count}} джерела",
     "sourcesShown_few": "{{shown}} з {{count}} джерел",
-    "sourcesShown_many": "{{shown}} з {{count}} джерел"
+    "sourcesShown_many": "{{shown}} з {{count}} джерел",
+    "mutedKeywords": "Заглушені ключові слова",
+    "mutedKeywordsHint": "Пости з одним з цих слів чи фраз не вноситимуться в Стрічку та сповіщення.",
+    "mutedKeywordPlaceholder": "Слово чи фраза",
+    "mutedKeywordAdd": "Додати",
+    "mutedKeywordRemove": "Зупинити заглушування {{keyword}}"
+  },
+  "downloadVideo": {
+    "loading": "Завантаження...",
+    "downloading": "Завантаження...",
+    "notFound": "Не вдалось знайти url відео",
+    "noMedia": "В пості відсутні фото чи відео",
+    "chooseFiles": "Оберіть що завантажувати",
+    "chooseQuality": "Оберіть якість завантаження",
+    "allFiles": "Всі {{total}} файли",
+    "photo": "Фото {{number}}",
+    "video": "Відео {{number}}",
+    "hdWithoutAudio": "Лише HD відео",
+    "hdWithoutAudioHint": "Висока якість, без аудіо",
+    "standardWithAudio": "Стандартна якість з аудіо",
+    "standardWithAudioHint": "Низька якість, з аудіо"
+  },
+  "cookies": {
+    "selectedProfile": "обраний профіль",
+    "import": "Імпорт"
   }
 }
