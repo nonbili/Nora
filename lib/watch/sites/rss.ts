@@ -48,6 +48,18 @@ const webUrl = (value: unknown, base: string) => {
   }
 }
 
+/** An address without the name and password it can have, which one made whole with a feed's takes from it. */
+const withoutLogin = (value: string) => {
+  try {
+    const url = new URL(value)
+    url.username = ''
+    url.password = ''
+    return url.toString()
+  } catch {
+    return value
+  }
+}
+
 /** HTML as text, a link as it is shown; text without a tag keeps its own line breaks. */
 const plainText = (value: string | undefined) => {
   if (!value) return ''
@@ -127,8 +139,9 @@ const itemId = (item: FeedItem, handle: string) => {
   return id.length <= MAX_ID_LENGTH ? id : `${id.slice(0, MAX_ID_LENGTH - 20)}~${hash(id)}`
 }
 
-const toPost = (item: FeedItem, handle: string, base: string, now: number): Post => {
-  const url = item.url || webUrl(item.id, base) || base
+const toPost = (item: FeedItem, handle: string, base: string, home: string, now: number): Post => {
+  // IDs are for deduplication. Only the format-specific readers know if an ID is a permalink.
+  const url = item.url || home
   let body = item.text || ''
   let title = item.title?.replace(/\s+/g, ' ').trim()
   // A post without a title of its own can be given the start of its text as one.
@@ -140,7 +153,7 @@ const toPost = (item: FeedItem, handle: string, base: string, now: number): Post
   // The picture of an article stands for it, and opens it; the photos of a post are the post.
   const isArticle = Boolean(title)
   const media = isArticle ? item.media.filter((current) => current.type === 'video') : item.media
-  const cover = item.cover || item.media.find((current) => current.type === 'image')?.url || firstImage(item.html, url)
+  const cover = item.cover || item.media.find((current) => current.type === 'image')?.url || firstImage(item.html, item.url || base)
   const createdAt = parseFeedDate(item.date)
   const dated = createdAt > 0 && createdAt <= now + MAX_AHEAD_MS
   return {
@@ -304,7 +317,7 @@ function parseJson(source: string, base: string): { info: WatchFetchResult['info
       .filter((item: any) => item && typeof item === 'object')
       .map((item: any): FeedItem => ({
         id: item.id === undefined || item.id === null ? undefined : String(item.id),
-        url: webUrl(item.url, base) || webUrl(item.external_url, base),
+        url: webUrl(item.url, base) || webUrl(item.external_url, base) || webUrlIfWhole(text(item.id)),
         title: text(item.title),
         text: text(item.summary) || text(item.content_text) || plainText(text(item.content_html)),
         html: text(item.content_html),
@@ -322,8 +335,10 @@ export function parseWebFeed(source: string, handle: string, base = handle, now 
   const body = source.replace(/^\ufeff/, '').trim()
   const feed = body.startsWith('{') ? parseJson(body, base) : parseXml(body, base)
   if (!feed) return null
+  // What an item without a link opens and shares. Not the feed itself, whose address can have a subscriber's token.
+  const home = withoutLogin(feed.info.url || webUrl('/', base) || base)
   // Those without a date are told apart by their place, the first being the newest.
-  const posts = feed.items.map((item, index) => toPost(item, handle, base, now - index))
+  const posts = feed.items.map((item, index) => toPost(item, handle, base, home, now - index))
   // Some feeds have the oldest first.
   posts.sort((a, b) => b.createdAtMs - a.createdAtMs)
   return { info: feed.info, posts: posts.slice(0, MAX_ITEMS) }
