@@ -3,12 +3,14 @@ import { Pressable, View, type TextProps } from 'react-native'
 import { t } from 'i18next'
 import { isWeb, iosTouchTarget } from '@/lib/utils'
 import { NouText } from '../NouText'
+import { LinkedText } from './LinkedText'
 
 /** Keep selection separate from the control that expands long posts. */
-export function FeedPostText({ children, style, lines = 8 }: {
+export function FeedPostText({ children, style, lines = 8, onOpenLink }: {
   children: string
   style: TextProps['style']
   lines?: number
+  onOpenLink: (url: string) => void
 }) {
   const [expanded, setExpanded] = useState(false)
   const [hasMore, setHasMore] = useState(false)
@@ -30,7 +32,7 @@ export function FeedPostText({ children, style, lines = 8 }: {
         numberOfLines={expanded ? undefined : lines}
         onLayout={measure}
       >
-        {children}
+        <LinkedText onOpenLink={onOpenLink}>{children}</LinkedText>
       </NouText>
       {!isWeb ? (
         // Measure the full text: a clamped native layout can report exactly the line limit
@@ -46,7 +48,7 @@ export function FeedPostText({ children, style, lines = 8 }: {
             style={style}
             onTextLayout={(event) => setHasMore(event.nativeEvent.lines.length > lines)}
           >
-            {children}
+            <LinkedText onOpenLink={onOpenLink}>{children}</LinkedText>
           </NouText>
         </View>
       ) : null}

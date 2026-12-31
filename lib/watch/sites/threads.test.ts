@@ -54,6 +54,25 @@ describe('parseThreadsProfilePage', () => {
     expect(result.posts[3]).toMatchObject({ url: 'https://www.threads.com/@mosseri/post/E', repostOf: 'mosseri', createdAtMs: 1791900000000 })
   })
 
+  it('gives links in full, and the link of a card the text is without', () => {
+    const card = { url: 'https://l.threads.com/?u=https%3A%2F%2Fexample.com%2Fcard&e=AU' }
+    const fragments = [
+      { fragment_type: 'plaintext', plaintext: 'Read ' },
+      null,
+      { fragment_type: 'link', plaintext: 'example.com/a', link_fragment: { uri: 'https://example.com/a' } },
+    ]
+    const result = parseThreadsProfilePage(
+      page([
+        { node: { thread_items: [{ post: post('A', { text_post_app_info: { link_preview_attachment: card } }) }] } },
+        { node: { thread_items: [{ post: post('B', { caption: { text: 'Read example.com/a' }, text_post_app_info: { link_preview_attachment: card, text_fragments: { fragments } } }) }] } },
+        { node: { thread_items: [{ post: post('C', { text_post_app_info: { share_info: { quoted_post: post('D', { text_post_app_info: { link_preview_attachment: card } }) } } }) }] } },
+      ]),
+      'zuck',
+    )
+    expect(result.posts.map((p) => p.text)).toEqual(['post A\nhttps://example.com/card', 'Read https://example.com/a', 'post C'])
+    expect(result.posts[2].quote?.text).toBe('post D\nhttps://example.com/card')
+  })
+
   it('throws on a page without its posts', () => {
     expect(() => parseThreadsProfilePage('<html></html>', 'zuck')).toThrow('no posts in the page')
   })

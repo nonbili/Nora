@@ -1,5 +1,6 @@
 import type { WatchFetchResult, WatchMedia, WatchPost } from '../types'
 import { findWithKey, metaContent } from '../html'
+import { unwrapMetaLink, withCardLink } from '../links'
 
 const THREADS_MEDIA_KEY = 'mediaData'
 
@@ -14,6 +15,19 @@ const threadsItem = (item: any): WatchMedia | null => {
 const threadsMedia = (post: any): WatchMedia[] => {
   const items = Array.isArray(post?.carousel_media) && post.carousel_media.length ? post.carousel_media : [post]
   return items.map(threadsItem).filter((item: WatchMedia | null): item is WatchMedia => Boolean(item))
+}
+
+/** The text of a post with its links in full, and the link of its card, which the text can be without. */
+const threadsText = (post: any): string => {
+  const info = post.text_post_app_info
+  const caption: string = post.caption?.text || ''
+  const fragments: any[] = Array.isArray(info?.text_fragments?.fragments) ? info.text_fragments.fragments : []
+  const isWhole = fragments.map((fragment) => fragment?.plaintext ?? '').join('') === caption
+  const text = isWhole
+    ? fragments.map((fragment) => (fragment?.link_fragment?.uri ? unwrapMetaLink(fragment.link_fragment.uri) : (fragment?.plaintext ?? ''))).join('')
+    : caption
+  const card = info?.link_preview_attachment?.url
+  return withCardLink(text, typeof card === 'string' ? unwrapMetaLink(card) : undefined)
 }
 
 /**
@@ -45,13 +59,13 @@ export function parseThreadsProfilePage(html: string, handle: string): WatchFetc
       site: 'threads',
       handle,
       url: `https://www.threads.com/@${shown.user?.username || handle}/post/${shown.code}`,
-      text: shown.caption?.text || '',
+      text: threadsText(shown),
       quote: quoted?.code
         ? {
             handle: quoted.user?.username || '',
             avatar: quoted.user?.profile_pic_url || undefined,
             url: `https://www.threads.com/@${quoted.user?.username || handle}/post/${quoted.code}`,
-            text: quoted.caption?.text || '',
+            text: threadsText(quoted),
             media: threadsMedia(quoted),
             createdAtMs: quoted.taken_at ? quoted.taken_at * 1000 : undefined,
           }

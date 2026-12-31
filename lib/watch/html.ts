@@ -1,3 +1,5 @@
+import { escapeLink } from './links'
+
 export const decodeEntities = (value: string) =>
   value
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
@@ -34,7 +36,7 @@ export const htmlToText = (html: string, origin = '') =>
       .replace(/<a\s([^>]*)>([\s\S]*?)<\/a>/gi, (_, attributes: string, inner: string) => {
         const href = attributes.match(/href="([^"]*)"/)?.[1]
         if (!href || /class="[^"]*\b(?:mention|hashtag)\b/.test(attributes)) return inner
-        return href.startsWith('/') ? `${origin}${href}` : href
+        return escapeLink(href.startsWith('/') ? `${origin}${href}` : href)
       })
       .replace(/<[^>]+>/g, ''),
   ).trim()

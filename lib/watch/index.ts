@@ -7,6 +7,7 @@
 export * from './types'
 export * from './target'
 export * from './html'
+export * from './links'
 export * from './sites/x'
 export * from './sites/nitter'
 export * from './sites/instagram'

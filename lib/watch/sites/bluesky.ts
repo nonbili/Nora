@@ -1,4 +1,5 @@
 import type { WatchFetchResult, WatchMedia, WatchProfileInfo, WatchQuote } from '../types'
+import { escapeLink } from '../links'
 
 /** A profile's posts and reposts, without its replies, from Bluesky's public API: it needs no account. */
 export const blueskyFeedUrl = (handle: string) =>
@@ -60,7 +61,7 @@ export function expandBlueskyLinks(text: string, facets: any): string {
     if (!link || byte < link.start) {
       out += char
     } else if (written !== next) {
-      out += link.uri
+      out += escapeLink(link.uri)
       written = next
     }
     byte += utf8Length(char.codePointAt(0)!)
@@ -126,8 +127,9 @@ export function parseBlueskyFeed(json: any, handle: string, pdsOf: (did: string)
     }
     const media = blueskyMedia(post.embed, did, pdsOf(did))
     const external = post.embed?.$type === 'app.bsky.embed.external#view' ? post.embed.external : undefined
+    const externalUri = typeof external?.uri === 'string' ? escapeLink(external.uri) : undefined
     let text = expandBlueskyLinks(post.record?.text || '', post.record?.facets)
-    if (external?.uri && !text.includes(external.uri)) text = text ? `${text}\n${external.uri}` : external.uri
+    if (externalUri && !text.includes(externalUri)) text = text ? `${text}\n${externalUri}` : externalUri
     const quoted = blueskyQuoted(post.embed)
     const quotedParts = quoted?.uri.match(AT_POST_URI)
     let quote: WatchQuote | undefined
@@ -135,8 +137,9 @@ export function parseBlueskyFeed(json: any, handle: string, pdsOf: (did: string)
       const [, quotedDid, quotedRkey] = quotedParts
       const quotedEmbed = quoted.embeds?.[0]
       const quotedExternal = quotedEmbed?.$type === 'app.bsky.embed.external#view' ? quotedEmbed.external : undefined
+      const quotedUri = typeof quotedExternal?.uri === 'string' ? escapeLink(quotedExternal.uri) : undefined
       let quotedText = expandBlueskyLinks(quoted.value?.text || '', quoted.value?.facets)
-      if (quotedExternal?.uri && !quotedText.includes(quotedExternal.uri)) quotedText = quotedText ? `${quotedText}\n${quotedExternal.uri}` : quotedExternal.uri
+      if (quotedUri && !quotedText.includes(quotedUri)) quotedText = quotedText ? `${quotedText}\n${quotedUri}` : quotedUri
       quote = {
         handle: quoted.author?.handle || quotedDid,
         name: quoted.author?.displayName || undefined,

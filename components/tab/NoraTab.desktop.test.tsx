@@ -7,14 +7,15 @@ import type { Tab } from '@/states/tabs'
 // `isWeb` is `typeof document != 'undefined'`, captured when lib/utils first loads, which
 // makes the rendered branch depend on which test file loaded it first. Pin it here instead,
 // so this file selects the desktop branch however the suite is ordered.
-const utils = await import('@/lib/utils')
+const utils = { ...await import('@/lib/utils') }
 mock.module('@/lib/utils', () => ({ ...utils, isWeb: true, isIos: false, isAndroid: false }))
 // Reanimated takes any window for a browser and sets up the DOM when it first loads, so load
 // it before the stub below, as the other files do without one.
 await import('react-native-reanimated')
 ;(globalThis as { window?: unknown }).window = { electron: { process: { platform: 'darwin' } } }
-// Other files would take this stub for a browser.
+// Other files would take these for a browser.
 afterAll(() => {
+  mock.module('@/lib/utils', () => utils)
   delete (globalThis as { window?: unknown }).window
 })
 

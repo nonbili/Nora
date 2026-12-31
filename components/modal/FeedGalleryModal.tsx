@@ -6,6 +6,7 @@ import { MaterialIcons } from '@/components/icons'
 import { Image } from 'expo-image'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { FeedVideo } from '../feed/FeedVideo'
+import { LinkedText } from '../feed/LinkedText'
 import { ZoomableMedia } from '../feed/ZoomableMedia'
 import { t } from 'i18next'
 import { NouText } from '../NouText'
@@ -292,11 +293,13 @@ export const FeedGalleryModal = () => {
     }
   }
 
-  const openOriginal = () => {
+  const openLink = (url: string) => {
     // The gallery is opened from the feed tab, and back in the opened tab comes back to it.
-    tabs$.openTab(post.url, { source: 'child', parentTabId: gallery.tabId ?? tabs$.currentTab()?.id })
+    tabs$.openTab(url, { source: 'child', parentTabId: gallery.tabId ?? tabs$.currentTab()?.id })
     ui$.feedGallery.set(null)
   }
+
+  const openOriginal = () => openLink(post.url)
 
   const onScrollEnd = (offset: number) => {
     const index = Math.round(offset / width)
@@ -416,11 +419,13 @@ export const FeedGalleryModal = () => {
           >
             {captionOpen ? (
               <ScrollView style={{ maxHeight: height * 0.4 }}>
-                <NouText className="leading-5 text-white">{post.text}</NouText>
+                <NouText className="leading-5 text-white">
+                  <LinkedText className="text-indigo-300 dark:text-indigo-300" onOpenLink={openLink}>{post.text}</LinkedText>
+                </NouText>
               </ScrollView>
             ) : (
               <NouText className="leading-5 text-white" numberOfLines={2}>
-                {post.text}
+                <LinkedText className="text-indigo-300 dark:text-indigo-300" onOpenLink={openLink}>{post.text}</LinkedText>
               </NouText>
             )}
           </Pressable>

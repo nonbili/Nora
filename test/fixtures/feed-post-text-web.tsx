@@ -10,7 +10,7 @@ const { FeedPostText } = await import('../../components/feed/FeedPostText')
 const element = { scrollHeight: 300, clientHeight: 176 }
 let renderer!: TestRenderer.ReactTestRenderer
 await act(async () => {
-  renderer = TestRenderer.create(<FeedPostText style={{ fontSize: 14 }}>A long post</FeedPostText>, {
+  renderer = TestRenderer.create(<FeedPostText onOpenLink={() => {}} style={{ fontSize: 14 }}>A long post</FeedPostText>, {
     createNodeMock: () => ({ firstElementChild: element }),
   })
 })

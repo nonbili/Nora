@@ -1,6 +1,7 @@
 import type { WatchFetchResult, WatchMedia, WatchPost, WatchProfileInfo } from '../types'
 import { FACEBOOK_NAME_PATH, isFacebookHost, isFacebookName } from '../target'
 import { metaContent } from '../html'
+import { unwrapMetaLink, withCardLink } from '../links'
 
 // Parts of a post that are not of it: its likes and comments, and the pictures of who made it.
 const FACEBOOK_SKIPPED_KEYS = new Set(['feedback', 'comet_feed_ufi_container', 'actors', 'profile_picture', 'owner'])
@@ -68,6 +69,21 @@ const isText = (value: any) => typeof value?.text === 'string' && Boolean(value.
 /** The text of a post, or of a post it shares. */
 const facebookText = (story: any, shared: boolean) =>
   facebookFind(shared ? story : story.comet_sections?.content?.story || story, 'message', isText, shared ? FACEBOOK_SKIPPED_KEYS : OWN_PART)?.text || ''
+
+/** The page off Facebook that a post's card is of; the card of a photo or a video is of its own page. */
+const facebookCardLink = (story: any): string | undefined => {
+  const attachments = story.attachments || story.comet_sections?.content?.story?.attachments
+  for (const attachment of Array.isArray(attachments) ? attachments : []) {
+    const card = attachment?.styles?.attachment?.story_attachment_link_renderer?.attachment
+    const url = card?.web_link?.url || card?.url
+    if (typeof url !== 'string') continue
+    const link = unwrapMetaLink(url)
+    try {
+      if (!isFacebookHost(new URL(link).hostname)) return link
+    } catch {}
+  }
+  return undefined
+}
 
 const facebookPhoto = (media: any): WatchMedia | null => {
   // The largest of the sizes given with an address: the one for the photo viewer can come without.
@@ -171,7 +187,10 @@ export function parseFacebookPage(html: string, handle: string): WatchFetchResul
       handle,
       url,
       // A post that shares another without a word of its own shows the other's.
-      text: facebookText(story, false) || (shared ? facebookText(shared, true) : ''),
+      text: withCardLink(
+        facebookText(story, false) || (shared ? facebookText(shared, true) : ''),
+        facebookCardLink(story) || (shared ? facebookCardLink(shared) : undefined),
+      ),
       image: cover,
       media,
       mediaComplete: true,

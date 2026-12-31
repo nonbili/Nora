@@ -1,4 +1,5 @@
 import type { WatchFetchResult, WatchMedia, WatchProfileInfo, WatchQuote } from '../types'
+import { escapeLink } from '../links'
 
 // When X began counting its ids from: the first bits of a post's id are the milliseconds since then.
 const X_EPOCH_MS = 1288834974657
@@ -58,7 +59,7 @@ const xText = (tweet: any): string => {
   let text: string = tweet?.full_text || tweet?.text || ''
   for (const url of tweet?.entities?.urls || []) {
     if (url?.url && url?.expanded_url) {
-      text = text.split(url.url).join(url.expanded_url)
+      text = text.split(url.url).join(escapeLink(url.expanded_url))
     }
   }
   for (const media of tweet?.entities?.media || []) {

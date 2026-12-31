@@ -77,6 +77,19 @@ describe('parseFacebookPage', () => {
       ...documents.map((document) => `<script type="application/json" data-sjs>${JSON.stringify(document)}</script>`),
     ].join('\n')
 
+  it('adds the link of a card, but not that of a photo to its own page', () => {
+    const linked = (post_id: string, url: string) => ({
+      ...album,
+      post_id,
+      attachments: [{ styles: { attachment: { story_attachment_link_renderer: { attachment: { web_link: { url } } } } } }],
+    })
+    const { posts } = parseFacebookPage(
+      page([linked('1', 'https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2Fnews&h=AU'), linked('2', 'https://www.facebook.com/photo.php?fbid=1')]),
+      'NASA',
+    )
+    expect(posts.map((post) => post.text)).toEqual(['Float into the weekend...\nhttps://example.com/news', 'Float into the weekend...'])
+  })
+
   it('reads posts, their photos and videos, and the page, from the page and what it brought as it was scrolled', () => {
     const html = page([
       // The page's header, which is there with an account too, unlike its preview tags.

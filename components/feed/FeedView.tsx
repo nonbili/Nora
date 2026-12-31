@@ -282,7 +282,8 @@ const PostMedia: React.FC<{ post: WatchPost; onOpen: () => void }> = ({ post, on
 }
 
 /** The post a post quotes, as a card below it with its first photo or video; opens it on its site. */
-const QuoteCard: React.FC<{ quote: WatchQuote; now: number; onOpen: () => void }> = ({ quote, now, onOpen }) => {
+const QuoteCard: React.FC<{ quote: WatchQuote; now: number; onOpenLink: (url: string) => void }> = ({ quote, now, onOpenLink }) => {
+  const onOpen = () => onOpenLink(quote.url)
   const first = quote.media?.[0]
   const cover = first?.thumb || first?.url
   const name = quote.name || quote.handle
@@ -310,7 +311,7 @@ const QuoteCard: React.FC<{ quote: WatchQuote; now: number; onOpen: () => void }
           ) : null}
         </Pressable>
         {quote.text ? (
-          <FeedPostText key={quote.url} style={text('base')} lines={6}>{quote.text}</FeedPostText>
+          <FeedPostText key={quote.url} style={text('base')} lines={6} onOpenLink={onOpenLink}>{quote.text}</FeedPostText>
         ) : null}
       </View>
       {cover ? (
@@ -450,7 +451,7 @@ const PostRow: React.FC<{
         ) : null}
         {post.text ? (
           <View className="pr-3">
-            <FeedPostText key={post.key} style={text('base')}>{post.text}</FeedPostText>
+            <FeedPostText key={post.key} style={text('base')} onOpenLink={onOpenLink}>{post.text}</FeedPostText>
           </View>
         ) : null}
         <View className="pr-3">
@@ -466,7 +467,7 @@ const PostRow: React.FC<{
                   : onOpenOriginal()
             }
           />
-          {post.quote ? <QuoteCard quote={post.quote} now={now} onOpen={() => onOpenLink(post.quote!.url)} /> : null}
+          {post.quote ? <QuoteCard quote={post.quote} now={now} onOpenLink={onOpenLink} /> : null}
         </View>
       </View>
       <View className="absolute right-0 top-0">

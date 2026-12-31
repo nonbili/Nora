@@ -1,5 +1,6 @@
 import type { WatchFetchResult, WatchMedia, WatchQuote } from '../types'
 import { decodeEntities, htmlAttribute, htmlTags } from '../html'
+import { escapeLink } from '../links'
 import { xPostTime } from './x'
 
 /**
@@ -72,7 +73,7 @@ const nitterText = (html: string, instance: string, sourceBreaks = false) =>
         const href = htmlAttribute(` ${attributes}`, 'href')
         const shown = decodeEntities(inner.replace(/<[^>]+>/g, ''))
         if (!href || /^[@#$]/.test(shown)) return shown
-        return toX(href, instance)
+        return escapeLink(toX(href, instance))
       })
       .replace(/<[^>]+>/g, ''),
   )
