@@ -140,7 +140,7 @@ two</media:description></media:group></entry>
     })
     const { posts } = parseWebFeed(source, FEED, FEED, NOW)!
     expect(posts[0].id).toEndWith('-story-42')
-    expect(posts[0].url).toBe(FEED)
+    expect(posts[0].url).toBe('https://example.com/')
   })
 
   it('does not use an Atom ID as an alternate link even when it looks like a URL', () => {
@@ -148,7 +148,7 @@ two</media:description></media:group></entry>
       '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://example.com/ids/42</id><title>A story</title></entry></feed>',
       FEED,
     )!
-    expect(posts[0]).toMatchObject({ id: 'https://example.com/ids/42', url: FEED })
+    expect(posts[0]).toMatchObject({ id: 'https://example.com/ids/42', url: 'https://example.com/' })
   })
 
   it('only uses an RSS GUID as a link when it is a permalink', () => {
@@ -157,7 +157,25 @@ two</media:description></media:group></entry>
         '<item><guid>https://example.com/articles/43</guid><title>Two</title></item>'),
       FEED,
     )!
-    expect(posts.map((post) => post.url)).toEqual([FEED, 'https://example.com/articles/43'])
+    expect(posts.map((post) => post.url)).toEqual(['https://example.com/', 'https://example.com/articles/43'])
+  })
+
+  it('uses a JSON Feed item ID that is a whole address as its link', () => {
+    const source = JSON.stringify({
+      version: 'https://jsonfeed.org/version/1.1',
+      items: [{ id: 'https://example.com/posts/42', content_text: 'Hello' }],
+    })
+    expect(parseWebFeed(source, FEED, FEED, NOW)!.posts[0].url).toBe('https://example.com/posts/42')
+  })
+
+  it('does not give away the address of a private feed in an item without a link', () => {
+    const feed = 'https://reader:SECRET@example.com/feed.xml?token=SECRET'
+    const item = '<item><guid isPermaLink="false">42</guid></item>'
+    const read = (channel: string) =>
+      parseWebFeed(`<rss version="2.0"><channel>${channel}${item}</channel></rss>`, feed, feed, NOW)!.posts[0]
+    expect(read('<link>https://example.com/show</link>')).toMatchObject({ url: 'https://example.com/show', title: 'example.com/show' })
+    expect(read('<link>/show</link>')).toMatchObject({ url: 'https://example.com/show', title: 'example.com/show' })
+    expect(read('')).toMatchObject({ url: 'https://example.com/', title: 'example.com/' })
   })
 
   it('keeps the time an item without a date was first read', () => {
