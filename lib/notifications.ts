@@ -101,7 +101,10 @@ export const presentNotification = async (channel: NotificationChannel, notifica
  */
 export const onNotificationOpened = (open: (url: string) => void): (() => void) => {
   if (!Notifications) return () => {}
+  const notifications = Notifications
   const urlOf = (response: import('expo-notifications').NotificationResponse | null) => {
+    // Taken once: it is kept with the process, which on Android can outlive an exit.
+    if (response) notifications.clearLastNotificationResponse()
     const url = response?.notification?.request?.content?.data?.url
     return typeof url === 'string' ? url : undefined
   }

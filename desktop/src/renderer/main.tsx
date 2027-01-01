@@ -11,6 +11,7 @@ import { Theme } from '@radix-ui/themes'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useValue } from '@legendapp/state/react'
 import { settings$ } from '@/states/settings'
+import { closeTabsOfLastRun } from '@/lib/close-all-tabs'
 import { Appearance } from 'react-native'
 
 // Patch Appearance for react-native-web.
@@ -87,5 +88,7 @@ export function Root(): React.JSX.Element {
     </SafeAreaProvider>
   )
 }
+
+closeTabsOfLastRun()
 
 createRoot(document.getElementById('root')!).render(<Root />)

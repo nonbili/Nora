@@ -82,6 +82,7 @@ export interface Settings {
   translateOnDoubleTap: boolean
   translationTargetLanguage: string | null
   doubleBackToExitApp: boolean
+  closeTabsOnExit: boolean
   mentionNotificationsEnabled: boolean
   // The feed of watched profiles: when off, nothing is checked and the feed is out of the menus.
   feedEnabled: boolean
@@ -212,6 +213,7 @@ export const getSettingsSnapshot = (value: Partial<Store> | undefined = settings
         ? value.translationTargetLanguage
         : null,
     doubleBackToExitApp: bool(value?.doubleBackToExitApp),
+    closeTabsOnExit: bool(value?.closeTabsOnExit),
     mentionNotificationsEnabled: bool(value?.mentionNotificationsEnabled),
     feedEnabled: bool(value?.feedEnabled, true),
     protectWebRtcIp: bool(value?.protectWebRtcIp, true),
@@ -288,6 +290,9 @@ export const normalizeSettings = <T extends Partial<Settings> | undefined>(data:
   }
   if (typeof data.doubleBackToExitApp !== 'boolean') {
     data.doubleBackToExitApp = false
+  }
+  if (typeof data.closeTabsOnExit !== 'boolean') {
+    data.closeTabsOnExit = false
   }
   if (typeof data.mentionNotificationsEnabled !== 'boolean') {
     data.mentionNotificationsEnabled = false
@@ -399,6 +404,7 @@ export const settings$: Observable<Store> = observable<Store>({
   translateOnDoubleTap: false,
   translationTargetLanguage: null,
   doubleBackToExitApp: false,
+  closeTabsOnExit: false,
   mentionNotificationsEnabled: false,
   feedEnabled: true,
   protectWebRtcIp: true,

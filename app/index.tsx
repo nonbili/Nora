@@ -5,12 +5,13 @@ import { homeUrls, openSharedUrl } from '@/lib/page'
 import { Asset } from 'expo-asset'
 import { settings$ } from '@/states/settings'
 import { isShareAnnouncement, useIncomingShare } from '@/lib/hooks/useIncomingShare'
-import { addEventListener as addLinkingListener, getLinkingURL } from 'expo-linking'
+import { addEventListener as addLinkingListener, clearInitialURL, getLinkingURL } from 'expo-linking'
 import { MainPage } from '@/components/page/MainPage'
 import { nIf } from '@/lib/utils'
 import NoraViewModule from '@/modules/nora-view'
 import { bookmarks$ } from '@/states/bookmarks'
 import { tabs$ } from '@/states/tabs'
+import { closeTabsOfLastRun } from '@/lib/close-all-tabs'
 import { useBlocklistSync } from '@/lib/hooks/useBlocklistSync'
 import { showToast } from '@/lib/toast'
 import { usesSiteFolders } from '@/lib/download-folder'
@@ -77,16 +78,25 @@ const EXIT_DOUBLE_BACK_WINDOW_MS = 2000
 
 export default function HomeScreen() {
   const [scriptOnStart, setScriptOnStart] = useState('')
+
+  // Before anything opens a link. Android can keep the process after an exit, so this is done for
+  // each time the screen is made, not once for the process.
+  useEffect(closeTabsOfLastRun, [])
+
   useIncomingShare(openSharedUrl)
 
   // Every link that arrives is opened, also one the same as the last: two notifications of
   // Nora's own module can open the same profile.
   useEffect(() => {
     const initialUrl = getLinkingURL()
+    // Taken once: Android keeps the last link with the process, and the screen can be made again
+    // after an exit, which would open it again.
+    clearInitialURL()
     if (initialUrl && !isShareAnnouncement(initialUrl)) {
       openSharedUrl(initialUrl)
     }
     const sub = addLinkingListener('url', ({ url }) => {
+      clearInitialURL()
       if (url && !isShareAnnouncement(url)) openSharedUrl(url)
     })
     return () => sub.remove()

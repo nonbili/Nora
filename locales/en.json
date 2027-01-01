@@ -254,6 +254,8 @@
     "enterInsertsNewline": "Enter inserts a new line (Shift+Enter)",
     "xDefaultSearchLatest": "Default search to Latest",
     "doubleBackToExitApp": "Double back to exit app",
+    "closeTabsOnExit": "Close all tabs on exit",
+    "closeTabsOnExitHint": "Start with a new tab each time. Closed tabs are kept under “Recently closed”.",
     "oneProfilePerSite": "One profile per site",
     "oneProfilePerSiteHint": "Use a separate automatic session for each site. Links opened from a site keep that site's profile.",
     "hideHeader": "Hide and show toolbar on scroll direction",

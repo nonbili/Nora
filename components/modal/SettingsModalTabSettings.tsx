@@ -232,6 +232,18 @@ export const SettingsBrowsingContent: React.FC<{ onFocusInput?: () => void }> = 
                 />
               </SettingsRow>,
             )}
+            <SettingsRow>
+              <NouSwitch
+                label={
+                  <View>
+                    <NouText>{t('settings.closeTabsOnExit')}</NouText>
+                    <NouText className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t('settings.closeTabsOnExitHint')}</NouText>
+                  </View>
+                }
+                value={settings.closeTabsOnExit}
+                onPress={() => settings$.closeTabsOnExit.toggle()}
+              />
+            </SettingsRow>
             {nIf(
               !isWeb,
               <SettingsRow>
