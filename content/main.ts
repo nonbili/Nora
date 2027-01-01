@@ -9,9 +9,11 @@ import { forwardLinkDrops } from './drag'
 import { handleDialogs } from './dialogs'
 import { initNora } from './nora'
 import { interceptClipboard } from './clipboard'
+import { keepNewReddit } from './reddit'
 import { trackInnerScrollers } from './scroller'
 
 try {
+  keepNewReddit()
   blockAds()
 
   window.Nora = initNora()

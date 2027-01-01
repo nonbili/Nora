@@ -223,6 +223,13 @@ fun isTikTokUrl(url: String): Boolean {
   return uri.scheme == "https" && (host == "tiktok.com" || host.endsWith(".tiktok.com"))
 }
 
+private val WWW_REDDIT_ORIGIN = Regex("^https://www\\.reddit\\.com(?=[/?#]|$)")
+
+/** The same page on old Reddit, or null when [url] is not one of www.reddit.com. */
+fun oldRedditUrl(url: String): String? {
+  return if (WWW_REDDIT_ORIGIN.containsMatchIn(url)) WWW_REDDIT_ORIGIN.replaceFirst(url, "https://old.reddit.com") else null
+}
+
 fun desktopFacebookUrl(url: String): String {
   return url.replaceFirst("https://m.facebook.com", "https://www.facebook.com")
 }
@@ -1092,8 +1099,8 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       webViewClient =
         object : WebViewClient() {
           override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-            if (nouController.settings.redirectToOldReddit && url.startsWith("https://www.reddit.com/")) {
-              load(url.replace("www.reddit.com", "old.reddit.com"))
+            if (nouController.settings.redirectToOldReddit && oldRedditUrl(url) != null) {
+              load(url)
               return
             }
             if (isDesktopFacebookUrl(url) && (Uri.parse(url).host == "m.facebook.com" || view.settings.userAgentString != uaLinux)) {
@@ -1159,8 +1166,8 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
               showHttpBlockedPage(url)
               return true
             }
-            if (nouController.settings.redirectToOldReddit && url.startsWith("https://www.reddit.com/")) {
-              load(url.replace("www.reddit.com", "old.reddit.com"))
+            if (nouController.settings.redirectToOldReddit && oldRedditUrl(url) != null) {
+              load(url)
               return true
             }
             val redirectedUrl = redirectFacebookUrl(url)
@@ -1565,7 +1572,10 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     }
   }
 
-  fun load(url: String) {
+  fun load(requestedUrl: String) {
+    // Before the request: `loadUrl` skips `shouldOverrideUrlLoading`, and leaving once www.reddit.com
+    // has committed would race with the reload in content/reddit.ts.
+    val url = (if (nouController.settings.redirectToOldReddit) oldRedditUrl(requestedUrl) else null) ?: requestedUrl
     if (url == "" || url == "about:blank") return
     if (handleExternalAppUrl(context, url)) {
       return
