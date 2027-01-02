@@ -1,4 +1,5 @@
-import { expect, it } from 'bun:test'
+import { expect, it, spyOn } from 'bun:test'
+import * as Clipboard from 'expo-clipboard'
 import React, { act } from 'react'
 import TestRenderer from 'react-test-renderer'
 import { FeedPostText } from './FeedPostText'
@@ -63,5 +64,10 @@ it('opens a link in the text, shown shortened, and measures the text as shown', 
   expect(links[1].props.children).toBe(links[0].props.children)
   await act(async () => links[0].props.onPress())
   expect(opened).toEqual([url])
+  const setString = spyOn(Clipboard, 'setStringAsync').mockResolvedValue(true)
+  await act(async () => links[0].props.onLongPress())
+  expect(setString).toHaveBeenCalledWith(url.replace('?utm_source=x', ''))
+  expect(opened).toEqual([url])
+  setString.mockRestore()
   await act(async () => renderer.unmount())
 })

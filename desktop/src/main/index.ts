@@ -52,7 +52,9 @@ function attachContextMenu(webContents: Electron.WebContents, ownerWindow: Brows
       { type: 'separator' },
       {
         label: 'Copy Link',
-        visible: params.linkURL.length > 0 && params.mediaType === 'none',
+        // In the app's own window an image with a link is the cover of a link card.
+        visible:
+          params.linkURL.length > 0 && (params.mediaType === 'none' || webContents === ownerWindow.webContents),
         click: () => {
           clipboard.write({
             bookmark: params.linkText,

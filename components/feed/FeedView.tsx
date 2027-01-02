@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { runOnJS, scrollTo, useAnimatedRef, useScrollOffset } from 'react-native-reanimated'
 import { TimelineZoom } from './TimelineZoom'
 import { FeedPostText } from './FeedPostText'
+import { linkProps } from './LinkedText'
 import { openFeedOverlay } from '@/lib/open-feed-overlay'
 import { ui$ } from '@/states/ui'
 import { settings$ } from '@/states/settings'
@@ -247,16 +248,20 @@ const usePostCover = (post: WatchPost) => {
   return { first, source, onError }
 }
 
-/** The first photo or video of a post, with how many more there are; opens the gallery. */
-const PostMedia: React.FC<{ post: WatchPost; onOpen: () => void }> = ({ post, onOpen }) => {
+/** The first photo or video of a post, with how many more there are; opens the gallery, or the page of a link card. */
+const PostMedia: React.FC<{ post: WatchPost; onOpen: () => void; onOpenLink: (url: string) => void }> = ({ post, onOpen, onOpenLink }) => {
   const { first, source, onError } = usePostCover(post)
   if (!source) return null
+  // A cover alone, of the page of a link card. Media still to be read, as of an Instagram post, is read by the gallery.
+  const link = post.media?.length || post.mediaComplete === false ? undefined : post.link
+  // On desktop the card is a plain link, which handles its own clicks.
+  const Cover = (link && isWeb ? View : Pressable) as typeof Pressable
   const width = first?.width
   const height = first?.height
   // As the photo is, within what a feed shows well; a square when its size is not known.
   const aspectRatio = width && height ? Math.min(Math.max(width / height, 0.8), 1.91) : post.site === 'instagram' ? 1 : 16 / 9
   return (
-    <Pressable onPress={onOpen} className="mt-2" accessibilityRole="imagebutton">
+    <Cover {...(link ? linkProps(link, onOpenLink) : { onPress: onOpen })} className="mt-2" accessibilityRole={link ? 'link' : 'imagebutton'}>
       <Image
         source={source}
         onError={onError}
@@ -277,7 +282,7 @@ const PostMedia: React.FC<{ post: WatchPost; onOpen: () => void }> = ({ post, on
           <NouText className="text-xs text-white">{post.media?.length}</NouText>
         </View>
       ) : null}
-    </Pressable>
+    </Cover>
   )
 }
 
@@ -457,15 +462,13 @@ const PostRow: React.FC<{
         <View className="pr-3">
           <PostMedia
             post={post}
-            // A cover alone: the page of a link card opens, and of what the feed does not have, as a
-            // Reddit video, the post. Media still to be read, as of an Instagram post, is read by the gallery.
+            // Of what the feed does not have, as a Reddit video, the post opens.
             onOpen={() =>
               post.media?.length || post.mediaComplete === false
                 ? openFeedOverlay('feedGallery', { tabId, postKey: post.key, profileKey: watchKey(post), index: 0 })
-                : post.link
-                  ? onOpenLink(post.link)
-                  : onOpenOriginal()
+                : onOpenOriginal()
             }
+            onOpenLink={onOpenLink}
           />
           {post.quote ? <QuoteCard quote={post.quote} now={now} onOpenLink={onOpenLink} /> : null}
         </View>

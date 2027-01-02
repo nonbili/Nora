@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Pressable, View, type TextProps } from 'react-native'
 import { t } from 'i18next'
-import { isWeb, iosTouchTarget } from '@/lib/utils'
+import { isIos, isWeb, iosTouchTarget } from '@/lib/utils'
 import { NouText } from '../NouText'
 import { LinkedText } from './LinkedText'
 
@@ -14,6 +14,7 @@ export function FeedPostText({ children, style, lines = 8, onOpenLink }: {
 }) {
   const [expanded, setExpanded] = useState(false)
   const [hasMore, setHasMore] = useState(false)
+  const [linkHeld, setLinkHeld] = useState(false)
   const containerRef = useRef<ComponentRef<typeof View>>(null)
   // React Native Web does not emit onTextLayout; measure its clamped text instead.
   const measure = useCallback(() => {
@@ -26,13 +27,15 @@ export function FeedPostText({ children, style, lines = 8, onOpenLink }: {
   return (
     <View ref={containerRef}>
       <NouText
-        selectable
+        // A long press on a link copies it: without this, iOS also offers to copy the whole text.
+        selectable={!linkHeld}
         className="mt-1"
         style={style}
         numberOfLines={expanded ? undefined : lines}
         onLayout={measure}
       >
-        <LinkedText onOpenLink={onOpenLink}>{children}</LinkedText>
+        {/* Not on Android, where the text would become another native view under the finger. */}
+        <LinkedText onOpenLink={onOpenLink} onLinkHeld={isIos ? setLinkHeld : undefined}>{children}</LinkedText>
       </NouText>
       {!isWeb ? (
         // Measure the full text: a clamped native layout can report exactly the line limit
