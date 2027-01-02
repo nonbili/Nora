@@ -94,14 +94,14 @@ export function scrollWebviewToTop(webview: ScriptableWebview | null | undefined
   return executeWebviewJavaScriptQuietly(webview, SCROLL_TO_TOP_SCRIPT)
 }
 
-// Electron webviews expose a real `reload()`; the native views don't, so they fall back
-// to injecting `location.reload()` as page script.
+// Electron webviews and the Android view expose a real `reload()`, which keeps the referrer that
+// Facebook posts need; the iOS view falls back to injecting `location.reload()`.
 export function reloadWebview(webview: ReloadableWebview | null | undefined, fallbackUrl?: string | null) {
   if (!webview) {
     return
   }
   if (typeof webview.reload === 'function') {
-    webview.reload()
+    void Promise.resolve(webview.reload()).catch(() => {})
     return
   }
   if (typeof webview.executeJavaScript === 'function') {

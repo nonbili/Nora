@@ -264,9 +264,12 @@ fun facebookPostReferrer(url: String): String? {
   return if (FACEBOOK_POST_PATH.matches(uri.path ?: "")) "https://www.google.com/" else null
 }
 
-/** A post link reached from another site, by a tap or a redirect, carries that site's referrer and has to be loaded again. */
-fun shouldLoadFacebookPost(currentUrl: String, targetUrl: String): Boolean =
-  facebookPostReferrer(targetUrl) != null && !currentUrl.startsWith("https://m.facebook.com/")
+/**
+ * A post link the page goes to itself, by a tap or a script, carries the page's referrer and has to be loaded
+ * again, unless it is a redirect of a load that [carriesReferrer] already.
+ */
+fun shouldLoadFacebookPost(targetUrl: String, isRedirect: Boolean, carriesReferrer: Boolean): Boolean =
+  facebookPostReferrer(targetUrl) != null && !(isRedirect && carriesReferrer)
 
 val INTERNAL_SCHEMES = setOf("about", "blob", "data", "file", "http", "https", "javascript", "nora")
 
@@ -703,7 +706,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     val body = nouController.t(loadErrorMessageKey(error.errorCode, proxied))
     // With a proxy, Chromium names the one inside Nora that it goes through, which misleads.
     val detail = if (proxied) "" else "\n\n${error.description}"
-    showMessagePage(nouController.t("loadError_title"), "$pageUrl\n\n$body$detail") { webView.reload() }
+    showMessagePage(nouController.t("loadError_title"), "$pageUrl\n\n$body$detail") { reload() }
     // The app waits for the page to load, and would show it as loading until then.
     onLoad(mapOf("canGoBack" to webView.canGoBack(), "url" to pageUrl))
   }
@@ -1093,6 +1096,9 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     swipeRefresh.isEnabled = pullToRefreshEnabled && customView == null && !pullToRefreshSuspended
   }
 
+  // Whether the load under way, until its page starts, was sent with the referrer of [facebookPostReferrer].
+  private var loadingFacebookPost = false
+
   internal val webView =
     NouWebView(context).apply {
       layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
@@ -1126,6 +1132,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
 
           override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             pageUrl = url
+            loadingFacebookPost = false
             crashedInBackground = false
             loadFailed = false
             hideMessagePage()
@@ -1195,9 +1202,12 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
             // Not a frame of the page, which a page can send anywhere without being asked, and not without
             // a tap. Without the anonymous mode an app link is handled as it always was.
             val allowInApp = request.isForMainFrame && request.hasGesture() && openAppLinksInTab
-            if (request.isForMainFrame && shouldLoadFacebookPost(pageUrl, request.url.toString())) {
-              load(request.url.toString())
-              return true
+            if (request.isForMainFrame) {
+              if (shouldLoadFacebookPost(request.url.toString(), request.isRedirect, loadingFacebookPost)) {
+                load(request.url.toString())
+                return true
+              }
+              if (!request.isRedirect) loadingFacebookPost = false
             }
             return overrideUrlLoading(view, request.url.toString(), allowInApp, request.hasGesture())
           }
@@ -1539,7 +1549,7 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
       isEnabled = false
       setColorSchemeColors(if (nightMode) 0xFFE4E4E7.toInt() else 0xFF3F3F46.toInt())
       setProgressBackgroundColorSchemeColor(if (nightMode) 0xFF27272A.toInt() else 0xFFFFFFFF.toInt())
-      setOnRefreshListener { webView.reload() }
+      setOnRefreshListener { reload() }
       setOnChildScrollUpCallback { _, _ ->
         webView.canScrollVertically(-1) || isInScrolledRegion(lastDownX, lastDownY)
       }
@@ -1593,10 +1603,25 @@ class NoraView(context: Context, appContext: AppContext) : ExpoView(context, app
     }
     webView.settings.applyUserAgent(ua)
     val referrer = facebookPostReferrer(url)
+    loadingFacebookPost = referrer != null
     if (referrer != null) {
-      webView.loadUrl(url, mapOf("Referer" to referrer))
+      // Loading the current url with its fragment would only scroll the page.
+      val page = url.substringBefore('#')
+      val isCurrentPage = webView.url?.substringBefore('#') == page
+      webView.loadUrl(if (isCurrentPage) page else url, mapOf("Referer" to referrer))
     } else {
       webView.loadUrl(url)
+    }
+  }
+
+  /** A post the page moved to without a request has no referrer that a plain reload could keep. */
+  fun reload() {
+    val url = webView.url
+    if (url != null && facebookPostReferrer(url) != null) {
+      load(url)
+    } else {
+      loadingFacebookPost = false
+      webView.reload()
     }
   }
 

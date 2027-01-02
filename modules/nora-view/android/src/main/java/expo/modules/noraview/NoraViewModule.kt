@@ -487,6 +487,10 @@ class NoraViewModule : Module() {
           return@Coroutine view.runScript(script)
         }
 
+      AsyncFunction("reload") { view: NoraView ->
+        view.reload()
+      }
+
       AsyncFunction("goBack") { view: NoraView ->
         val webView = view.webView
         if (webView.canGoBack()) {

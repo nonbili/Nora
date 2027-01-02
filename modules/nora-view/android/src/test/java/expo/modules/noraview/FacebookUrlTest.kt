@@ -88,12 +88,12 @@ class FacebookUrlTest {
   }
 
   @Test
-  fun loadsPostLinksReachedFromOtherSitesAgain() {
+  fun loadsPostLinksReachedFromAPageAgain() {
     val post = "https://m.facebook.com/share/p/1CdWgAVvFw/"
-    assertTrue(shouldLoadFacebookPost("https://x.com/home", post))
-    assertTrue(shouldLoadFacebookPost("https://facebook.com/share/p/1CdWgAVvFw/", post))
-    assertTrue(shouldLoadFacebookPost("https://www.facebook.com/share/p/1CdWgAVvFw/", post))
-    assertFalse(shouldLoadFacebookPost(post, "https://m.facebook.com/story.php?story_fbid=1&id=2"))
-    assertFalse(shouldLoadFacebookPost("https://x.com/home", "https://m.facebook.com/"))
+    assertTrue(shouldLoadFacebookPost(post, isRedirect = false, carriesReferrer = false))
+    assertTrue(shouldLoadFacebookPost(post, isRedirect = false, carriesReferrer = true))
+    assertTrue(shouldLoadFacebookPost(post, isRedirect = true, carriesReferrer = false))
+    assertFalse(shouldLoadFacebookPost(post, isRedirect = true, carriesReferrer = true))
+    assertFalse(shouldLoadFacebookPost("https://m.facebook.com/", isRedirect = false, carriesReferrer = false))
   }
 }
