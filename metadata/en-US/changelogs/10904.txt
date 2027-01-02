@@ -1,0 +1,7 @@
+- Add RSS, Atom and JSON feeds to Feed
+- Add home screen widget and shortcuts for Feed and its timelines
+- Add setting to close all tabs on exit
+- Open links inside Feed posts, including Threads and Facebook link cards
+- Keep www.reddit.com on the new design after visiting old Reddit
+- Fix Facebook posts closing when the page reloads or opens another post
+- Translation updates
